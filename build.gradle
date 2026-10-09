@@ -162,6 +162,10 @@ repositories {
         content { includeGroup 'maven.modrinth' }
     }
     maven {
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
+    }
+    maven {
         url = 'https://maven.k-4u.nl'
         content { includeGroup 'mcjty.theoneprobe' }
     }
@@ -221,6 +225,11 @@ dependencies {
     compileOnly("mcjty.theoneprobe:theoneprobe:1.21_neo-12.0.8-10:api") {
         transitive = false
     }
+
+    // CC: Tweaked API for the computer peripheral; runtime CC: Tweaked is optional.
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:1.120.2") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-common-api:1.120.2") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-forge-api:1.120.2") { transitive = false }
 
     ktlint("com.pinterest:ktlint:0.50.0") {
         attributes {

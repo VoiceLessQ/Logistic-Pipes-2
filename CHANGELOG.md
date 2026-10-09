@@ -9,8 +9,10 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 ### Added
 - Fluid pipes reach the whole AE2 network's fluids through an ME interface, like item pipes do.
 - Update check: `/lp version`, a chat note on login and the Mods screen show when a newer release is out.
+- ComputerCraft support through CC: Tweaked: pipes and LP blocks are peripherals again, with LP1's Lua commands and events.
 
 ### Fixed
+- Computer requests report missing items as resources instead of nil.
 - Curved and gain high-speed tubes face the right way again (T0biasCZe).
 - Machine blocks show LP1's metal colour on maps.
 - HUD glasses panels are see-through again with black text, like LP1.

@@ -1,7 +1,10 @@
 package logisticspipes;
 
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+
+import logisticspipes.proxy.cc.CCProxy;
 
 public final class LPCapabilities {
 
@@ -20,5 +23,8 @@ public final class LPCapabilities {
 				(be, side) -> be.getInvWrapper());
 		event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, LPRegistries.BE_CREATIVE_POWER_SOURCE.get(),
 				(be, side) -> be);
+		if (ModList.get().isLoaded(LPConstants.computerCraftModID)) {
+			CCProxy.registerCapabilities(event);
+		}
 	}
 }
