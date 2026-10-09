@@ -225,6 +225,7 @@ public class LogisticsPipes {
 		}
 		modContainer.registerConfig(ModConfig.Type.COMMON, Configs.SPEC);
 		modEventBus.addListener(Configs::onReload);
+		logisticspipes.items.ItemPipeSignCreator.registerPipeSignTypes();
 		LPRegistries.register(modEventBus);
 		modEventBus.addListener(LPCapabilities::register);
 
