@@ -9,6 +9,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 ### Fixed
 - Curved and gain high-speed tubes face the right way again (T0biasCZe).
 - Machine blocks show LP1's metal colour on maps.
+- HUD glasses panels are see-through again with black text, like LP1.
 
 ## [0.0.3] - 2026-10-09
 
