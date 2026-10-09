@@ -70,6 +70,7 @@ public final class LPClientChecks {
 		tick++;
 		try {
 			switch (tick) {
+				case SETTLE_TICKS - 20 -> facePipe(mc);
 				case SETTLE_TICKS -> {
 					checkQuickSort(mc);
 					checkInputBar(mc);
@@ -109,8 +110,20 @@ public final class LPClientChecks {
 				// let the client receive and mesh the tube chunks before the shot
 				case SETTLE_TICKS + 86 -> Screenshot.grab(mc.gameDirectory, "lpcheck_tubes.png", mc.getMainRenderTarget(),
 						msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO tubes screenshot: {}", msg.getString()));
-				case SETTLE_TICKS + 87 -> finishTubes(mc);
-				case SETTLE_TICKS + 90 -> {
+				case SETTLE_TICKS + 87 -> startGlasses(mc);
+				case SETTLE_TICKS + 117 -> {
+					checkGlasses();
+					Screenshot.grab(mc.gameDirectory, "lpcheck_glasses.png", mc.getMainRenderTarget(),
+							msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO glasses screenshot: {}", msg.getString()));
+					mc.options.keyShift.setDown(true);
+				}
+				case SETTLE_TICKS + 122 -> Screenshot.grab(mc.gameDirectory, "lpcheck_glasses_focus.png", mc.getMainRenderTarget(),
+						msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO glasses focus screenshot: {}", msg.getString()));
+				case SETTLE_TICKS + 123 -> {
+					mc.options.keyShift.setDown(false);
+					finishTubes(mc);
+				}
+				case SETTLE_TICKS + 126 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
@@ -297,6 +310,7 @@ public final class LPClientChecks {
 
 	private static BlockPos tubeBase;
 	private static net.minecraft.world.phys.Vec3 tubeReturn;
+	private static float tubeYaw, tubePitch;
 
 	/** High-speed curve and gain tubes on a sky platform; the screenshot should show both bending the right way. */
 	private static void startTubes(Minecraft mc) {
@@ -313,6 +327,8 @@ public final class LPClientChecks {
 				return;
 			}
 			tubeReturn = sp.position();
+			tubeYaw = sp.getYRot();
+			tubePitch = sp.getXRot();
 			tubeBase = sp.blockPosition().above(40);
 			BlockPos b = tubeBase;
 			tubeCommand(sp, "gamemode creative");
@@ -321,15 +337,15 @@ public final class LPClientChecks {
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 10, b.getY(), b.getZ() - 10, b.getX() + 10, b.getY() + 6, b.getZ() + 6));
 			sp.getAbilities().flying = true;
 			sp.onUpdateAbilities();
-			String curve = placeTube(sp, "pipe_hs_curve", b.offset(-4, 0, 0));
-			String gain = placeTube(sp, "pipe_hs_gain", b.offset(4, 0, 0));
+			String curve = placePipe(sp, "pipe_hs_curve", b.offset(-4, 0, 0), "HSTube");
+			String gain = placePipe(sp, "pipe_hs_gain", b.offset(4, 0, 0), "HSTube");
 			result("tubes.placed", curve == null && gain == null, "curve=" + (curve == null ? "ok" : curve) + " gain=" + (gain == null ? "ok" : gain));
 			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY() + 5, b.getZ() + 7.5, 180f, 35f);
 		});
 	}
 
-	/** Uses the tube item from {@code stand} on the floor three blocks north, like a player would. */
-	private static String placeTube(net.minecraft.server.level.ServerPlayer sp, String id, BlockPos stand) {
+	/** Uses the pipe item from {@code stand} on the floor three blocks north, like a player would. */
+	private static String placePipe(net.minecraft.server.level.ServerPlayer sp, String id, BlockPos stand, String classPrefix) {
 		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:" + id));
 		var stack = new net.minecraft.world.item.ItemStack(item);
 		if (stack.isEmpty()) return "item missing";
@@ -342,8 +358,8 @@ public final class LPClientChecks {
 		for (int dx = -3; dx <= 3; dx++) {
 			for (int dz = -6; dz <= 0; dz++) {
 				if (sp.serverLevel().getBlockEntity(floor.offset(dx, 1, dz)) instanceof LogisticsTileGenericPipe pipe && pipe.pipe != null
-						&& pipe.pipe.getClass().getSimpleName().startsWith("HSTube")) {
-					logisticspipes.LogisticsPipes.log.info("LPCHECK INFO tubes: {} at {} ({})", pipe.pipe.getClass().getSimpleName(), pipe.getBlockPos(), res);
+						&& pipe.pipe.getClass().getSimpleName().startsWith(classPrefix)) {
+					logisticspipes.LogisticsPipes.log.info("LPCHECK INFO placed: {} at {} ({})", pipe.pipe.getClass().getSimpleName(), pipe.getBlockPos(), res);
 					return null;
 				}
 			}
@@ -355,6 +371,50 @@ public final class LPClientChecks {
 		sp.server.getCommands().performPrefixedCommand(sp.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
 	}
 
+	/** HUD glasses on the tube platform: two chest providers one behind the other plus a satellite; screenshots plain and shift-focused. */
+	private static void startGlasses(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || tubeBase == null) {
+			result("glasses.placed", false, "no platform");
+			return;
+		}
+		server.execute(() -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) {
+				result("glasses.placed", false, "no server player");
+				return;
+			}
+			BlockPos b = tubeBase;
+			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 10, b.getY(), b.getZ() - 10, b.getX() + 10, b.getY() + 6, b.getZ() + 6));
+			glassesChest(sp, b.offset(0, 0, -3), net.minecraft.world.item.Items.DIAMOND, 5);
+			glassesChest(sp, b.offset(1, 0, -6), net.minecraft.world.item.Items.REDSTONE, 32);
+			String front = placePipe(sp, "pipe_provider", b.offset(0, 0, 1), "PipeItemsProvider");
+			String back = placePipe(sp, "pipe_provider", b.offset(1, 0, -2), "PipeItemsProvider");
+			String sat = placePipe(sp, "pipe_satellite", b.offset(2, 0, 1), "PipeItemsSatellite");
+			result("glasses.placed", front == null && back == null && sat == null,
+					"front=" + (front == null ? "ok" : front) + " back=" + (back == null ? "ok" : back) + " satellite=" + (sat == null ? "ok" : sat));
+			var glasses = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:hud_glasses")));
+			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, glasses);
+			// eye 1.62 above the floor, front provider centre 4 blocks north and 1.12 lower
+			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY(), b.getZ() + 2.5, 180f, 15.6f);
+		});
+	}
+
+	private static void glassesChest(net.minecraft.server.level.ServerPlayer sp, BlockPos pos, net.minecraft.world.item.Item item, int count) {
+		sp.serverLevel().setBlock(pos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+		if (sp.serverLevel().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+			chest.setItem(0, new net.minecraft.world.item.ItemStack(item, count));
+		}
+	}
+
+	/** The HUD renderer must have picked up all three pipes as panels. */
+	private static void checkGlasses() throws ReflectiveOperationException {
+		Field f = logisticspipes.renderer.LogisticsHUDRenderer.class.getDeclaredField("list");
+		f.setAccessible(true);
+		int panels = ((java.util.List<?>) f.get(logisticspipes.renderer.LogisticsHUDRenderer.instance())).size();
+		result("glasses.panels", panels >= 3, "panels=" + panels);
+	}
+
 	/** Removes the platform and tubes so the LP Testbed save stays as built. */
 	private static void finishTubes(Minecraft mc) {
 		var server = mc.getSingleplayerServer();
@@ -363,8 +423,9 @@ public final class LPClientChecks {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
+			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 10, b.getY() - 1, b.getZ() - 10, b.getX() + 10, b.getY() + 6, b.getZ() + 6));
-			sp.teleportTo(sp.serverLevel(), tubeReturn.x, tubeReturn.y, tubeReturn.z, sp.getYRot(), sp.getXRot());
+			sp.teleportTo(sp.serverLevel(), tubeReturn.x, tubeReturn.y, tubeReturn.z, tubeYaw, tubePitch);
 		});
 	}
 
@@ -412,6 +473,24 @@ public final class LPClientChecks {
 	private static EntitySparkleFX sparkle;
 
 	/** Worklog item 7: breaking a rendered pipe spawns LP model shards via addDestroyEffects. */
+	/** Turns to the nearest pipe so the particle check finds a rendered one, whatever rotation the save holds. */
+	private static void facePipe(Minecraft mc) {
+		var eye = mc.player.getEyePosition();
+		net.minecraft.world.phys.Vec3 best = null;
+		for (LogisticsTileGenericPipe pipe : loadedPipes(mc)) {
+			var c = pipe.getBlockPos().getCenter();
+			if (best == null || c.distanceToSqr(eye) < best.distanceToSqr(eye)) best = c;
+		}
+		if (best == null) return;
+		var d = best.subtract(eye);
+		float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+		float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+		mc.player.setYRot(yaw);
+		mc.player.setXRot(pitch);
+		mc.player.yRotO = yaw;
+		mc.player.xRotO = pitch;
+	}
+
 	private static void startParticleCheck(Minecraft mc) {
 		ClientLevel level = mc.level;
 		for (LogisticsTileGenericPipe pipe : loadedPipes(mc)) {
