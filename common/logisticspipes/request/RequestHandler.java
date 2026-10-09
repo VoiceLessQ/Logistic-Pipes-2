@@ -161,7 +161,7 @@ public class RequestHandler {
 			if (!itemnbt.contains("nbt")) {
 				itemNBTContent = null;
 			}
-			ItemIdentifierStack stack = ItemIdentifier.get(BuiltInRegistries.ITEM.byId(itemnbt.getInt("id")), itemnbt.getInt("data"), itemNBTContent).makeStack(itemnbt.getInt("amount"));
+			ItemIdentifierStack stack = ItemIdentifier.get(BuiltInRegistries.ITEM.byId(itemnbt.getInt("id")), itemnbt.getInt("data"), itemNBTContent, ItemIdentifier.decodeComponents(itemnbt.getCompound("components"))).makeStack(itemnbt.getInt("amount"));
 			transaction.add(stack);
 		}
 		RequestTree.request(transaction, requester, new RequestLog() {

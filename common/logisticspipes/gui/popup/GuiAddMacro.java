@@ -90,7 +90,7 @@ public class GuiAddMacro extends SubGuiScreen implements IItemSearch {
 			if (itemNBT.contains("nbt")) {
 				tag = itemNBT.getCompound("nbt");
 			}
-			ItemIdentifier item = ItemIdentifier.get(BuiltInRegistries.ITEM.byId(itemID), itemData, tag);
+			ItemIdentifier item = ItemIdentifier.get(BuiltInRegistries.ITEM.byId(itemID), itemData, tag, ItemIdentifier.decodeComponents(itemNBT.getCompound("components")));
 			int amount = itemNBT.getInt("amount");
 			ItemIdentifierStack stack = new ItemIdentifierStack(item, amount);
 			macroItems.add(stack);
@@ -126,6 +126,11 @@ public class GuiAddMacro extends SubGuiScreen implements IItemSearch {
 				itemNBT.putInt("data", stack.getItem().itemDamage);
 				if (stack.getItem().tag != null) {
 					itemNBT.put("nbt", stack.getItem().tag);
+				}
+				// 1.20.5+ keeps enchantments, names etc. in components, not in the tag
+				CompoundTag components = ItemIdentifier.encodeComponents(stack.getItem().components);
+				if (components != null) {
+					itemNBT.put("components", components);
 				}
 				itemNBT.putInt("amount", stack.getStackSize());
 				inventar.add(itemNBT);
