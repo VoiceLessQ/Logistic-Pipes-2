@@ -14,6 +14,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ### Fixed
 - Computer requests report missing items as resources instead of nil.
+- The guide book uses its own LP1 font again instead of the vanilla one.
 - Curved and gain high-speed tubes face the right way again (T0biasCZe).
 - Machine blocks show LP1's metal colour on maps.
 - HUD glasses panels are see-through again with black text, like LP1.
