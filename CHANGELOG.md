@@ -19,6 +19,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - Fluids that differ only by data (such as mod potion fluids) stay separate in requests and tanks.
 - The request table's request monitor shows your requests again (it stayed empty), with LP1's stone background and working zoom.
 - Popups cover the screen behind them; the mouse wheel scrolls the open popup only.
+- Newly placed pipes show signs and other server updates right away (before, some only appeared after rejoining).
 
 ## [0.0.3] - 2026-10-09
 
