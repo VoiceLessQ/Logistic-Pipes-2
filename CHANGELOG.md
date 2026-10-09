@@ -14,6 +14,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - Side configuration view no longer hides the pipe behind neighbouring blocks.
 - Pipe signs show again, on a wooden board as in LP1.
 - The request monitor's order tree stays inside its window.
+- Search and text fields in LP screens are visible again (orderer search, item picker, settings and more).
 - Request macros keep enchantments and custom names on saved items.
 - Fluids that differ only by data (such as mod potion fluids) stay separate in requests and tanks.
 
