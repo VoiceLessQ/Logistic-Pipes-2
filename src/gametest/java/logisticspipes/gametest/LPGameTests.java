@@ -175,6 +175,62 @@ public class LPGameTests {
 		});
 	}
 
+	/** Regression (1.20.1): the power junction exposed no energy capability, so nothing could charge it. */
+	@GameTest(template = "empty", timeoutTicks = 100)
+	public static void creativeSourceFillsPowerJunction(GameTestHelper helper) {
+		BlockPos junction = new BlockPos(1, 2, 2);
+		helper.setBlock(junction, LPBlocks.powerJunction.get());
+		helper.setBlock(new BlockPos(2, 2, 2), logisticspipes.LPRegistries.CREATIVE_POWER_SOURCE.get());
+		helper.succeedWhen(() -> {
+			if (!(helper.getBlockEntity(junction) instanceof logisticspipes.blocks.powertile.LogisticsPowerJunctionTileEntity tile)) {
+				throw new net.minecraft.gametest.framework.GameTestAssertException("no power junction block entity");
+			}
+			helper.assertTrue(tile.getPowerLevel() > 0, "junction power level " + tile.getPowerLevel());
+		});
+	}
+
+	/** Regression (1.20.1): the crafting table exposed no item handler, so hoppers and other mods could not insert. */
+	@GameTest(template = "empty")
+	public static void craftingTableExposesItemHandler(GameTestHelper helper) {
+		BlockPos table = new BlockPos(1, 2, 2);
+		helper.setBlock(table, LPBlocks.crafter.get());
+		net.neoforged.neoforge.items.IItemHandler handler = helper.getLevel().getCapability(
+				net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, helper.absolutePos(table), net.minecraft.core.Direction.UP);
+		helper.assertTrue(handler != null, "crafting table has no item handler");
+		ItemStack left = handler.insertItem(0, new ItemStack(Items.OAK_PLANKS, 3), false);
+		helper.assertTrue(left.isEmpty(), "insert left " + left);
+		helper.succeed();
+	}
+
+	/** LP1 machine blocks: Material.IRON (metal map colour), hardness 6; any pickaxe drops them, a bare hand drops nothing. */
+	@GameTest(template = "empty")
+	public static void solidBlocksNeedPickaxe(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 2, 2);
+		BlockPos abs = helper.absolutePos(pos);
+		ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+		player.setGameMode(GameType.SURVIVAL);
+		for (String name : new String[] { "frame", "power_junction", "security_station", "crafting_table", "crafting_table_fuzzy",
+				"statistics_table", "power_provider_rf", "power_provider_eu", "power_provider_mj", "program_compiler" }) {
+			net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+					net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, name));
+			BlockState state = block.defaultBlockState();
+			helper.assertTrue(state.getDestroySpeed(helper.getLevel(), abs) == 6.0F, name + " hardness " + state.getDestroySpeed(helper.getLevel(), abs));
+			helper.assertTrue(state.getMapColor(helper.getLevel(), abs) == net.minecraft.world.level.material.MapColor.METAL, name + " map colour not METAL");
+			helper.assertTrue(state.requiresCorrectToolForDrops(), name + " drops without a tool");
+			helper.assertTrue(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state), name + " not harvestable by a wooden pickaxe");
+			for (boolean pickaxe : new boolean[] { true, false }) {
+				helper.setBlock(pos, state);
+				player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pickaxe ? new ItemStack(Items.WOODEN_PICKAXE) : ItemStack.EMPTY);
+				helper.assertTrue(player.gameMode.destroyBlock(abs), name + " destroyBlock refused");
+				List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(2));
+				boolean dropped = drops.stream().anyMatch(e -> e.getItem().is(block.asItem()));
+				drops.forEach(ItemEntity::discard);
+				helper.assertTrue(dropped == pickaxe, name + (pickaxe ? " no drop with a pickaxe" : " dropped by hand"));
+			}
+		}
+		helper.succeed();
+	}
+
 	/** Orderer + dye keeps the link and gets LP1's colour variant; reset keeps the colour. */
 	@GameTest(template = "empty")
 	public static void ordererDyeKeepsLinkAndColour(GameTestHelper helper) {
