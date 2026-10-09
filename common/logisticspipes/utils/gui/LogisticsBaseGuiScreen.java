@@ -157,13 +157,6 @@ public abstract class LogisticsBaseGuiScreen extends AbstractContainerScreen imp
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		if (subGui == null) {
-			super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-		}
-	}
-
-	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		this.guiGraphics = guiGraphics;
 		SimpleGraphics.guiGraphics = guiGraphics;
@@ -173,9 +166,14 @@ public abstract class LogisticsBaseGuiScreen extends AbstractContainerScreen imp
 		if (subGui != null) {
 			// In 1.20.1, Mouse hack removed — subGui renders directly
 			super.render(guiGraphics, 0, 0, partialTicks);
+			// commit the host's batched text and items, then clear depth so overlay and popup draw over all of it
+			guiGraphics.flush();
+			com.mojang.blaze3d.systems.RenderSystem.clear(com.mojang.blaze3d.platform.GlConst.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+			// super.renderBackground would also redraw this screen's renderBg over its buttons
 			if (!subGui.hasSubGui()) {
-				super.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
+				renderTransparentBackground(guiGraphics);
 			}
+			guiGraphics.flush();
 			subGui.render(guiGraphics, mouseX, mouseY, partialTicks);
 		} else {
 			renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
