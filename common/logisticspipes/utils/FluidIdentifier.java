@@ -12,7 +12,10 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.IntStream;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
@@ -44,8 +47,10 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 	//map uniqueID -> FluidIdentifier
 	private final static HashMap<Integer, FluidIdentifier> _fluidIdentifierIdCache = new HashMap<>(256, 0.5f);
 
-	//for fluids with tags, map fluidID -> map tag -> FluidIdentifier
-	private final static Map<String, HashMap<FinalCompoundTag, FluidIdentifier>> _fluidIdentifierTagCache = new HashMap<>(256);
+	//for fluids with tags or components, map fluidID -> map tag+components -> FluidIdentifier
+	private final static Map<String, HashMap<TagKey, FluidIdentifier>> _fluidIdentifierTagCache = new HashMap<>(256);
+
+	private record TagKey(FinalCompoundTag tag, DataComponentPatch components) {}
 
 	//for fluids without tags, map fluidID -> FluidIdentifier
 	private final static Map<String, FluidIdentifier> _fluidIdentifierCache = new HashMap<>(256);
@@ -53,6 +58,8 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 	public final String fluidID;
 	public final String name;
 	public final FinalCompoundTag tag;
+	// every fluid component except CUSTOM_DATA, which lives in tag
+	public final DataComponentPatch components;
 	public final int uniqueID;
 
 	@Override
@@ -77,10 +84,11 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 		private final FluidIdentifier fluid;
 	}
 
-	private FluidIdentifier(String fluidID, String name, FinalCompoundTag tag, int uniqueID) {
+	private FluidIdentifier(String fluidID, String name, FinalCompoundTag tag, DataComponentPatch components, int uniqueID) {
 		this.fluidID = fluidID;
 		this.name = name;
 		this.tag = tag;
+		this.components = components;
 		this.uniqueID = uniqueID;
 	}
 
@@ -90,12 +98,17 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 	}
 
 	public static FluidIdentifier get(Fluid fluid, CompoundTag tag, FluidIdentifier proposal) {
+		return get(fluid, tag, null, proposal);
+	}
+
+	public static FluidIdentifier get(Fluid fluid, CompoundTag tag, @Nullable DataComponentPatch components, FluidIdentifier proposal) {
 		// StackTag drops empty fluid tags, so {} and null must be the same identifier
 		if (tag != null && tag.isEmpty()) tag = null;
+		if (components != null && components.isEmpty()) components = null;
 		String fluidID = getFluidName(fluid);
-		if (tag == null) {
+		if (tag == null && components == null) {
 			if (proposal != null) {
-				if (proposal.fluidID.equals(fluidID) && proposal.tag == null) {
+				if (proposal.fluidID.equals(fluidID) && proposal.tag == null && proposal.components == null) {
 					return proposal;
 				}
 			}
@@ -114,12 +127,12 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 			}
 			return ident;
 		} else {
+			TagKey key = new TagKey(tag != null ? new FinalCompoundTag(tag) : null, components);
 			FluidIdentifier.rlock.lock();
 			{
-				HashMap<FinalCompoundTag, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache.get(fluidID);
+				HashMap<TagKey, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache.get(fluidID);
 				if (fluidNBTList != null) {
-					FinalCompoundTag tagwithfixedname = new FinalCompoundTag(tag);
-					FluidIdentifier unknownFluid = fluidNBTList.get(tagwithfixedname);
+					FluidIdentifier unknownFluid = fluidNBTList.get(key);
 					if (unknownFluid != null) {
 						FluidIdentifier.rlock.unlock();
 						return unknownFluid;
@@ -129,22 +142,20 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 			FluidIdentifier.rlock.unlock();
 			FluidIdentifier.wlock.lock();
 			{
-				HashMap<FinalCompoundTag, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache.get(fluidID);
+				HashMap<TagKey, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache.get(fluidID);
 				if (fluidNBTList != null) {
-					FinalCompoundTag tagwithfixedname = new FinalCompoundTag(tag);
-					FluidIdentifier unknownFluid = fluidNBTList.get(tagwithfixedname);
+					FluidIdentifier unknownFluid = fluidNBTList.get(key);
 					if (unknownFluid != null) {
 						FluidIdentifier.wlock.unlock();
 						return unknownFluid;
 					}
 				}
 			}
-			HashMap<FinalCompoundTag, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
+			HashMap<TagKey, FluidIdentifier> fluidNBTList = FluidIdentifier._fluidIdentifierTagCache
 					.computeIfAbsent(fluidID, k -> new HashMap<>(16, 0.5f));
-			FinalCompoundTag finaltag = new FinalCompoundTag(tag);
 			int id = FluidIdentifier.getUnusedId();
-			FluidIdentifier unknownFluid = new FluidIdentifier(fluidID, getFluidName(fluid), finaltag, id);
-			fluidNBTList.put(finaltag, unknownFluid);
+			FluidIdentifier unknownFluid = new FluidIdentifier(fluidID, getFluidName(fluid), key.tag(), components, id);
+			fluidNBTList.put(key, unknownFluid);
 			FluidIdentifier._fluidIdentifierIdCache.put(id, unknownFluid);
 			FluidIdentifier.wlock.unlock();
 			return (unknownFluid);
@@ -153,7 +164,7 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 
 	private static FluidIdentifier getFluidIdentifierWithoutTag(Fluid fluid, String fluidID, FluidIdentifier proposal) {
 		if (proposal != null) {
-			if (proposal.fluidID.equals(fluidID) && proposal.tag == null) {
+			if (proposal.fluidID.equals(fluidID) && proposal.tag == null && proposal.components == null) {
 				return proposal;
 			}
 		}
@@ -175,7 +186,7 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 			}
 		}
 		int id = FluidIdentifier.getUnusedId();
-		FluidIdentifier unknownFluid = new FluidIdentifier(fluidID, getFluidName(fluid), null, id);
+		FluidIdentifier unknownFluid = new FluidIdentifier(fluidID, getFluidName(fluid), null, null, id);
 		FluidIdentifier._fluidIdentifierCache.put(fluidID, unknownFluid);
 		FluidIdentifier._fluidIdentifierIdCache.put(id, unknownFluid);
 		FluidIdentifier.wlock.unlock();
@@ -187,7 +198,8 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 			return null;
 		}
 		// FluidStack is final on NeoForge 1.21; the ASM add-info cache path is gone.
-		return FluidIdentifier.get(stack.getFluid(), logisticspipes.utils.item.StackTag.getTag(stack), null);
+		DataComponentPatch components = stack.getComponentsPatch().forget(type -> type == DataComponents.CUSTOM_DATA);
+		return FluidIdentifier.get(stack.getFluid(), logisticspipes.utils.item.StackTag.getTag(stack), components, null);
 	}
 
 	public static FluidIdentifier get(ItemIdentifier stack) {
@@ -250,6 +262,7 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 		// In 1.20, FluidStack(Fluid, int, CompoundTag) was removed — use setTag()
 		FluidStack fs = new FluidStack(getFluid(), amount);
 		if (tag != null) logisticspipes.utils.item.StackTag.setTag(fs, tag.copy());
+		if (components != null) fs.applyComponents(components);
 		return fs;
 	}
 
@@ -288,7 +301,7 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 	@Override
 	public String toString() {
 		String t = tag != null ? tag.toString() : "null";
-		return name + "/" + fluidID + ":" + t;
+		return name + "/" + fluidID + ":" + t + (components != null ? ":" + components : "");
 	}
 
 	public FluidIdentifier next() {

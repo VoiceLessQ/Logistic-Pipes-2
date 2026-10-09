@@ -31,7 +31,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -48,6 +50,8 @@ import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.routing.channels.ChannelInformation;
 import logisticspipes.routing.channels.ChannelManager;
 import logisticspipes.utils.CraftingUtil;
+import logisticspipes.utils.FluidIdentifier;
+import logisticspipes.utils.FluidIdentifierStack;
 import logisticspipes.utils.PlayerIdentifier;
 import logisticspipes.utils.item.ItemIdentifier;
 import network.rs485.logisticspipes.util.LPDataIOWrapper;
@@ -295,6 +299,22 @@ public class LPGameTests {
 				helper.assertTrue(ItemStack.isSameItemSameComponents(stack, read), "network stack " + read.getComponentsPatch() + " != " + stack.getComponentsPatch());
 			});
 		}
+		helper.succeed();
+	}
+
+	/** FluidIdentifier keeps fluid components (mod potion fluids), not just custom data. */
+	@GameTest(template = "empty")
+	public static void fluidIdentifierKeepsComponents(GameTestHelper helper) {
+		FluidStack potion = new FluidStack(Fluids.WATER, 250);
+		potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.SWIFTNESS));
+		FluidIdentifier ident = FluidIdentifier.get(potion);
+		helper.assertTrue(ident != FluidIdentifier.get(new FluidStack(Fluids.WATER, 250)), "potion fluid identifies as plain water");
+		helper.assertTrue(ident == FluidIdentifier.get(potion.copy()), "potion fluid copy gets a different identifier");
+		FluidStack rebuilt = ident.makeFluidStack(250);
+		helper.assertTrue(FluidStack.isSameFluidSameComponents(potion, rebuilt), "rebuilt " + rebuilt.getComponentsPatch() + " != " + potion.getComponentsPatch());
+		FluidIdentifierStack container = SimpleServiceLocator.logisticsFluidManager
+				.getFluidFromContainer(SimpleServiceLocator.logisticsFluidManager.getFluidContainer(new FluidIdentifierStack(ident, 250)));
+		helper.assertTrue(container != null && container.getFluid() == ident, "fluid container changed the identifier");
 		helper.succeed();
 	}
 

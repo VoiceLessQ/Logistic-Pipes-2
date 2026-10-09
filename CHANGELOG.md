@@ -13,6 +13,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - HUD glasses panels sit on their block at LP1's size again.
 - Side configuration view no longer hides the pipe behind neighbouring blocks.
 - Request macros keep enchantments and custom names on saved items.
+- Fluids that differ only by data (such as mod potion fluids) stay separate in requests and tanks.
 
 ## [0.0.3] - 2026-10-09
 
