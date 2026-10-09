@@ -6,6 +6,9 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ## [Unreleased]
 
+### Added
+- Fluid pipes reach the whole AE2 network's fluids through an ME interface, like item pipes do.
+
 ### Fixed
 - Curved and gain high-speed tubes face the right way again (T0biasCZe).
 - Machine blocks show LP1's metal colour on maps.
