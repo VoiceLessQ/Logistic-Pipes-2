@@ -11,6 +11,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - Machine blocks show LP1's metal colour on maps.
 - HUD glasses panels are see-through again with black text, like LP1.
 - HUD glasses panels sit on their block at LP1's size again.
+- Side configuration view no longer hides the pipe behind neighbouring blocks.
 
 ## [0.0.3] - 2026-10-09
 
