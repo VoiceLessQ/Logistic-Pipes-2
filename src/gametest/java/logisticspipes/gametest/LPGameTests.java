@@ -505,6 +505,42 @@ public class LPGameTests {
 				.thenSucceed();
 	}
 
+	/** Supplier pipe slot finder opens an EnderStorage chest through its tile (LP1 EnderStorageProxy). */
+	@GameTest(template = "empty")
+	public static void slotFinderOpensEnderChest(GameTestHelper helper) {
+		if (!net.neoforged.fml.ModList.get().isLoaded(LPConstants.enderStorageModID)) {
+			helper.succeed();
+			return;
+		}
+		placeBasicPipe(helper);
+		helper.setBlock(PIPE.east(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.enderStorageModID, "ender_chest")));
+		// NeoForge's FakePlayer drops openMenu(provider, extraData), which CCL uses; record the menu instead
+		net.minecraft.world.inventory.AbstractContainerMenu[] opened = new net.minecraft.world.inventory.AbstractContainerMenu[1];
+		ServerPlayer player = new net.neoforged.neoforge.common.util.FakePlayer(helper.getLevel(),
+				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "lp_slot_finder")) {
+			@Override
+			public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,
+					java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> extraData) {
+				opened[0] = provider.createMenu(0, getInventory(), this);
+				return java.util.OptionalInt.of(0);
+			}
+		};
+		BlockPos abs = helper.absolutePos(PIPE);
+		helper.runAfterDelay(5, () -> {
+			logisticspipes.network.packets.pipe.SlotFinderOpenGuiPacket packet = logisticspipes.network.PacketHandler
+					.getPacket(logisticspipes.network.packets.pipe.SlotFinderOpenGuiPacket.class);
+			packet.setSlot(0);
+			packet.setPosX(abs.getX());
+			packet.setPosY(abs.getY());
+			packet.setPosZ(abs.getZ());
+			packet.processPacket(player);
+			String menu = opened[0] == null ? "nothing" : opened[0].getClass().getName();
+			helper.assertTrue(menu.startsWith("codechicken.enderstorage"), "opened " + menu);
+			helper.succeed();
+		});
+	}
+
 	// loaded only when AE2 is present
 	private static final class AE2Fluids {
 		static long insertWater(net.minecraft.world.level.block.entity.BlockEntity tile, long amount) {

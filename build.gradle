@@ -166,6 +166,10 @@ repositories {
         content { includeGroup 'cc.tweaked' }
     }
     maven {
+        url = 'https://nexus.covers1624.net/repository/maven-releases/'
+        content { includeGroup 'io.codechicken' }
+    }
+    maven {
         url = 'https://maven.k-4u.nl'
         content { includeGroup 'mcjty.theoneprobe' }
     }
@@ -230,6 +234,9 @@ dependencies {
     compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:1.120.2") { transitive = false }
     compileOnly("cc.tweaked:cc-tweaked-1.21.1-common-api:1.120.2") { transitive = false }
     compileOnly("cc.tweaked:cc-tweaked-1.21.1-forge-api:1.120.2") { transitive = false }
+
+    // EnderStorage: the slot finder opens ender chests through their tile; runtime mod is optional.
+    compileOnly("io.codechicken:EnderStorage:1.21.1-2.13.0.191") { transitive = false }
 
     ktlint("com.pinterest:ktlint:0.50.0") {
         attributes {
