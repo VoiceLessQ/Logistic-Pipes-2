@@ -1,0 +1,134 @@
+plugins {
+    id 'java'
+    id 'fabric-loom'
+    id 'org.jetbrains.kotlin.jvm'
+    id 'org.jetbrains.kotlin.plugin.serialization'
+    id 'org.jetbrains.kotlin.plugin.lombok'
+    id 'io.freefair.lombok'
+    id 'com.gradleup.shadow'
+}
+
+base.archivesName = 'logisticspipes-fabric'
+group = 'network.rs485'
+evaluationDependsOn(':neoforge')
+version = project(':neoforge').version
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def common = project(':common').projectDir
+
+sourceSets {
+    api {
+        java   { srcDirs = ["$common/src/api/java"] }
+        kotlin { srcDirs = ["$common/src/api/kotlin"] }
+    }
+    main {
+        compileClasspath += api.output
+        runtimeClasspath  += api.output
+        java      { srcDir "$common/src/main/java" }
+        kotlin    { srcDir "$common/src/main/kotlin" }
+        resources {
+            srcDir "$common/src/main/resources"
+            exclude 'META-INF/lp_at.cfg'
+        }
+    }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/logisticspipes.accesswidener')
+    mixin.defaultRefmapName = 'logisticspipes.refmap.json'
+
+    mods {
+        logisticspipes {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.api
+        }
+    }
+
+    runs {
+        client {
+            client()
+            vmArg '-ea'
+        }
+        server {
+            server()
+            vmArg '-ea'
+        }
+    }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        freeCompilerArgs.add('-Xjvm-default=all')
+    }
+}
+
+kotlinLombok {
+    lombokConfigurationFile rootProject.file('lombok.config')
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.neoforged.net/releases' }
+    maven { url = 'https://maven.blamejared.com' }
+}
+
+configurations {
+    bundled
+    implementation.extendsFrom bundled
+    apiCompileClasspath.extendsFrom compileClasspath
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcversion}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modImplementation "net.fabricmc:fabric-language-kotlin:${flk_version}"
+    modImplementation "teamreborn:energy:${tr_energy_version}"
+    include "teamreborn:energy:${tr_energy_version}"
+
+    compileOnly "org.jetbrains:annotations:${kannotations_version}"
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    compileOnly "net.neoforged:mergetool:${mergetool_version}:api"
+    compileOnly "mezz.jei:jei-1.21.1-common-api:19.21.1.312"
+    apiCompileOnly "org.jetbrains:annotations:${kannotations_version}"
+
+    bundled("com.charleskorn.kaml:kaml-jvm:${kaml_version}") { transitive = false }
+    bundled 'org.snakeyaml:snakeyaml-engine:2.3'
+}
+
+shadowJar {
+    from sourceSets.api.output
+    configurations = [project.configurations.bundled]
+    archiveClassifier.set('dev-shadow')
+    relocate 'org.snakeyaml',        'logisticspipes.snakeyaml'
+    relocate 'com.charleskorn.kaml', 'logisticspipes.kaml'
+    exclude 'META-INF/versions/9/*'
+    exclude 'DebugProbesKt.bin'
+}
+
+remapJar {
+    inputFile = shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveClassifier.set('')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '5000'
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder  = true
+}

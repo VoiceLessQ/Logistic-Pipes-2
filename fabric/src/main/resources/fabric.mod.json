@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "logisticspipes",
+  "version": "${version}",
+  "name": "Logistic Pipes 2",
+  "description": "Logistic Pipes 2 is a 1.21.1 revival of the classic Logistics Pipes: request-based item routing, automated crafting, and modular chassis pipes, brought back to modern Minecraft. Originally by Krapht; 1.12.2 codebase by the RS485 LP team. This port is maintained by NoZeroG and distributed under the MMPL-1.0.1.",
+  "authors": [
+    "NoZeroG (port)",
+    "RS485 & LP Team (original 1.12.2)",
+    "Krapht (original concept)"
+  ],
+  "contact": {
+    "homepage": "https://github.com/VoiceLessQ/Logistic-Pipes-2",
+    "issues": "https://github.com/VoiceLessQ/Logistic-Pipes-2/issues",
+    "sources": "https://github.com/VoiceLessQ/Logistic-Pipes-2"
+  },
+  "license": "MMPL-1.0.1",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["logisticspipes.platform.fabric.FabricLogisticsPipes"],
+    "client": ["logisticspipes.platform.fabric.client.FabricLogisticsPipesClient"]
+  },
+  "mixins": ["logisticspipes.mixins.json", "logisticspipes.client.mixins.json"],
+  "accessWidener": "logisticspipes.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=1.13.12+kotlin.2.4.0"
+  }
+}

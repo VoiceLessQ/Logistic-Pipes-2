@@ -3,6 +3,7 @@ pluginManagement {
         mavenLocal()
         gradlePluginPortal()
         maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.fabricmc.net/' }
     }
 
     def props = new Properties()
@@ -15,9 +16,10 @@ pluginManagement {
         id 'org.jetbrains.kotlin.plugin.lombok'        version "${props.kotlin_version}"
         id 'io.freefair.lombok'                        version "${props.lombok_plugin_version}"
         id 'com.gradleup.shadow'                       version "${props.shadow_version}"
+        id 'fabric-loom'                               version "${props.loom_version}"
     }
 }
 
 rootProject.name = 'LogisticsPipes'
 
-include 'common', 'neoforge'
+include 'common', 'neoforge', 'fabric'
