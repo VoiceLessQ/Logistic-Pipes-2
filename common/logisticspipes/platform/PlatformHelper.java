@@ -22,21 +22,15 @@ public interface PlatformHelper {
 	/** Announces a menu LP opened by hand, so container-open listeners still run. */
 	void fireContainerOpened(ServerPlayer player, AbstractContainerMenu menu);
 
-	/** True on the client dist, including its integrated server thread. */
 	boolean isClient();
 
-	/** True when running from a dev workspace rather than a production jar. */
 	boolean isDevelopment();
 
-	/** Whether the player's tool can harvest the block, as the loader decides it. */
 	boolean canHarvest(Player player, BlockState state, BlockGetter level, BlockPos pos);
 
-	/** The player's mining speed against the block, with loader hooks applied. */
 	float digSpeed(Player player, BlockState state, BlockPos pos);
 
-	/** LP's own fake player for the level: fixed profile, never ticks. */
 	ServerPlayer createFakePlayer(ServerLevel level);
 
-	/** Whether the player is any mod's fake player. */
 	boolean isFakePlayer(Player player);
 }

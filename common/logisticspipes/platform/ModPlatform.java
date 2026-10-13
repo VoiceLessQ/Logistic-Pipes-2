@@ -10,16 +10,12 @@ public interface ModPlatform {
 
 	boolean isModLoaded(String modId);
 
-	/** The mod's version string, empty when the mod is absent. */
 	Optional<String> modVersion(String modId);
 
-	/** The mod's display name, empty when the mod is absent. */
 	Optional<String> modName(String modId);
 
-	/** Superclass name of every class in LP's own jar, keyed by class name, read without loading them. */
 	Map<String, String> ownClassParents();
 
-	/** The loader's update check result for LP, or null when the loader has none. */
 	@Nullable
 	UpdateCheck updateCheck();
 
