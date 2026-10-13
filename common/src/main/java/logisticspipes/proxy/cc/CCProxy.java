@@ -1,5 +1,6 @@
 package logisticspipes.proxy.cc;
 
+import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nullable;
@@ -9,11 +10,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import dan200.computercraft.api.peripheral.IComputerAccess;
 import dan200.computercraft.api.peripheral.IPeripheral;
-import dan200.computercraft.api.peripheral.PeripheralCapability;
 
 import logisticspipes.LPConstants;
 import logisticspipes.blocks.LogisticsSolidTileEntity;
@@ -28,13 +27,11 @@ import logisticspipes.proxy.interfaces.ICCProxy;
 public class CCProxy implements ICCProxy {
 
 	// every LP block entity type; createPeripheral filters to pipes and solid blocks
-	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-		for (BlockEntityType<?> type : BuiltInRegistries.BLOCK_ENTITY_TYPE) {
+	public static List<BlockEntityType<?>> peripheralTypes() {
+		return BuiltInRegistries.BLOCK_ENTITY_TYPE.stream().filter(type -> {
 			ResourceLocation id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
-			if (id != null && id.getNamespace().equals(LPConstants.LP_MOD_ID)) {
-				event.registerBlockEntity(PeripheralCapability.get(), type, CCProxy::createPeripheral);
-			}
-		}
+			return id != null && id.getNamespace().equals(LPConstants.LP_MOD_ID);
+		}).toList();
 	}
 
 	@Nullable

@@ -1,9 +1,13 @@
 package logisticspipes.platform.neoforge;
 
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
+
+import dan200.computercraft.api.peripheral.PeripheralCapability;
 
 import logisticspipes.LPConstants;
 import logisticspipes.LPRegistries;
@@ -30,7 +34,9 @@ public final class NeoForgeCapabilities {
 		event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, LPRegistries.BE_CREATIVE_POWER_SOURCE.get(),
 				(be, side) -> new NeoForgeEnergyStorage(be));
 		if (ModList.get().isLoaded(LPConstants.computerCraftModID)) {
-			CCProxy.registerCapabilities(event);
+			for (BlockEntityType<?> type : CCProxy.peripheralTypes()) {
+				event.registerBlockEntity(PeripheralCapability.get(), type, CCProxy::createPeripheral);
+			}
 		}
 	}
 }

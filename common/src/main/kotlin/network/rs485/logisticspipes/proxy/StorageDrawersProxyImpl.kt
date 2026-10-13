@@ -44,10 +44,9 @@ import logisticspipes.proxy.specialinventoryhandler.SpecialInventoryHandler
 import logisticspipes.utils.item.ItemIdentifier
 import com.jaquadro.minecraft.storagedrawers.api.storage.IDrawer
 import com.jaquadro.minecraft.storagedrawers.api.storage.IDrawerGroup
-import net.neoforged.fml.ModList
-import net.neoforged.neoforge.capabilities.BlockCapability
+import com.jaquadro.minecraft.storagedrawers.capabilities.Capabilities
+import logisticspipes.platform.ModPlatform
 import net.minecraft.core.Direction
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.entity.BlockEntity
 import kotlin.math.min
@@ -55,15 +54,8 @@ import kotlin.math.min
 class StorageDrawersProxyImpl : SpecialInventoryHandler.Factory {
 
     companion object {
-        // same instance Storage Drawers creates through Chameleon (void context)
-        private val drawerGroupCapability: BlockCapability<IDrawerGroup, Void?> = BlockCapability.create(
-            ResourceLocation.fromNamespaceAndPath(LPConstants.storagedrawersModID, "drawer_group"),
-            IDrawerGroup::class.java,
-            Void.TYPE,
-        )
-
         private fun drawerGroup(tile: BlockEntity): IDrawerGroup? =
-            tile.level?.getCapability(drawerGroupCapability, tile.blockPos, tile.blockState, tile, null)
+            tile.level?.let { Capabilities.DRAWER_GROUP.getCapability(it, tile.blockPos) }
     }
 
     override fun isType(tile: BlockEntity, dir: Direction?): Boolean = drawerGroup(tile) != null
@@ -74,7 +66,7 @@ class StorageDrawersProxyImpl : SpecialInventoryHandler.Factory {
         mode: ProviderMode
     ): SpecialInventoryHandler? = drawerGroup(tile)?.let { StorageDrawersInventoryHandler(it, mode) }
 
-    override fun init(): Boolean = ModList.get().isLoaded(LPConstants.storagedrawersModID)
+    override fun init(): Boolean = ModPlatform.INSTANCE.isModLoaded(LPConstants.storagedrawersModID)
 
 }
 

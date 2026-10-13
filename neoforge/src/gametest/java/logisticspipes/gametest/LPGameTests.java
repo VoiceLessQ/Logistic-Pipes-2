@@ -357,60 +357,33 @@ public class LPGameTests {
 		});
 	}
 
-	/** A pipe ignores a turtle until the turtle calls setTurtleConnect(true); removing the turtle clears the flag. */
 	@GameTest(template = "empty")
 	public static void turtleConnectsOnRequest(GameTestHelper helper) {
+		SharedGameTests.turtleConnectsOnRequest(helper);
+	}
+
+	@GameTest(template = "empty")
+	public static void storageDrawersHandlerMovesItems(GameTestHelper helper) {
+		SharedGameTests.storageDrawersHandlerMovesItems(helper);
+	}
+
+	@GameTest(template = "empty")
+	public static void computerFindsPipePeripheral(GameTestHelper helper) {
 		if (!net.neoforged.fml.ModList.get().isLoaded(LPConstants.computerCraftModID)) {
 			helper.succeed();
 			return;
 		}
-		LogisticsTileGenericPipe tile = SharedGameTests.placeBasicPipe(helper);
-		BlockPos turtle = SharedGameTests.PIPE.east();
-		helper.setBlock(turtle, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
-				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.computerCraftModID, "turtle_normal")));
-		int east = net.minecraft.core.Direction.EAST.ordinal();
+		SharedGameTests.placeBasicPipe(helper);
 		helper.runAfterDelay(5, () -> {
-			helper.assertTrue(SimpleServiceLocator.ccProxy.isTurtle(helper.getBlockEntity(turtle)), "turtle not recognised");
-			helper.assertFalse(tile.pipeConnectionsBuffer[east], "pipe connected to the turtle before setTurtleConnect");
-			helper.assertTrue(Turtles.call(tile, "setTurtleConnect", true) == null, "setTurtleConnect failed");
-		});
-		helper.runAfterDelay(10, () -> {
-			helper.assertTrue(tile.turtleConnect[east], "turtleConnect flag not set");
-			helper.assertTrue(tile.pipeConnectionsBuffer[east], "pipe did not connect to the turtle");
-			helper.assertTrue(Boolean.TRUE.equals(Turtles.call(tile, "getTurtleConnect")), "getTurtleConnect not true");
-			helper.setBlock(turtle, Blocks.AIR);
-		});
-		helper.runAfterDelay(15, () -> {
-			helper.assertFalse(tile.turtleConnect[east], "turtleConnect kept after the turtle left");
+			helper.assertTrue(Computers.peripheralAt(helper, SharedGameTests.PIPE) != null, "no peripheral on the pipe");
+			helper.assertTrue(Computers.peripheralAt(helper, SharedGameTests.PIPE.above()) == null, "peripheral on air");
 			helper.succeed();
 		});
 	}
 
-	// loaded only when CC: Tweaked is present; a stub computer stands in for the turtle's Lua side
-	private static final class Turtles {
-		static Object call(LogisticsTileGenericPipe tile, String method, Object... args) {
-			var peripheral = (dan200.computercraft.api.peripheral.IDynamicPeripheral) logisticspipes.proxy.cc.CCProxy.createPeripheral(tile, net.minecraft.core.Direction.EAST);
-			var computer = new dan200.computercraft.api.peripheral.IComputerAccess() {
-				public String mount(String desiredLocation, dan200.computercraft.api.filesystem.Mount mount, String driveName) { return null; }
-				public String mountWritable(String desiredLocation, dan200.computercraft.api.filesystem.WritableMount mount, String driveName) { return null; }
-				public void unmount(String location) {}
-				public int getID() { return 1; }
-				public void queueEvent(String event, Object... arguments) {}
-				public String getAttachmentName() { return "east"; }
-				public java.util.Map<String, dan200.computercraft.api.peripheral.IPeripheral> getAvailablePeripherals() { return java.util.Map.of(); }
-				public dan200.computercraft.api.peripheral.IPeripheral getAvailablePeripheral(String name) { return null; }
-				public dan200.computercraft.api.peripheral.WorkMonitor getMainThreadMonitor() { return null; }
-			};
-			int id = java.util.Arrays.asList(peripheral.getMethodNames()).indexOf(method);
-			peripheral.attach(computer);
-			try {
-				Object[] result = peripheral.callMethod(computer, task -> 0, id, new dan200.computercraft.api.lua.ObjectArguments(args)).getResult();
-				return result == null || result.length == 0 ? null : result[0];
-			} catch (dan200.computercraft.api.lua.LuaException e) {
-				throw new net.minecraft.gametest.framework.GameTestAssertException(method + ": " + e.getMessage());
-			} finally {
-				peripheral.detach(computer);
-			}
+	private static final class Computers {
+		static Object peripheralAt(GameTestHelper helper, BlockPos pos) {
+			return helper.getLevel().getCapability(dan200.computercraft.api.peripheral.PeripheralCapability.get(), helper.absolutePos(pos), net.minecraft.core.Direction.EAST);
 		}
 	}
 
@@ -423,48 +396,6 @@ public class LPGameTests {
 			return storage.insert(appeng.api.stacks.AEFluidKey.of(net.minecraft.world.level.material.Fluids.WATER), amount,
 					appeng.api.config.Actionable.MODULATE, appeng.api.networking.security.IActionSource.empty());
 		}
-	}
-
-	@GameTest(template = "empty")
-	public static void storageDrawersHandlerMovesItems(GameTestHelper helper) {
-		if (!net.neoforged.fml.ModList.get().isLoaded(LPConstants.storagedrawersModID)) {
-			helper.succeed();
-			return;
-		}
-		BlockPos pos = new BlockPos(1, 2, 1);
-		helper.setBlock(pos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
-				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.storagedrawersModID, "oak_full_drawers_2")).defaultBlockState());
-		logisticspipes.interfaces.IInventoryUtil util = aeUtil(helper, pos, network.rs485.logisticspipes.inventory.ProviderMode.DEFAULT);
-		helper.assertTrue(util instanceof network.rs485.logisticspipes.proxy.StorageDrawersInventoryHandler, "handler " + util);
-		ItemStack cobble = new ItemStack(Items.COBBLESTONE, 10);
-		ItemIdentifier ident = ItemIdentifier.get(cobble);
-		logisticspipes.utils.transactor.ITransactor transactor = (logisticspipes.utils.transactor.ITransactor) util;
-		helper.assertTrue(util.getItemsAndCount().isEmpty(), "empty drawer reports " + util.getItemsAndCount());
-		helper.assertTrue(transactor.add(cobble, null, false).getCount() == 10, "simulated add");
-		helper.assertTrue(util.itemCount(ident) == 0, "simulated add stored items");
-		helper.assertTrue(transactor.add(cobble, null, true).getCount() == 10, "add");
-		helper.assertTrue(util.itemCount(ident) == 10, "count after add " + util.itemCount(ident));
-		helper.assertTrue(util.getItems().contains(ident), "getItems " + util.getItems());
-		helper.assertTrue(util.getContainerSize() == 2, "size " + util.getContainerSize());
-		ItemStack slot0 = util.getItem(0);
-		helper.assertTrue(slot0.is(Items.COBBLESTONE) && slot0.getCount() == 10, "slot 0 " + slot0);
-		ItemStack fromSlot = util.removeItem(0, 3);
-		helper.assertTrue(fromSlot.is(Items.COBBLESTONE) && fromSlot.getCount() == 3, "removeItem " + fromSlot);
-		ItemStack taken = util.getMultipleItems(ident, 4);
-		helper.assertTrue(taken.is(Items.COBBLESTONE) && taken.getCount() == 4, "extracted " + taken);
-		helper.assertTrue(util.itemCount(ident) == 3, "count after extract " + util.itemCount(ident));
-		logisticspipes.interfaces.IInventoryUtil hiding = aeUtil(helper, pos, network.rs485.logisticspipes.inventory.ProviderMode.LEAVE_ONE_PER_TYPE);
-		helper.assertTrue(hiding.itemCount(ident) == 2, "hide one per type count " + hiding.itemCount(ident));
-		ItemStack hiddenTake = hiding.removeItem(0, 64);
-		helper.assertTrue(hiddenTake.getCount() == 2 && util.itemCount(ident) == 1, "hide one removeItem " + hiddenTake);
-		// drawers already holding the item fill before empty ones
-		util.removeItem(0, 64);
-		transactor.add(new ItemStack(Items.DIRT, 2), null, true);
-		transactor.add(new ItemStack(Items.COBBLESTONE, 5), null, true);
-		util.removeItem(0, 64);
-		transactor.add(new ItemStack(Items.COBBLESTONE, 5), null, true);
-		helper.assertTrue(util.getItem(0).isEmpty() && util.getItem(1).getCount() == 10, "fill order " + util.getItem(0) + " " + util.getItem(1));
-		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
