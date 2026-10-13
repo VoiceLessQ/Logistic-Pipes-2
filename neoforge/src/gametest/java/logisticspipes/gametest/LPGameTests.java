@@ -367,6 +367,21 @@ public class LPGameTests {
 		SharedGameTests.storageDrawersHandlerMovesItems(helper);
 	}
 
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void craftingChainBuildsSword(GameTestHelper helper) {
+		SharedGameTests.craftingChainBuildsSword(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void craftingUsesStockFirst(GameTestHelper helper) {
+		SharedGameTests.craftingUsesStockFirst(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void chassisCraftsTwoRecipesInOneMachine(GameTestHelper helper) {
+		SharedGameTests.chassisCraftsTwoRecipesInOneMachine(helper);
+	}
+
 	@GameTest(template = "empty")
 	public static void computerFindsPipePeripheral(GameTestHelper helper) {
 		if (!net.neoforged.fml.ModList.get().isLoaded(LPConstants.computerCraftModID)) {

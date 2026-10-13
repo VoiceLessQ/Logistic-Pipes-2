@@ -38,6 +38,7 @@ import logisticspipes.utils.FluidIdentifierStack;
 public class FabricGameTests {
 
 	private static final String EMPTY = "logisticspipes:empty";
+	private static final String STATION = "logisticspipes:station";
 
 	@GameTest(template = EMPTY)
 	public void pipeBreakTimeFollowsConfig(GameTestHelper helper) {
@@ -97,6 +98,21 @@ public class FabricGameTests {
 	@GameTest(template = EMPTY)
 	public void storageDrawersHandlerMovesItems(GameTestHelper helper) {
 		SharedGameTests.storageDrawersHandlerMovesItems(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 1200)
+	public void craftingChainBuildsSword(GameTestHelper helper) {
+		SharedGameTests.craftingChainBuildsSword(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 1200)
+	public void craftingUsesStockFirst(GameTestHelper helper) {
+		SharedGameTests.craftingUsesStockFirst(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 1200)
+	public void chassisCraftsTwoRecipesInOneMachine(GameTestHelper helper) {
+		SharedGameTests.chassisCraftsTwoRecipesInOneMachine(helper);
 	}
 
 	@GameTest(template = EMPTY)

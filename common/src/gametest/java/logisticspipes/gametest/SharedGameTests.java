@@ -700,6 +700,120 @@ public final class SharedGameTests {
 		return result.consumesAction();
 	}
 
+	public static final BlockPos STORAGE = new BlockPos(0, 1, 1);
+	public static final BlockPos LEFTOVERS = new BlockPos(2, 1, 1);
+	public static final BlockPos OUTBOX = new BlockPos(10, 1, 1);
+
+	private static final String TRANSPORT = "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_transport_basic\"}";
+
+	private static List<String> storageHead(String storage) {
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[" + storage + "]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"provider\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~2 chest",
+				"setblock ~2 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_basic\",defaultdestination:1b}",
+				"setblock ~3 ~ ~3 " + TRANSPORT);
+	}
+
+	public static List<String> furnaceTwoRecipes() {
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:raw_iron\",count:2},{Slot:1b,id:\"minecraft:raw_gold\",count:2}"));
+		commands.addAll(List.of(
+				"setblock ~4 ~1 ~3 furnace{Items:[{Slot:1b,id:\"minecraft:coal\",count:8}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk2\",upgradeManager:{UpgradeInventory_items:[{index:0,id:\"logisticspipes:upgrade_sneaky\",count:1,components:{\"minecraft:custom_data\":{\"LPSNEAKY-SIDE\":\"LPSNEAKY-UP\"}}}]},\"modules.listSize\":2,"
+						+ "\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"crafter\",dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:raw_iron\",count:1},{index:9,id:\"minecraft:iron_ingot\",count:1}]},"
+						+ "\"modules.listItem.1\":{\"slotted_module.slot\":1,\"slotted_module.name\":\"crafter\",dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:raw_gold\",count:1},{index:9,id:\"minecraft:gold_ingot\",count:1}]}}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~2 chest",
+				"setblock ~6 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:iron_ingot\",count:1},{index:1,id:\"minecraft:gold_ingot\",count:1}]}"));
+		return commands;
+	}
+
+	public static List<String> craftingChain(String storage) {
+		List<String> commands = new ArrayList<>(storageHead(storage));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:0,id:\"minecraft:oak_log\",count:1}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",count:1},{index:9,id:\"minecraft:oak_planks\",count:4}]}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:1,id:\"minecraft:oak_planks\",count:1},{index:4,id:\"minecraft:oak_planks\",count:1}]}",
+				"setblock ~6 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",dummyInvitemsCount:11,dummyInvitems:[{index:1,id:\"minecraft:oak_planks\",count:1},{index:4,id:\"minecraft:oak_planks\",count:1},{index:9,id:\"minecraft:stick\",count:4}]}",
+				"setblock ~7 ~ ~3 " + TRANSPORT,
+				"setblock ~8 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:1,id:\"minecraft:oak_planks\",count:1},{index:4,id:\"minecraft:oak_planks\",count:1},{index:7,id:\"minecraft:stick\",count:1}]}",
+				"setblock ~8 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",dummyInvitemsCount:11,dummyInvitems:[{index:1,id:\"minecraft:oak_planks\",count:1},{index:4,id:\"minecraft:oak_planks\",count:1},{index:7,id:\"minecraft:stick\",count:1},{index:9,id:\"minecraft:wooden_sword\",count:1}]}",
+				"setblock ~9 ~ ~3 " + TRANSPORT,
+				"setblock ~10 ~ ~2 chest",
+				"setblock ~10 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:wooden_sword\",count:1}]}"));
+		return commands;
+	}
+
+	public static void buildStation(GameTestHelper helper, List<String> commands) {
+		ServerLevel level = helper.getLevel();
+		CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPermission(4).withSuppressedOutput()
+				.withPosition(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 1, -1))));
+		for (String command : commands) {
+			int result;
+			try {
+				result = level.getServer().getCommands().getDispatcher().execute(command, source);
+			} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+				throw new net.minecraft.gametest.framework.GameTestAssertException(command + ": " + e.getMessage());
+			}
+			helper.assertTrue(result > 0, "command failed: " + command);
+		}
+	}
+
+	public static int countIn(GameTestHelper helper, BlockPos pos, Item item) {
+		if (!(helper.getBlockEntity(pos) instanceof net.minecraft.world.Container container)) {
+			throw new net.minecraft.gametest.framework.GameTestAssertException("no container at " + pos);
+		}
+		int count = 0;
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			if (container.getItem(i).is(item)) count += container.getItem(i).getCount();
+		}
+		return count;
+	}
+
+	private static void assertCount(GameTestHelper helper, BlockPos pos, Item item, int expected) {
+		int count = countIn(helper, pos, item);
+		helper.assertTrue(count == expected, item + " at " + pos + ": " + count + ", expected " + expected);
+	}
+
+	public static void craftingChainBuildsSword(GameTestHelper helper) {
+		buildStation(helper, craftingChain("{Slot:0b,id:\"minecraft:oak_log\",count:2}"));
+		helper.succeedWhen(() -> {
+			assertCount(helper, OUTBOX, Items.WOODEN_SWORD, 1);
+			assertCount(helper, STORAGE, Items.OAK_LOG, 1);
+			assertCount(helper, LEFTOVERS, Items.STICK, 3);
+			assertCount(helper, LEFTOVERS, Items.OAK_PLANKS, 0);
+		});
+	}
+
+	public static void craftingUsesStockFirst(GameTestHelper helper) {
+		buildStation(helper, craftingChain("{Slot:0b,id:\"minecraft:oak_log\",count:2},{Slot:1b,id:\"minecraft:stick\",count:1}"));
+		helper.succeedWhen(() -> {
+			assertCount(helper, OUTBOX, Items.WOODEN_SWORD, 1);
+			assertCount(helper, STORAGE, Items.OAK_LOG, 1);
+			assertCount(helper, STORAGE, Items.STICK, 0);
+			assertCount(helper, LEFTOVERS, Items.OAK_PLANKS, 2);
+			assertCount(helper, LEFTOVERS, Items.STICK, 0);
+		});
+	}
+
+	public static void chassisCraftsTwoRecipesInOneMachine(GameTestHelper helper) {
+		buildStation(helper, furnaceTwoRecipes());
+		BlockPos outbox = new BlockPos(6, 1, 1);
+		helper.succeedWhen(() -> {
+			assertCount(helper, outbox, Items.IRON_INGOT, 1);
+			assertCount(helper, outbox, Items.GOLD_INGOT, 1);
+			assertCount(helper, LEFTOVERS, Items.IRON_INGOT, 0);
+			assertCount(helper, LEFTOVERS, Items.GOLD_INGOT, 0);
+			int rawIron = countIn(helper, STORAGE, Items.RAW_IRON) + countIn(helper, LEFTOVERS, Items.RAW_IRON);
+			int rawGold = countIn(helper, STORAGE, Items.RAW_GOLD) + countIn(helper, LEFTOVERS, Items.RAW_GOLD);
+			helper.assertTrue(rawIron == 1 && rawGold == 1, "raw iron left " + rawIron + ", raw gold left " + rawGold + ", expected 1 each");
+		});
+	}
+
 	private static String tagDiff(CompoundTag a, CompoundTag b) {
 		List<String> keys = new ArrayList<>();
 		for (String k : a.getAllKeys()) if (!java.util.Objects.equals(a.get(k), b.get(k))) keys.add(k + "=" + a.get(k) + "->" + b.get(k));
