@@ -37,41 +37,9 @@
 
 package network.rs485.logisticspipes.gui.widget
 
-import logisticspipes.LogisticsPipes
 import net.minecraft.world.inventory.Slot
-import java.lang.reflect.Field
-
-/**
- * Slot.x and Slot.y are public final in 1.20.1, so widget layout repositions them
- * reflectively. The field NAME differs per environment: Mojmap ("x"/"y") in dev,
- * SRG ("f_40220_"/"f_40221_") in the reobfuscated production jar — try both, like
- * NewGuiHandler does for AbstractContainerMenu.containerId. A silent single-name
- * lookup here was GitHub issue #2: slots stayed at their container-constructor
- * positions in production while the widget grid drew at the layout positions.
- */
-private val slotXField: Field? = findSlotField("x", "f_40220_")
-private val slotYField: Field? = findSlotField("y", "f_40221_")
-
-private fun findSlotField(mojmapName: String, srgName: String): Field? {
-    val cls = Slot::class.java
-    val field = try {
-        cls.getDeclaredField(mojmapName)
-    } catch (e: NoSuchFieldException) {
-        try {
-            cls.getDeclaredField(srgName)
-        } catch (e2: NoSuchFieldException) {
-            LogisticsPipes.log.error("Could not resolve Slot.{} / {} — GUI slots will be misaligned", mojmapName, srgName)
-            null
-        }
-    }
-    return field?.also { it.isAccessible = true }
-}
 
 internal fun Slot.setXY(newX: Int, newY: Int) {
-    try {
-        slotXField?.setInt(this, newX)
-        slotYField?.setInt(this, newY)
-    } catch (e: Exception) {
-        LogisticsPipes.log.error("Failed to reposition GUI slot", e)
-    }
+    x = newX
+    y = newY
 }

@@ -1,6 +1,5 @@
 package logisticspipes.network;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -16,6 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 import net.minecraft.client.Minecraft;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -36,24 +37,6 @@ public class NewGuiHandler {
 	public static Map<Class<? extends GuiProvider>, GuiProvider> guimap;
 
 	private NewGuiHandler() { }
-
-	private static final Field CONTAINER_ID_FIELD;
-	static {
-		Field f;
-		try {
-			f = AbstractContainerMenu.class.getDeclaredField("containerId");
-			f.setAccessible(true);
-		} catch (NoSuchFieldException e) {
-			// Try SRG name fallback
-			try {
-				f = AbstractContainerMenu.class.getDeclaredField("f_38840_");
-				f.setAccessible(true);
-			} catch (NoSuchFieldException e2) {
-				throw new RuntimeException("Cannot find AbstractContainerMenu.containerId field", e2);
-			}
-		}
-		CONTAINER_ID_FIELD = f;
-	}
 
 	@SuppressWarnings("unchecked") // Suppressed because this cast should never fail.
 	public static <T extends GuiProvider> T getGui(Class<T> clazz) {
@@ -121,11 +104,7 @@ public class NewGuiHandler {
 		player.doCloseContainer();
 		player.nextContainerCounter();
 		int windowId = player.containerCounter;
-		try {
-			CONTAINER_ID_FIELD.setInt(container, windowId);
-		} catch (IllegalAccessException ex) {
-			throw new RuntimeException("Failed to set LP container windowId", ex);
-		}
+		container.containerId = windowId;
 		player.containerMenu = container;
 		logisticspipes.platform.PlatformHelper.INSTANCE.fireContainerOpened(player, player.containerMenu);
 
@@ -147,6 +126,7 @@ public class NewGuiHandler {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public static void openGui(OpenGUIPacket packet, Player player) {
 		int guiID = packet.getGuiID();
 		GuiProvider provider = NewGuiHandler.guilist.get(guiID).template();
@@ -190,11 +170,7 @@ public class NewGuiHandler {
 			// Mirror the server-side windowId onto the client-side menu so vanilla
 			// slot-sync packets (ClientboundContainerSetContent etc.) reach this menu.
 			if (screen != null && screen.getMenu() != null) {
-				try {
-					CONTAINER_ID_FIELD.setInt(screen.getMenu(), packet.getWindowID());
-				} catch (ReflectiveOperationException ex) {
-					LogisticsPipes.log.error("Failed to set client menu containerId", ex);
-				}
+				screen.getMenu().containerId = packet.getWindowID();
 				player.containerMenu = screen.getMenu();
 			}
 			if (screen == null) {
