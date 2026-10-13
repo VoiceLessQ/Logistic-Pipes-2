@@ -951,6 +951,116 @@ public final class SharedGameTests {
 		helper.succeed();
 	}
 
+	public static List<String> sortingRoom() {
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:4},{Slot:1b,id:\"minecraft:diamond\",count:3},{Slot:2b,id:\"logisticspipes:pipe_basic\",count:2}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk2\",\"modules.listSize\":2,"
+						+ "\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink\",defaultdestination:1b},"
+						+ "\"modules.listItem.1\":{\"slotted_module.slot\":1,\"slotted_module.name\":\"quick_sort\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:1}]}",
+				"setblock ~2 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink_polymorphic\"}}",
+				"setblock ~3 ~ ~3 " + TRANSPORT,
+				"setblock ~4 ~ ~2 chest",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink_mod\",listSize:1,\"listItem.0\":\""
+						+ logisticspipes.platform.ModPlatform.INSTANCE.modName("minecraft").orElse("Minecraft") + "\"}}");
+	}
+
+	public static void quickSortEmptiesJunkByPriority(GameTestHelper helper) {
+		buildStation(helper, sortingRoom());
+		BlockPos junk = STORAGE;
+		BlockPos ingots = LEFTOVERS;
+		BlockPos vanilla = new BlockPos(4, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					assertCount(helper, junk, Items.IRON_INGOT, 0);
+					assertCount(helper, junk, Items.DIAMOND, 0);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					assertCount(helper, ingots, Items.IRON_INGOT, 5);
+					assertCount(helper, vanilla, Items.IRON_INGOT, 0);
+					assertCount(helper, vanilla, Items.DIAMOND, 3);
+					assertCount(helper, junk, LPItems.pipeBasic.get(), 2);
+					assertCount(helper, vanilla, LPItems.pipeBasic.get(), 0);
+				})
+				.thenSucceed();
+	}
+
+	public static void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
+		buildStation(helper, List.of(
+				"setblock ~ ~ ~2 logisticspipes:program_compiler",
+				"setblock ~1 ~ ~2 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_basic\"}",
+				"setblock ~2 ~ ~2 logisticspipes:power_junction",
+				"setblock ~3 ~ ~2 logisticspipes:creative_power_source"));
+		var compiler = (logisticspipes.blocks.LogisticsProgramCompilerTileEntity) helper.getBlockEntity(new BlockPos(0, 1, 1));
+		var category = logisticspipes.blocks.LogisticsProgramCompilerTileEntity.ProgrammCategories.BASIC;
+		var program = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(LPItems.pipeProvider.get());
+		double speed = Configs.COMPILER_SPEED;
+		Configs.COMPILER_SPEED = 50;
+		compiler.getInventory().setItem(0, new ItemStack(LPItems.disk.get()));
+		compiler.getInventory().setItem(1, new ItemStack(LPItems.logisticsProgrammer.get()));
+		helper.startSequence()
+				.thenExecute(() -> compiler.triggerNewTask(category, "category"))
+				.thenWaitUntil(() -> compilerDone(helper, compiler, "compilerCategories", category))
+				.thenExecute(() -> compiler.triggerNewTask(program, "program"))
+				.thenWaitUntil(() -> compilerDone(helper, compiler, "compilerPrograms", program))
+				.thenExecute(() -> compiler.triggerNewTask(program, "flash"))
+				.thenWaitUntil(() -> helper.assertTrue(compiler.getCurrentTask() == null, "still flashing " + program))
+				.thenExecute(() -> {
+					Configs.COMPILER_SPEED = speed;
+					craftWithProgrammer(helper, compiler.getInventory().getItem(1), program);
+				})
+				.thenSucceed();
+	}
+
+	private static void compilerDone(GameTestHelper helper, logisticspipes.blocks.LogisticsProgramCompilerTileEntity compiler, String key, net.minecraft.resources.ResourceLocation entry) {
+		helper.assertTrue(compiler.getCurrentTask() == null, "still working on " + entry + " (power " + compiler.isWasAbleToConsumePower() + ")");
+		helper.assertTrue(diskList(compiler, key).contains(entry.toString()), "disk " + key + " after the task: " + diskList(compiler, key));
+	}
+
+	private static List<String> diskList(logisticspipes.blocks.LogisticsProgramCompilerTileEntity compiler, String key) {
+		CompoundTag tag = logisticspipes.utils.item.StackTag.getTag(compiler.getInventory().getItem(0));
+		List<String> out = new ArrayList<>();
+		if (tag != null) tag.getList(key, 8).forEach(t -> out.add(t.getAsString()));
+		return out;
+	}
+
+	private static void craftWithProgrammer(GameTestHelper helper, ItemStack programmer, net.minecraft.resources.ResourceLocation program) {
+		CompoundTag tag = logisticspipes.utils.item.StackTag.getTag(programmer);
+		String target = tag == null ? "" : tag.getString(logisticspipes.items.ItemLogisticsProgrammer.RECIPE_TARGET);
+		helper.assertTrue(program.toString().equals(target), "programmer flashed with '" + target + "', expected " + program);
+		ServerLevel level = helper.getLevel();
+		Item pipe = LPItems.pipeProvider.get();
+		CraftingRecipe recipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream().map(RecipeHolder::value)
+				.filter(r -> r.getResultItem(level.registryAccess()).is(pipe)).findFirst()
+				.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no crafting recipe for " + pipe));
+		CraftingInput flashed = programmerGrid(recipe, programmer);
+		helper.assertTrue(recipe.matches(flashed, level), "flashed programmer does not fit the " + pipe + " recipe");
+		helper.assertTrue(recipe.assemble(flashed, level.registryAccess()).is(pipe), "recipe did not make " + pipe);
+		boolean kept = recipe.getRemainingItems(flashed).stream().anyMatch(s -> s.is(LPItems.logisticsProgrammer.get())
+				&& program.toString().equals(java.util.Optional.ofNullable(logisticspipes.utils.item.StackTag.getTag(s))
+						.map(t -> t.getString(logisticspipes.items.ItemLogisticsProgrammer.RECIPE_TARGET)).orElse("")));
+		helper.assertTrue(kept, "programmer used up by the " + pipe + " recipe");
+		CraftingInput blank = programmerGrid(recipe, new ItemStack(LPItems.logisticsProgrammer.get()));
+		helper.assertFalse(recipe.matches(blank, level), "blank programmer fits the " + pipe + " recipe");
+	}
+
+	private static CraftingInput programmerGrid(CraftingRecipe recipe, ItemStack programmer) {
+		int width = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getWidth() : 3;
+		int height = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getHeight() : 3;
+		List<ItemStack> grid = new ArrayList<>();
+		for (var ingredient : recipe.getIngredients()) {
+			if (ingredient.isEmpty()) grid.add(ItemStack.EMPTY);
+			else if (ingredient.getItems().length > 0 && ingredient.getItems()[0].is(LPItems.logisticsProgrammer.get())) grid.add(programmer.copyWithCount(1));
+			else grid.add(ingredient.getItems()[0].copy());
+		}
+		while (grid.size() < width * height) grid.add(ItemStack.EMPTY);
+		return CraftingInput.of(width, height, grid);
+	}
+
 	private static int bufferedLogs(GameTestHelper helper, BlockPos pos) {
 		if (!(helper.getBlockEntity(pos) instanceof logisticspipes.pipes.basic.LogisticsTileGenericPipe tile)
 				|| !(tile.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 mk3)) {

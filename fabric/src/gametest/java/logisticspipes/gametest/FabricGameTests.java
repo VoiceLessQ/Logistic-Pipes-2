@@ -170,6 +170,16 @@ public class FabricGameTests {
 		SharedGameTests.fluidSupplierFillsTank(helper, FabricTestTanks.INSTANCE);
 	}
 
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void quickSortEmptiesJunkByPriority(GameTestHelper helper) {
+		SharedGameTests.quickSortEmptiesJunkByPriority(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
+		SharedGameTests.programCompilerResearchesCompilesAndFlashes(helper);
+	}
+
 	@GameTest(template = "logisticspipes:long", timeoutTicks = 400)
 	public void routedPipeNeededEveryFiftyBlocks(GameTestHelper helper) {
 		SharedGameTests.routedPipeNeededEveryFiftyBlocks(helper);

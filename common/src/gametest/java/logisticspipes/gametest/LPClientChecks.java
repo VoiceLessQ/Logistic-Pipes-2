@@ -238,9 +238,32 @@ public final class LPClientChecks {
 					Screenshot.grab(mc.gameDirectory, "lpcheck_crafting_mk3_gui.png", mc.getMainRenderTarget(),
 							msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting mk3 gui screenshot: {}", msg.getString()));
 					closeScreen(mc);
+					startGridCheck(mc);
+				}
+				case SETTLE_TICKS + 480 -> openRequestTable(mc);
+				case SETTLE_TICKS + 484 -> sendGridRecipe(mc);
+				case SETTLE_TICKS + 488 -> {
+					checkGridSynced(mc);
+					pressGridButton(mc, "~");
+				}
+				case SETTLE_TICKS + 546 -> {
+					checkTablePlanks(mc, "requestTable.fetchMissing", 4);
+					pressGridButton(mc, "~");
+				}
+				case SETTLE_TICKS + 586 -> {
+					checkTablePlanks(mc, "requestTable.fetchMissingOnce", 4);
+					pressGridButton(mc, "+");
+				}
+				case SETTLE_TICKS + 646 -> {
+					checkTablePlanks(mc, "requestTable.requestGrid", 8);
+					pressGridButton(mc, "X");
+				}
+				case SETTLE_TICKS + 650 -> {
+					checkGridCleared(mc);
+					closeScreen(mc);
 					finishRequestStation(mc);
 				}
-				case SETTLE_TICKS + 478 -> {
+				case SETTLE_TICKS + 652 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
@@ -1167,6 +1190,84 @@ public final class LPClientChecks {
 				&& tile.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 pipe) {
 			mc.setScreen(new logisticspipes.gui.GuiCraftingPipe(mc.player, pipe.getLogisticsModule(), false, 0, new int[0], false, false, 0, false));
 		}
+	}
+
+	private static void startGridCheck(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || requestBase == null) return;
+		BlockPos at = requestBase.offset(2, 0, 1);
+		onServer(server, () -> {
+			if (server.overworld().getBlockEntity(at) instanceof LogisticsTileGenericPipe tile
+					&& tile.pipe instanceof logisticspipes.pipes.PipeBlockRequestTable table) {
+				for (int i = 0; i < table.inv.getContainerSize(); i++) table.inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+				table.matrix.clearGrid();
+			}
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp != null) sp.teleportTo(sp.serverLevel(), requestBase.getX() + 2.5, requestBase.getY(), requestBase.getZ() + 4, 180f, 24f);
+		});
+	}
+
+	private static void sendGridRecipe(Minecraft mc) {
+		requestGui = mc.screen instanceof logisticspipes.gui.orderer.GuiRequestTable gui ? gui : null;
+		result("requestTable.reopens", requestGui != null, "screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()));
+		if (requestGui == null) return;
+		var packet = logisticspipes.network.PacketHandler.getPacket(logisticspipes.network.packets.NEISetCraftingRecipe.class);
+		for (int slot : new int[] { 0, 1, 3, 4 }) packet.getStackList().set(slot, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS));
+		logisticspipes.proxy.MainProxy.sendPacketToServer(packet.setTilePos(requestGui._table.container));
+	}
+
+	private static void checkGridSynced(Minecraft mc) {
+		if (requestGui == null) return;
+		int planks = requestGui._table.matrix.getItemsAndCount().getOrDefault(
+				logisticspipes.utils.item.ItemIdentifier.get(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS)), 0);
+		var preview = requestGui._table.resultInv.getItem(0);
+		result("requestTable.recipeTransfer", planks == 4 && preview.is(net.minecraft.world.item.Items.CRAFTING_TABLE),
+				"client grid planks=" + planks + " preview=" + preview);
+	}
+
+	private static void pressGridButton(Minecraft mc, String label) {
+		if (requestGui == null || mc.screen != requestGui) {
+			result("requestTable.button " + label, false, "table not open");
+			return;
+		}
+		var button = requestGui.children().stream()
+				.filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton b && b.visible && b.getMessage().getString().equals(label))
+				.map(c -> (net.minecraft.client.gui.components.AbstractButton) c)
+				.min(java.util.Comparator.comparingInt(net.minecraft.client.gui.components.AbstractButton::getX));
+		if (button.isEmpty()) {
+			result("requestTable.button " + label, false, "no visible " + label + " button");
+			return;
+		}
+		button.get().onPress();
+	}
+
+	private static void checkTablePlanks(Minecraft mc, String name, int expected) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || requestBase == null) return;
+		BlockPos at = requestBase.offset(2, 0, 1);
+		onServer(server, () -> {
+			int planks = -1;
+			if (server.overworld().getBlockEntity(at) instanceof LogisticsTileGenericPipe tile
+					&& tile.pipe instanceof logisticspipes.pipes.PipeBlockRequestTable table) {
+				planks = 0;
+				for (int i = 0; i < table.inv.getContainerSize(); i++) {
+					if (table.inv.getItem(i).is(net.minecraft.world.item.Items.OAK_PLANKS)) planks += table.inv.getItem(i).getCount();
+				}
+			}
+			result(name, planks == expected, "planks in table=" + planks + ", expected " + expected);
+		});
+	}
+
+	private static void checkGridCleared(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || requestBase == null || requestGui == null) return;
+		BlockPos at = requestBase.offset(2, 0, 1);
+		boolean clientEmpty = requestGui._table.matrix.isEmpty();
+		onServer(server, () -> {
+			boolean serverEmpty = server.overworld().getBlockEntity(at) instanceof LogisticsTileGenericPipe tile
+					&& tile.pipe instanceof logisticspipes.pipes.PipeBlockRequestTable table && table.matrix.isEmpty();
+			result("requestTable.clearGrid", clientEmpty && serverEmpty, "client grid empty=" + clientEmpty + " server grid empty=" + serverEmpty);
+		});
 	}
 
 	private static void finishRequestStation(Minecraft mc) {

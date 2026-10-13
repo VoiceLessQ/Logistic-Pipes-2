@@ -437,6 +437,16 @@ public class LPGameTests {
 		SharedGameTests.fluidSupplierFillsTank(helper, NeoForgeTestTanks.INSTANCE);
 	}
 
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void quickSortEmptiesJunkByPriority(GameTestHelper helper) {
+		SharedGameTests.quickSortEmptiesJunkByPriority(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
+		SharedGameTests.programCompilerResearchesCompilesAndFlashes(helper);
+	}
+
 	@GameTest(template = "long", timeoutTicks = 400)
 	public static void routedPipeNeededEveryFiftyBlocks(GameTestHelper helper) {
 		SharedGameTests.routedPipeNeededEveryFiftyBlocks(helper);

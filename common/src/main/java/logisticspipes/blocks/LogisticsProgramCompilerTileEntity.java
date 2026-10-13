@@ -97,6 +97,17 @@ public class LogisticsProgramCompilerTileEntity extends LogisticsSolidTileEntity
 		return nbt.getList(key, 8 /* String */);
 	}
 
+	private void addToDiskList(String key, ResourceLocation entry) {
+		ItemStack disk = getInventory().getItem(0);
+		if (disk.isEmpty()) return;
+		CompoundTag nbt = logisticspipes.utils.item.StackTag.getTag(disk);
+		if (nbt == null) nbt = new CompoundTag();
+		ListTag list = nbt.getList(key, net.minecraft.nbt.Tag.TAG_STRING);
+		list.add(StringTag.valueOf(entry.toString()));
+		nbt.put(key, list);
+		logisticspipes.utils.item.StackTag.setTag(disk, nbt);
+	}
+
 	public void triggerNewTask(ResourceLocation category, String taskType) {
 		if (currentTask != null) return;
 		this.taskType = taskType;
@@ -165,16 +176,12 @@ public class LogisticsProgramCompilerTileEntity extends LogisticsSolidTileEntity
 				}
 				if (taskProgress >= 1) {
 					switch (taskType) {
-						case "category": {
-							ListTag list = getListTagForKey("compilerCategories");
-							list.add(StringTag.valueOf(currentTask.toString()));
+						case "category":
+							addToDiskList("compilerCategories", currentTask);
 							break;
-						}
-						case "program": {
-							ListTag list = getListTagForKey("compilerPrograms");
-							list.add(StringTag.valueOf(currentTask.toString()));
+						case "program":
+							addToDiskList("compilerPrograms", currentTask);
 							break;
-						}
 						case "flash":
 							if (!getInventory().getItem(1).isEmpty()) {
 								ItemStack programmer = getInventory().getItem(1);
