@@ -49,7 +49,7 @@ import network.rs485.logisticspipes.util.FuzzyUtil;
 import network.rs485.logisticspipes.util.items.ItemStackLoader;
 
 public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
-		implements Container, IGuiTileEntity, ISimpleInventoryEventHandler, IGuiOpenControler {
+		implements Container, IGuiTileEntity, ISimpleInventoryEventHandler, IGuiOpenControler, logisticspipes.platform.LoadableBlockEntity {
 
 	public final BitSetProperty fuzzyFlags = new BitSetProperty(new BitSet(4 * (9 + 1)), "fuzzyBitSet");
 	public ItemIdentifierInventory inv = new ItemIdentifierInventory(18, "Crafting Resources", 64);

@@ -3,7 +3,16 @@
   "minVersion": "0.8",
   "package": "logisticspipes.platform.fabric.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [],
+  "client": [
+    "ClientLevelMixin",
+    "ClientPacketListenerMixin",
+    "GuiMixin",
+    "HumanoidArmorLayerMixin",
+    "MinecraftMixin",
+    "MultiPlayerGameModeMixin",
+    "ParticleEngineMixin",
+    "TextureAtlasMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

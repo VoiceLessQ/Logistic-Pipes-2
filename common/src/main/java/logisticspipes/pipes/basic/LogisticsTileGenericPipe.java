@@ -91,7 +91,7 @@ import network.rs485.logisticspipes.world.WorldCoordinatesWrapper;
 public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		implements ILPPipeTile, IPipeInformationProvider, /*IItemDuct,*/
 		// ManagedPeripheral, Environment, SidedEnvironment — added at runtime by @ModDependentInterface ASM when OC is present
-		ILogicControllerTile, logisticspipes.asm.te.ILPTEInformation, logisticspipes.interfaces.ITickable {
+		ILogicControllerTile, logisticspipes.asm.te.ILPTEInformation, logisticspipes.interfaces.ITickable, logisticspipes.platform.LoadableBlockEntity {
 
 	// ILPTEInformation — previously injected by ASM, now implemented directly
 	private logisticspipes.asm.te.LPTileEntityObject lpTileEntityObject;

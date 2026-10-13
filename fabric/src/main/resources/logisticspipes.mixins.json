@@ -3,7 +3,22 @@
   "minVersion": "0.8",
   "package": "logisticspipes.platform.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "ChunkMapMixin",
+    "ChunkSerializerMixin",
+    "DiodeBlockMixin",
+    "EndermanLeaveBlockGoalMixin",
+    "ItemLogisticsProgrammerMixin",
+    "ItemStackMixin",
+    "LevelChunkMixin",
+    "LevelMixin",
+    "PackRepositoryMixin",
+    "PersistentEntitySectionManagerMixin",
+    "ResultSlotMixin",
+    "ServerLevelMixin",
+    "ServerPlayerGameModeMixin",
+    "ServerPlayerMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
