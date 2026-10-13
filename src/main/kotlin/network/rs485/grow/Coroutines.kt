@@ -40,7 +40,7 @@ package network.rs485.grow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import net.neoforged.neoforge.server.ServerLifecycleHooks
+import logisticspipes.platform.PlatformHelper
 
 object Coroutines {
     val io = Dispatchers.IO
@@ -54,10 +54,10 @@ object Coroutines {
         get() = CoroutineScope(server)
 
     fun scheduleServerTask(inTicks: Int, task: Runnable) {
-        val runTick = ServerLifecycleHooks.getCurrentServer()!!.tickCount + inTicks
+        val runTick = PlatformHelper.INSTANCE.currentServer()!!.tickCount + inTicks
 
         fun waitForTick() {
-            if (ServerLifecycleHooks.getCurrentServer()!!.tickCount >= runTick) {
+            if (PlatformHelper.INSTANCE.currentServer()!!.tickCount >= runTick) {
                 task.run()
             } else {
                 server.scheduleNextTick(::waitForTick)

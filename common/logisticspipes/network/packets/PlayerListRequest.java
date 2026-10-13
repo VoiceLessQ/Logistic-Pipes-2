@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 
 import logisticspipes.network.PacketHandler;
 import logisticspipes.network.abstractpackets.ModernPacket;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.utils.StaticResolve;
 import network.rs485.logisticspipes.util.LPDataInput;
@@ -31,8 +32,8 @@ public class PlayerListRequest extends ModernPacket {
 	@Override
 	public void processPacket(Player player) {
 		// NeoForge 1.20.1: DimensionManager.getWorlds() removed — get players from server's player list
-		Stream<?> allPlayers = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer() != null
-				? net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers().stream()
+		Stream<?> allPlayers = PlatformHelper.INSTANCE.currentServer() != null
+				? PlatformHelper.INSTANCE.currentServer().getPlayerList().getPlayers().stream()
 				: java.util.stream.Stream.empty();
 		Stream<Player> allPlayerEntities = allPlayers.filter(o -> o instanceof Player).map(o -> (Player) o);
 		MainProxy.sendPacketToPlayer(PacketHandler.getPacket(PlayerList.class)

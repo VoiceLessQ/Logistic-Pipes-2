@@ -12,11 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 
 import net.minecraft.network.chat.Component;
 
-import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
-import net.neoforged.neoforge.event.ServerChatEvent;
-
-import net.neoforged.bus.api.SubscribeEvent;
-
 import logisticspipes.LogisticsPipes;
 import logisticspipes.network.PacketHandler;
 import logisticspipes.network.packets.gui.OpenChatGui;
@@ -31,11 +26,11 @@ public class LPChatListener {
 
 	private List<String> sendChatMessages = null;
 
-	@SubscribeEvent
-	public void serverChat(ServerChatEvent event) {
-		ServerPlayer player = event.getPlayer();
+	/** @return true to cancel the chat message */
+	public boolean serverChat(ServerPlayer player, Component message) {
+		boolean cancel = false;
 		String playerName = player.getName().getString();
-		String chatMessage = event.getMessage().getString();
+		String chatMessage = message.getString();
 		if (LPChatListener.tasks.containsKey(playerName)) {
 			if (chatMessage.startsWith("/")) {
 				player.sendSystemMessage(Component.literal(ChatColor.RED + "You need to answer the question, before you can use any other command"));
@@ -55,26 +50,27 @@ public class LPChatListener {
 					}
 				}
 			}
-			event.setCanceled(true);
+			cancel = true;
 		} else if (LPChatListener.morePageDisplays.containsKey(playerName)) {
 			if (!LPChatListener.morePageDisplays.get(playerName).isTerminated()) {
 				if (chatMessage.startsWith("/")) {
 					player.sendSystemMessage(Component.literal(ChatColor.RED + "Exit " + ChatColor.AQUA + "PageView" + ChatColor.RED + " first!"));
 					MainProxy.sendPacketToPlayer(PacketHandler.getPacket(OpenChatGui.class), player);
-					event.setCanceled(true);
+					cancel = true;
 				} else {
 					if (LPChatListener.morePageDisplays.get(playerName).handleChat(chatMessage, player.createCommandSourceStack())) {
-						event.setCanceled(true);
+						cancel = true;
 					}
 				}
 			}
 		}
+		return cancel;
 	}
 
-	@SubscribeEvent
+	/** @return true to hide the message */
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
-	public void clientChat(ClientChatReceivedEvent event) {
-		Component message = event.getMessage();
+	public boolean clientChat(Component message) {
+		boolean cancel = false;
 		if (message != null) {
 			String realMessage = null;
 			try {
@@ -87,19 +83,19 @@ public class LPChatListener {
 			if (realMessage != null) {
 				if (realMessage.equals("%LPCLEARCHAT%")) {
 					clearChat();
-					event.setCanceled(true);
+					cancel = true;
 				}
 				if (realMessage.equals("%LPSTORESENDMESSAGE%")) {
 					storeSendMessages();
-					event.setCanceled(true);
+					cancel = true;
 				}
 				if (realMessage.equals("%LPRESTORESENDMESSAGE%")) {
 					restoreSendMessages();
-					event.setCanceled(true);
+					cancel = true;
 				}
 				if (realMessage.startsWith("%LPADDTOSENDMESSAGE%")) {
 					addSendMessages(realMessage.substring(20));
-					event.setCanceled(true);
+					cancel = true;
 				}
 				if (realMessage.contains("LPDISPLAYMISSING") && LogisticsPipes.isDEBUG()) {
 					System.out.println("LIST:");
@@ -107,6 +103,7 @@ public class LPChatListener {
 				}
 			}
 		}
+		return cancel;
 	}
 
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)

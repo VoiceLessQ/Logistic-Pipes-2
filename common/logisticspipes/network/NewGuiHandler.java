@@ -127,8 +127,7 @@ public class NewGuiHandler {
 			throw new RuntimeException("Failed to set LP container windowId", ex);
 		}
 		player.containerMenu = container;
-		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-				new net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open(player, player.containerMenu));
+		logisticspipes.platform.PlatformHelper.INSTANCE.fireContainerOpened(player, player.containerMenu);
 
 		// Send OpenGUIPacket BEFORE initMenu so the client's containerMenu is
 		// established before the slot-sync packets (ClientboundContainerSetContent)

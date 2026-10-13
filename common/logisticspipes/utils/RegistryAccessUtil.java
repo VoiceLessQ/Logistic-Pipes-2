@@ -4,7 +4,8 @@ import net.minecraft.core.HolderLookup;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
+import logisticspipes.platform.PlatformHelper;
 
 /**
  * Side-safe access to the active registry lookup, needed by the 1.20.5+
@@ -16,7 +17,7 @@ public final class RegistryAccessUtil {
 	private RegistryAccessUtil() {}
 
 	public static HolderLookup.Provider registries() {
-		var server = ServerLifecycleHooks.getCurrentServer();
+		var server = PlatformHelper.INSTANCE.currentServer();
 		if (server != null) {
 			return server.registryAccess();
 		}

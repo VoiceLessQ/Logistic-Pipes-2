@@ -6,11 +6,6 @@ import java.util.Set;
 
 import net.minecraft.world.level.Level;
 
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-
 import com.google.common.collect.MapMaker;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -28,9 +23,8 @@ public class LPTickHandler {
 
 	public static int adjChecksDone = 0;
 
-	@SubscribeEvent
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
-	public void clientTick(ClientTickEvent.Post event) {
+	public void clientTick() {
 		{
 			FluidIdentifier.initFromForge(true);
 			SimpleServiceLocator.clientBufferHandler.clientTick();
@@ -39,8 +33,7 @@ public class LPTickHandler {
 		}
 	}
 
-	@SubscribeEvent
-	public void serverTick(ServerTickEvent.Post event) {
+	public void serverTick() {
 		{
 			HudUpdateTick.tick();
 			SimpleServiceLocator.serverBufferHandler.serverTick();
@@ -53,12 +46,11 @@ public class LPTickHandler {
 
 	private static Map<Level, LPWorldInfo> worldInfo = new MapMaker().weakKeys().makeMap();
 
-	@SubscribeEvent
-	public void worldTick(LevelTickEvent.Post event) {
-		if (event.getLevel().isClientSide()) {
+	public void worldTick(Level level) {
+		if (level.isClientSide()) {
 			return;
 		}
-		LPWorldInfo info = LPTickHandler.getWorldInfo(event.getLevel());
+		LPWorldInfo info = LPTickHandler.getWorldInfo(level);
 		info.worldTick++;
 	}
 

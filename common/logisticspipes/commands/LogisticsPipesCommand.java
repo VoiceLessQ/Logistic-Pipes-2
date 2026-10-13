@@ -8,13 +8,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import logisticspipes.LogisticsPipes;
 import logisticspipes.commands.abstracts.ICommandHandler;
 import logisticspipes.commands.exception.CommandNotFoundException;
 import logisticspipes.commands.exception.LPCommandException;
 import logisticspipes.commands.exception.PermissionDeniedException;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.MainProxy;
 
 // Registered via RegisterCommandsEvent in LogisticsPipes.registerCommands().
@@ -80,7 +80,7 @@ public class LogisticsPipesCommand {
 			// console and RCON; command blocks and functions stay at level 2
 			return sender.hasPermission(4);
 		}
-		return Arrays.asList(ServerLifecycleHooks.getCurrentServer().getPlayerList().getOps().getUserList())
+		return Arrays.asList(PlatformHelper.INSTANCE.currentServer().getPlayerList().getOps().getUserList())
 				.contains(sender.getTextName().toLowerCase(Locale.US)) || (MainProxy.proxy.checkSinglePlayerOwner(sender.getTextName()));
 	}
 }

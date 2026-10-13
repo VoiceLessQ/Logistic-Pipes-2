@@ -17,13 +17,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.network.chat.Component;
 
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-
 import logisticspipes.network.PacketHandler;
 import logisticspipes.network.packets.pipe.RequestPipeDimension;
 import logisticspipes.pipes.PipeItemsRemoteOrdererLogistics;
 import logisticspipes.pipes.basic.CoreUnroutedPipe;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.MainProxy;
 
 public class RemoteOrderer extends LogisticsItem {
@@ -106,7 +105,7 @@ public class RemoteOrderer extends LogisticsItem {
 			return null;
 		}
 		// Resolve dimension: prefer ResourceLocation string, fall back to hash match.
-		var server = ServerLifecycleHooks.getCurrentServer();
+		var server = PlatformHelper.INSTANCE.currentServer();
 		if (server == null) return null;
 		Level world = null;
 		if (tag.contains("connectedPipe-world-dim-key")) {

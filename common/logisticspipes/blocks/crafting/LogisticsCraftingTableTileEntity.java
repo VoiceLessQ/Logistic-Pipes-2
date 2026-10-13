@@ -23,8 +23,6 @@ import net.minecraft.network.chat.Component;
 
 
 
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import logisticspipes.LPBlocks;
@@ -544,8 +542,7 @@ public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
 		return null;
 	}
 
-	@SubscribeEvent
-	public void onWorldUnload(LevelEvent.Unload worldEvent) {
-		if (fake.level() == ((LevelEvent) worldEvent).getLevel()) fake = null;
+	public void onWorldUnload(net.minecraft.world.level.LevelAccessor level) {
+		if (fake.level() == level) fake = null;
 	}
 }

@@ -9,7 +9,8 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
+import logisticspipes.platform.PlatformHelper;
 
 public class CraftingUtil {
 
@@ -19,7 +20,7 @@ public class CraftingUtil {
         if (level != null) {
             manager = level.getRecipeManager();
         } else {
-            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            MinecraftServer server = PlatformHelper.INSTANCE.currentServer();
             if (server == null) return Collections.emptyList();
             manager = server.getRecipeManager();
         }

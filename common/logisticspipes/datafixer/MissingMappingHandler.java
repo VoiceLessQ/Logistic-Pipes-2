@@ -12,8 +12,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.resources.ResourceLocation;
 
-import net.neoforged.neoforge.event.level.ChunkDataEvent;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 
@@ -165,9 +163,7 @@ public class MissingMappingHandler {
 	// MC deserializes it — at which point the correct per-variant item IDs are already in place.
 	private static final DataFixerSolidBlockItems SOLID_BLOCK_FIXER = new DataFixerSolidBlockItems();
 
-	@SubscribeEvent
-	public void onChunkLoad(ChunkDataEvent.Load event) {
-		CompoundTag data = event.getData();
+	public void onChunkLoad(CompoundTag data) {
 		if (!data.contains("block_entities", Tag.TAG_LIST)) return;
 		ListTag blockEntities = data.getList("block_entities", Tag.TAG_COMPOUND);
 		for (int i = 0; i < blockEntities.size(); i++) {

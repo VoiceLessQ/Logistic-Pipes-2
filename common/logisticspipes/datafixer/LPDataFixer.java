@@ -1,6 +1,7 @@
 package logisticspipes.datafixer;
 
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.nbt.CompoundTag;
+
 // Full DFU (DataFixerUpper) registration is not feasible for the 1.12.2 to 1.21 gap:
 // Minecraft's own chunk format requires passing through every intermediate MC version.
 // NeoForge 21.1 has no MissingMappingsEvent, so the item/block/BE rename maps in
@@ -15,11 +16,13 @@ public class LPDataFixer {
 
 	public static final int VERSION = 1;
 
+	private final MissingMappingHandler missingMappingHandler = new MissingMappingHandler();
+
 	private LPDataFixer() {}
 
-	public void init() {
-		// ChunkDataEvent fires on the game bus, not the mod bus.
-		NeoForge.EVENT_BUS.register(new MissingMappingHandler());
+	/** Raw chunk NBT, before Minecraft deserializes it. */
+	public void onChunkLoad(CompoundTag chunkData) {
+		missingMappingHandler.onChunkLoad(chunkData);
 	}
 
 }

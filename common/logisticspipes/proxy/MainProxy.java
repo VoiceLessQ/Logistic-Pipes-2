@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -18,13 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
-
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.level.LevelEvent;
-
-import net.neoforged.fml.LogicalSide;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import net.neoforged.bus.api.SubscribeEvent;
 
 import com.google.common.collect.Maps;
 import lombok.Getter;
@@ -34,6 +28,7 @@ import logisticspipes.LogisticsPipes;
 import logisticspipes.entity.FakePlayerLP;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.network.abstractpackets.ModernPacket;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.interfaces.IProxy;
 import logisticspipes.routing.debug.RoutingTableDebugUpdateThread;
 import logisticspipes.routing.pathfinder.IPipeInformationProvider;
@@ -55,6 +50,9 @@ public class MainProxy {
 
 	@Getter
 	private static int globalTick;
+
+	// Local stand-in for FML's LogicalSide, decided per thread below.
+	private enum LogicalSide { CLIENT, SERVER }
 
 	private static final WeakHashMap<Thread, LogicalSide> threadSideMap = new WeakHashMap<>();
 	private static final Map<ResourceKey<Level>, FakePlayerLP> fakePlayers = Maps.newHashMap();
@@ -228,7 +226,7 @@ public class MainProxy {
 			LogisticsPipes.log.error("sendToAllPlayers called client-side!");
 			return;
 		}
-		var server = ServerLifecycleHooks.getCurrentServer();
+		var server = PlatformHelper.INSTANCE.currentServer();
 		if (server == null) return;
 		for (ServerLevel level : server.getAllLevels()) {
 			for (Player player : level.players()) {
@@ -240,7 +238,7 @@ public class MainProxy {
 	// ── Fake player ──────────────────────────────────────────────────────────
 
 	@Nullable
-	public static FakePlayer getFakePlayer(Level level) {
+	public static ServerPlayer getFakePlayer(Level level) {
 		if (!(level instanceof ServerLevel serverLevel)) return null;
 		ResourceKey<Level> dim = level.dimension();
 		if (fakePlayers.containsKey(dim)) return fakePlayers.get(dim);
@@ -281,9 +279,8 @@ public class MainProxy {
 				player.getItemBySlot(EquipmentSlot.MAINHAND).getItem() == LPItems.pipeController.get();
 	}
 
-	@SubscribeEvent
-	public static void onWorldUnload(LevelEvent.Unload event) {
-		if (event.getLevel() instanceof Level level) {
+	public static void onWorldUnload(LevelAccessor levelAccessor) {
+		if (levelAccessor instanceof Level level) {
 			fakePlayers.keySet().removeIf(key -> key.equals(level.dimension()));
 		}
 	}

@@ -2,6 +2,7 @@ package logisticspipes;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -12,33 +13,26 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.level.ChunkWatchEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.bus.api.SubscribeEvent;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -75,37 +69,40 @@ public class LogisticsEventListener {
 	public static final WeakHashMap<Player, List<WeakReference<AsyncQuicksortModule>>> chestQuickSortConnection = new WeakHashMap<>();
 	public static Map<ChunkPos, PlayerCollectionList> watcherList = new ConcurrentHashMap<>();
 
-	@SubscribeEvent
-	public void onEntitySpawn(EntityJoinLevelEvent event) {
-		if (event != null && event.getEntity() instanceof ItemEntity && !event.getLevel().isClientSide) {
-			ItemStack stack = ((ItemEntity) event.getEntity()).getItem();
+	/** @return true to cancel the spawn */
+	public boolean onEntitySpawn(Entity entity, Level level) {
+		boolean cancel = false;
+		if (entity instanceof ItemEntity && !level.isClientSide) {
+			ItemStack stack = ((ItemEntity) entity).getItem();
 			if (!stack.isEmpty() && stack.getItem() instanceof IItemAdvancedExistance && !((IItemAdvancedExistance) stack.getItem()).canExistInWorld(stack)) {
-				event.setCanceled(true);
+				cancel = true;
 			}
 			if (logisticspipes.utils.item.StackTag.hasTag(stack)) {
 				for (String key : Objects.requireNonNull(logisticspipes.utils.item.StackTag.getTag(stack), "nbt for stack must be non-null").getAllKeys()) {
 					if (key.startsWith("logisticspipes:routingdata")) {
 						ItemRoutingInformation info = ItemRoutingInformation.restoreFromNBT(logisticspipes.utils.item.StackTag.getTag(stack).getCompound(key));
 						info.setItemTimedout();
-						((ItemEntity) event.getEntity()).setItem(info.getItem().getItem().makeNormalStack(stack.getCount()));
+						((ItemEntity) entity).setItem(info.getItem().getItem().makeNormalStack(stack.getCount()));
 						break;
 					}
 				}
 			}
 		}
+		return cancel;
 	}
 
-	@SubscribeEvent
-	public void onPlayerLeftClickBlock(final PlayerInteractEvent.LeftClickBlock event) {
-		if (MainProxy.isServer(event.getEntity().level())) {
-			final BlockEntity tile = event.getEntity().level().getBlockEntity(event.getPos());
+	/** @return true to cancel the left click */
+	public boolean onPlayerLeftClickBlock(final Player player, final BlockPos clickedPos) {
+		boolean cancel = false;
+		if (MainProxy.isServer(player.level())) {
+			final BlockEntity tile = player.level().getBlockEntity(clickedPos);
 			if (tile instanceof LogisticsTileGenericPipe) {
 				if (((LogisticsTileGenericPipe) tile).pipe instanceof CoreRoutedPipe) {
-					if (!((CoreRoutedPipe) ((LogisticsTileGenericPipe) tile).pipe).canBeDestroyedByPlayer(event.getEntity())) {
-						event.setCanceled(true);
-						event.getEntity().sendSystemMessage(Component.translatable("lp.chat.permissiondenied"));
+					if (!((CoreRoutedPipe) ((LogisticsTileGenericPipe) tile).pipe).canBeDestroyedByPlayer(player)) {
+						cancel = true;
+						player.sendSystemMessage(Component.translatable("lp.chat.permissiondenied"));
 						((LogisticsTileGenericPipe) tile).scheduleNeighborChange();
-						Level world = event.getEntity().level();
+						Level world = player.level();
 						BlockPos pos = tile.getBlockPos();
 						BlockState state = world.getBlockState(pos);
 						world.sendBlockUpdated(pos, state, state, 2);
@@ -117,19 +114,17 @@ public class LogisticsEventListener {
 				}
 			}
 		}
+		return cancel;
 	}
 
-	@SubscribeEvent
-	public void onPlayerRightClickBlock(final PlayerInteractEvent.RightClickBlock event) {
-		if (MainProxy.isClient(event.getEntity().level())) return;
-		Level world = event.getEntity().level();
-		BlockPos pos = event.getPos();
+	public void onPlayerRightClickBlock(final Player player, final BlockPos pos) {
+		if (MainProxy.isClient(player.level())) return;
+		Level world = player.level();
 		BlockEntity te = world.getBlockEntity(pos);
 		if (te == null) return;
 		// Only act on blocks that expose an item handler (chests, barrels, etc.)
 		if (world.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, pos, null) == null) return;
 
-		Player player = event.getEntity();
 		List<WeakReference<AsyncQuicksortModule>> modules = null;
 
 		for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
@@ -156,62 +151,54 @@ public class LogisticsEventListener {
 
 	public static HashMap<ResourceKey<Level>, Long> WorldLoadTime = new HashMap<>();
 
-	@SubscribeEvent
-	public void WorldLoad(LevelEvent.Load event) {
-		if (MainProxy.isServer(event.getLevel())) {
-			if (event.getLevel() instanceof Level level) {
+	public void WorldLoad(LevelAccessor levelAccessor) {
+		if (MainProxy.isServer(levelAccessor)) {
+			if (levelAccessor instanceof Level level) {
 				ResourceKey<Level> dim = level.dimension();
 				if (!LogisticsEventListener.WorldLoadTime.containsKey(dim)) {
 					LogisticsEventListener.WorldLoadTime.put(dim, System.currentTimeMillis());
 				}
 			}
 		}
-		if (MainProxy.isClient(event.getLevel())) {
+		if (MainProxy.isClient(levelAccessor)) {
 			SimpleServiceLocator.routerManager.clearClientRouters();
 			LogisticsHUDRenderer.instance().clear();
 		}
 	}
 
-	@SubscribeEvent
-	public void WorldUnload(LevelEvent.Unload event) {
-		if (MainProxy.isServer(event.getLevel())) {
-			if (event.getLevel() instanceof Level level) {
+	public void WorldUnload(LevelAccessor levelAccessor) {
+		if (MainProxy.isServer(levelAccessor)) {
+			if (levelAccessor instanceof Level level) {
 				SimpleServiceLocator.routerManager.dimensionUnloaded(level.dimension().location());
 			}
 		}
 	}
 
-	@SubscribeEvent
-	public void watchChunk(ChunkWatchEvent.Watch event) {
-		ChunkPos pos = event.getPos();
+	public void watchChunk(ChunkPos pos, ServerPlayer player) {
 		if (!LogisticsEventListener.watcherList.containsKey(pos)) {
 			LogisticsEventListener.watcherList.put(pos, new PlayerCollectionList());
 		}
-		LogisticsEventListener.watcherList.get(pos).add(event.getPlayer());
+		LogisticsEventListener.watcherList.get(pos).add(player);
 	}
 
-	@SubscribeEvent
-	public void unWatchChunk(ChunkWatchEvent.UnWatch event) {
-		ChunkPos pos = event.getPos();
+	public void unWatchChunk(ChunkPos pos, ServerPlayer player) {
 		if (LogisticsEventListener.watcherList.containsKey(pos)) {
-			LogisticsEventListener.watcherList.get(pos).remove(event.getPlayer());
+			LogisticsEventListener.watcherList.get(pos).remove(player);
 		}
 	}
 
-	@SubscribeEvent
-	public void onPlayerLogin(PlayerLoggedInEvent event) {
-		if (MainProxy.isServer(event.getEntity().level())) {
-			SimpleServiceLocator.securityStationManager.sendClientAuthorizationList(event.getEntity());
+	public void onPlayerLogin(Player player) {
+		if (MainProxy.isServer(player.level())) {
+			SimpleServiceLocator.securityStationManager.sendClientAuthorizationList(player);
 		}
 
-		SimpleServiceLocator.serverBufferHandler.clear(event.getEntity());
-		ClientConfiguration config = LogisticsPipes.getServerConfigManager().getPlayerConfiguration(PlayerIdentifier.get(event.getEntity()));
-		MainProxy.sendPacketToPlayer(PacketHandler.getPacket(PlayerConfigToClientPacket.class).setConfig(config), event.getEntity());
+		SimpleServiceLocator.serverBufferHandler.clear(player);
+		ClientConfiguration config = LogisticsPipes.getServerConfigManager().getPlayerConfiguration(PlayerIdentifier.get(player));
+		MainProxy.sendPacketToPlayer(PacketHandler.getPacket(PlayerConfigToClientPacket.class).setConfig(config), player);
 	}
 
-	@SubscribeEvent
-	public void onPlayerLogout(PlayerLoggedOutEvent event) {
-		SimpleServiceLocator.serverBufferHandler.clear(event.getEntity());
+	public void onPlayerLogout(Player player) {
+		SimpleServiceLocator.serverBufferHandler.clear(player);
 	}
 
 	@AllArgsConstructor
@@ -237,9 +224,8 @@ public class LogisticsEventListener {
 	private static boolean screenSwapPending = false;
 
 	// Handle GuiReopen — Opening event (screen becoming visible)
-	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public void onGuiOpen(ScreenEvent.Opening event) {
+	public void onGuiOpen(Screen currentScreen, Screen newScreen) {
 		// Guard: no server connection (e.g. main menu) — nothing to notify
 		if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) {
 			return;
@@ -248,9 +234,9 @@ public class LogisticsEventListener {
 			GuiEntry part = LogisticsEventListener.getGuiPos().peek();
 			part.setActive(true);
 		}
-		screenSwapPending = event.getCurrentScreen() != null;
+		screenSwapPending = currentScreen != null;
 		// LP1 matched GuiChest only, not every container (player inventory included)
-		if (event.getNewScreen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen) {
+		if (newScreen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen) {
 			MainProxy.sendPacketToServer(PacketHandler.getPacket(ChestGuiOpened.class));
 		} else {
 			QuickSortChestMarkerStorage.getInstance().disable();
@@ -259,9 +245,8 @@ public class LogisticsEventListener {
 	}
 
 	// Handle GuiReopen — Closing event (screen being dismissed without a replacement)
-	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public void onGuiClose(ScreenEvent.Closing event) {
+	public void onGuiClose() {
 		// Guard: no server connection (e.g. main menu) — nothing to notify
 		if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) {
 			return;
@@ -289,9 +274,8 @@ public class LogisticsEventListener {
 		LogisticsEventListener.getGuiPos().add(new GuiEntry(xCoord, yCoord, zCoord, guiID, false));
 	}
 
-	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public void clientLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+	public void clientLoggedIn() {
 		SimpleServiceLocator.clientBufferHandler.clear();
 
 		if (Configs.CHECK_FOR_UPDATES) {
@@ -325,14 +309,12 @@ public class LogisticsEventListener {
 		}
 	}
 
-	@SubscribeEvent
 	@OnlyIn(Dist.CLIENT)
-	public void onItemStackToolTip(ItemTooltipEvent event) {
-		if (logisticspipes.utils.item.StackTag.hasTag(event.getItemStack())) {
-			for (String key : logisticspipes.utils.item.StackTag.getTag(event.getItemStack()).getAllKeys()) {
+	public void onItemStackToolTip(ItemStack itemStack, List<Component> list) {
+		if (logisticspipes.utils.item.StackTag.hasTag(itemStack)) {
+			for (String key : logisticspipes.utils.item.StackTag.getTag(itemStack).getAllKeys()) {
 				if (key.startsWith("logisticspipes:routingdata")) {
-					ItemRoutingInformation info = ItemRoutingInformation.restoreFromNBT(logisticspipes.utils.item.StackTag.getTag(event.getItemStack()).getCompound(key));
-					List<Component> list = event.getToolTip();
+					ItemRoutingInformation info = ItemRoutingInformation.restoreFromNBT(logisticspipes.utils.item.StackTag.getTag(itemStack).getCompound(key));
 					list.set(0, Component.literal(ChatColor.RED + "!!! " + ChatColor.WHITE)
 							.append(list.get(0))
 							.append(Component.literal(ChatColor.RED + " !!!" + ChatColor.WHITE)));
@@ -350,14 +332,11 @@ public class LogisticsEventListener {
 	 * LP routing pipes and flag their routers for adjacency recheck.  This covers the case where a
 	 * non-LP inventory (chest, machine, etc.) is placed or removed next to a provider/requester pipe.
 	 */
-	@SubscribeEvent
-	public void onNeighborNotify(BlockEvent.NeighborNotifyEvent event) {
-		net.minecraft.world.level.LevelAccessor levelAccessor = event.getLevel();
+	public void onNeighborNotify(LevelAccessor levelAccessor, BlockPos changed, EnumSet<Direction> notifiedSides) {
 		if (!(levelAccessor instanceof Level)) return;
 		Level level = (Level) levelAccessor;
 		if (level.isClientSide()) return;
-		BlockPos changed = event.getPos();
-		for (net.minecraft.core.Direction dir : event.getNotifiedSides()) {
+		for (net.minecraft.core.Direction dir : notifiedSides) {
 			BlockEntity neighbor = level.getBlockEntity(changed.relative(dir));
 			if (neighbor instanceof LogisticsTileGenericPipe pipe
 					&& pipe.pipe instanceof CoreRoutedPipe routedPipe
@@ -367,15 +346,14 @@ public class LogisticsEventListener {
 		}
 	}
 
-	@SubscribeEvent
-	public void onItemCrafting(PlayerEvent.ItemCraftedEvent event) {
-		if (!event.getEntity().level().isClientSide && !event.getCrafting().isEmpty()) {
-			if (BuiltInRegistries.ITEM.getKey(event.getCrafting().getItem()).getNamespace().equals(LPConstants.LP_MOD_ID)) {
-				PlayerIdentifier identifier = PlayerIdentifier.get(event.getEntity());
+	public void onItemCrafting(Player player, ItemStack crafted) {
+		if (!player.level().isClientSide && !crafted.isEmpty()) {
+			if (BuiltInRegistries.ITEM.getKey(crafted.getItem()).getNamespace().equals(LPConstants.LP_MOD_ID)) {
+				PlayerIdentifier identifier = PlayerIdentifier.get(player);
 				PlayerConfiguration config = LogisticsPipes.getServerConfigManager().getPlayerConfiguration(identifier);
 				if (!config.getHasCraftedLPItem() && !LogisticsPipes.isDEBUG()) {
 					ItemStack book = new ItemStack(LPItems.itemGuideBook.get(), 1);
-					event.getEntity().addItem(book);
+					player.addItem(book);
 
 					config.setHasCraftedLPItem(true);
 					LogisticsPipes.getServerConfigManager().setPlayerConfiguration(identifier, config);

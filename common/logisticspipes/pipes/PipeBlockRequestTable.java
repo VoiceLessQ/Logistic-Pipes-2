@@ -22,8 +22,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 
 
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.bus.api.SubscribeEvent;
 
 import logisticspipes.LPItems;
 import logisticspipes.LogisticsPipes;
@@ -627,9 +625,8 @@ public class PipeBlockRequestTable extends PipeItemsRequestLogistics implements 
 		return false;
 	}
 
-	@SubscribeEvent
-	public void onWorldUnload(LevelEvent.Unload worldEvent) {
-		if (fake != null && fake.level() == worldEvent.getLevel())
+	public void onWorldUnload(net.minecraft.world.level.LevelAccessor level) {
+		if (fake != null && fake.level() == level)
 			fake = null;
 	}
 

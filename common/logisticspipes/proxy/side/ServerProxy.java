@@ -10,13 +10,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
-
 import logisticspipes.LogisticsPipes;
 import logisticspipes.items.ItemLogisticsPipe;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.pipes.basic.CoreUnroutedPipe;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.interfaces.IProxy;
 import logisticspipes.utils.item.ItemIdentifier;
@@ -65,7 +64,7 @@ public class ServerProxy implements IProxy {
 
 	@Override
 	public LogisticsTileGenericPipe getPipeInDimensionAt(ResourceLocation dimension, int x, int y, int z, Player player) {
-		var server = ServerLifecycleHooks.getCurrentServer();
+		var server = PlatformHelper.INSTANCE.currentServer();
 		if (server == null) return null;
 		Level lvl = server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
 		return getPipe(lvl, x, y, z);
@@ -84,7 +83,7 @@ public class ServerProxy implements IProxy {
 
 	@Override
 	public void sendBroadCast(String message) {
-		var server = ServerLifecycleHooks.getCurrentServer();
+		var server = PlatformHelper.INSTANCE.currentServer();
 		if (server != null && server.getPlayerList() != null) {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				p.sendSystemMessage(Component.literal("[LP] Server: " + message));

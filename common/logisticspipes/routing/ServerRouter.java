@@ -297,7 +297,7 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 			return crp;
 		}
 		Level world = null;
-		var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+		var server = logisticspipes.platform.PlatformHelper.INSTANCE.currentServer();
 		if (server != null) {
 			world = server.getLevel(net.minecraft.resources.ResourceKey.create(
 					net.minecraft.core.registries.Registries.DIMENSION, _dimension));

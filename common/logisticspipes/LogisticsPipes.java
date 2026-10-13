@@ -33,23 +33,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.InterModComms;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddPackFindersEvent;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -71,9 +59,7 @@ import logisticspipes.blocks.powertile.LogisticsPowerJunctionTileEntity;
 import logisticspipes.blocks.powertile.LogisticsRFPowerProviderTileEntity;
 import logisticspipes.blocks.stats.LogisticsStatisticsTileEntity;
 import logisticspipes.commands.LogisticsPipesCommand;
-import logisticspipes.commands.chathelper.LPChatListener;
 import logisticspipes.config.Configs;
-import logisticspipes.datafixer.LPDataFixer;
 import logisticspipes.items.ItemBlankModule;
 import logisticspipes.items.ItemDisk;
 import logisticspipes.items.ItemHUDArmor;
@@ -135,6 +121,7 @@ import logisticspipes.pipes.tubes.HSTubeLine;
 import logisticspipes.pipes.tubes.HSTubeSCurve;
 import logisticspipes.pipes.tubes.HSTubeSpeedup;
 import logisticspipes.pipes.unrouted.PipeItemsBasicTransport;
+import logisticspipes.platform.neoforge.NeoForgeCommonEvents;
 import logisticspipes.platform.neoforge.NeoForgeConfigPlatform;
 import logisticspipes.platform.neoforge.NeoForgeNetworkPlatform;
 import logisticspipes.proxy.MainProxy;
@@ -168,13 +155,10 @@ import logisticspipes.routing.RouterManager;
 import logisticspipes.routing.ServerRouter;
 import logisticspipes.routing.channels.ChannelManagerProvider;
 import logisticspipes.routing.pathfinder.PipeInformationManager;
-import logisticspipes.routing.pathfinder.changedetection.BlockChangeListener;
 import logisticspipes.textures.Textures;
 import logisticspipes.ticks.ClientPacketBufferHandlerThread;
 import logisticspipes.ticks.HudUpdateTick;
-import logisticspipes.ticks.LPTickHandler;
 import logisticspipes.ticks.QueuedTasks;
-import logisticspipes.ticks.RenderTickHandler;
 import logisticspipes.ticks.RoutingTableUpdateThread;
 import logisticspipes.ticks.ServerPacketBufferHandlerThread;
 import logisticspipes.ticks.VersionChecker;
@@ -184,12 +168,10 @@ import logisticspipes.utils.RoutedItemHelper;
 import logisticspipes.utils.StaticResolverUtil;
 import logisticspipes.utils.tuples.Pair;
 import network.rs485.grow.ServerTickDispatcher;
-import network.rs485.logisticspipes.compat.TheOneProbeIntegration;
 import network.rs485.logisticspipes.config.ClientConfiguration;
 import network.rs485.logisticspipes.config.ServerConfigurationManager;
 import network.rs485.logisticspipes.gui.font.LPFontRenderer;
 import network.rs485.logisticspipes.guidebook.ItemGuideBook;
-import network.rs485.logisticspipes.property.PropertyUpdaterEventListener;
 import network.rs485.util.SystemUtilKt;
 
 //@formatter:off
@@ -205,7 +187,6 @@ public class LogisticsPipes {
 	// override, etc. Flipped off automatically in a shipped jar so players can't free-cheat
 	// infinite RF from the power junction.
 	private static final boolean DEBUG = !net.neoforged.fml.loading.FMLEnvironment.production;
-	private Consumer<ServerStartedEvent> minecraftTestStartMethod = null;
 
 	public static boolean isDEBUG() {
 		return DEBUG;
@@ -232,20 +213,15 @@ public class LogisticsPipes {
 		logisticspipes.platform.neoforge.NeoForgeRegistryPlatform.registerAll(modEventBus);
 		modEventBus.addListener(LPCapabilities::register);
 
-		modEventBus.addListener(this::preInit);
+		NeoForgeCommonEvents.register(modEventBus, this);
 		modEventBus.addListener(NeoForgeNetworkPlatform::onRegisterPayloads);
-		modEventBus.addListener(this::commonSetup);
-		modEventBus.addListener(this::postInit);
-		modEventBus.addListener(this::onAddPackFinders);
 		// The client glue links client-only classes; never load it on a dedicated server.
 		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
 			logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerModBus(modEventBus);
 		}
-		LPDataFixer.INSTANCE.init();
 		// Networking payloads register via NeoForgeNetworkPlatform.onRegisterPayloads (mod bus).
 		// Items/blocks/BEs/creative-tabs are registered via DeferredRegister in LPRegistries.
-
-		NeoForge.EVENT_BUS.register(this);
+		// Setup, lifecycle and game events are subscribed in NeoForgeCommonEvents / NeoForgeGameEvents.
 	}
 
 	private static void loadManifestValues(ClassLoader loader) {
@@ -314,9 +290,9 @@ public class LogisticsPipes {
 		}
 	}
 
-	// ── FML lifecycle (mod event bus) ────────────────────────────────────────
+	// ── Mod setup (subscribed by the platform glue) ─────────────────────────
 
-	private void preInit(FMLCommonSetupEvent event) {
+	public void preInit() {
 		PacketHandler.initialize();
 		NewGuiHandler.initialize();
 
@@ -337,15 +313,11 @@ public class LogisticsPipes {
 		SimpleServiceLocator.setPipeInformationManager(new PipeInformationManager());
 		SimpleServiceLocator.setLogisticsFluidManager(new LogisticsFluidManager());
 
-		if (ModList.get().isLoaded(LPConstants.theOneProbeModID)) {
-			InterModComms.sendTo(LPConstants.theOneProbeModID, "getTheOneProbe",
-					TheOneProbeIntegration::new);
-		}
-
 		MainProxy.proxy.initModelLoader();
 	}
 
-	private void commonSetup(FMLCommonSetupEvent event) {
+	/** @param enqueueWork runs a task on the main thread once parallel setup is done */
+	public void commonSetup(Consumer<Runnable> enqueueWork) {
 		registerRecipes();
 
 
@@ -362,15 +334,8 @@ public class LogisticsPipes {
 		SimpleServiceLocator.setRoutedItemHelper(new RoutedItemHelper());
 		SimpleServiceLocator.setChannelManagerProvider(new ChannelManagerProvider());
 
-		NeoForge.EVENT_BUS.register(new LPTickHandler());
-		NeoForge.EVENT_BUS.register(new QueuedTasks());
-		NeoForge.EVENT_BUS.register(new LogisticsEventListener());
-		NeoForge.EVENT_BUS.register(new LPChatListener());
-		NeoForge.EVENT_BUS.register(new BlockChangeListener());
-		NeoForge.EVENT_BUS.register(PropertyUpdaterEventListener.INSTANCE);
-
 		// Client-side setup (runs on client only)
-		event.enqueueWork(() -> {
+		enqueueWork.accept(() -> {
 			if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
 				logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerGameBus();
 				SimpleServiceLocator.setClientPacketBufferHandlerThread(new ClientPacketBufferHandlerThread());
@@ -396,33 +361,9 @@ public class LogisticsPipes {
 		for (int i = 0; i < Configs.MULTI_THREAD_NUMBER; i++) {
 			new RoutingTableUpdateThread(i);
 		}
-
-		if (isTesting()) {
-			final Class<?> testClass;
-			try {
-				testClass = Class.forName("network.rs485.logisticspipes.integration.MinecraftTest");
-			} catch (ReflectiveOperationException e) {
-				throw new RuntimeException("Error loading minecraft test class", e);
-			}
-			try {
-				final Object minecraftTestInstance = testClass.getDeclaredField("INSTANCE").get(null);
-				final java.lang.reflect.Method serverStartMethod = testClass
-						.getDeclaredMethod("serverStart", ServerStartedEvent.class);
-				minecraftTestStartMethod = (ServerStartedEvent serverStartedEvent) -> {
-					try {
-						serverStartMethod.invoke(minecraftTestInstance, serverStartedEvent);
-					} catch (ReflectiveOperationException e) {
-						throw new RuntimeException("Could not run server started hook in " + minecraftTestInstance, e);
-					}
-				};
-				NeoForge.EVENT_BUS.register(minecraftTestInstance);
-			} catch (ReflectiveOperationException e) {
-				throw new RuntimeException("Error accessing minecraft test instance", e);
-			}
-		}
 	}
 
-	private void postInit(FMLLoadCompleteEvent event) {
+	public void postInit() {
 		postInitRun.forEach(Runnable::run);
 		postInitRun = null;
 
@@ -454,15 +395,13 @@ public class LogisticsPipes {
 		return SystemUtilKt.checkBooleanProperty("logisticspipes.test");
 	}
 
-	// ── Game event bus (server lifecycle) ────────────────────────────────────
+	// ── Server lifecycle (subscribed by the platform glue) ───────────────────
 
-	@SubscribeEvent
-	public void beforeStart(ServerAboutToStartEvent event) {
+	public void onServerAboutToStart() {
 		ServerTickDispatcher.INSTANCE.serverStart();
 	}
 
-	@SubscribeEvent
-	public void cleanup(ServerStoppingEvent event) {
+	public void onServerStopping() {
 		SimpleServiceLocator.routerManager.serverStopClean();
 		QueuedTasks.clearAllTasks();
 		HudUpdateTick.clearUpdateFlags();
@@ -476,14 +415,8 @@ public class LogisticsPipes {
 		LogisticsPipes.serverConfigManager = null;
 	}
 
-	@SubscribeEvent
-	public void registerCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
-		new logisticspipes.commands.LogisticsPipesCommand().register(event.getDispatcher());
-	}
-
-	@SubscribeEvent
-	public void serverStarted(ServerStartedEvent event) {
-		if (minecraftTestStartMethod != null) minecraftTestStartMethod.accept(event);
+	public void registerCommands(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher) {
+		new logisticspipes.commands.LogisticsPipesCommand().register(dispatcher);
 	}
 
 	// ── Registry ─────────────────────────────────────────────────────────────
@@ -505,26 +438,24 @@ public class LogisticsPipes {
 
 	// ── Recipes ───────────────────────────────────────────────────────────────
 
-	private void onAddPackFinders(AddPackFindersEvent event) {
-		if (event.getPackType() != PackType.SERVER_DATA) return;
-		event.addRepositorySource(consumer -> {
-			Pack pack = Pack.readMetaAndCreate(
-					LPRecipePack.LOCATION,
-					new Pack.ResourcesSupplier() {
-						@Override
-						public net.minecraft.server.packs.PackResources openPrimary(net.minecraft.server.packs.PackLocationInfo location) {
-							return new LPRecipePack();
-						}
+	/** Server-data repository source for LP's generated recipe pack. */
+	public static void loadRecipePack(Consumer<Pack> consumer) {
+		Pack pack = Pack.readMetaAndCreate(
+				LPRecipePack.LOCATION,
+				new Pack.ResourcesSupplier() {
+					@Override
+					public net.minecraft.server.packs.PackResources openPrimary(net.minecraft.server.packs.PackLocationInfo location) {
+						return new LPRecipePack();
+					}
 
-						@Override
-						public net.minecraft.server.packs.PackResources openFull(net.minecraft.server.packs.PackLocationInfo location, Pack.Metadata metadata) {
-							return new LPRecipePack();
-						}
-					},
-					PackType.SERVER_DATA,
-					new net.minecraft.server.packs.PackSelectionConfig(true, Pack.Position.TOP, false));
-			if (pack != null) consumer.accept(pack);
-		});
+					@Override
+					public net.minecraft.server.packs.PackResources openFull(net.minecraft.server.packs.PackLocationInfo location, Pack.Metadata metadata) {
+						return new LPRecipePack();
+					}
+				},
+				PackType.SERVER_DATA,
+				new net.minecraft.server.packs.PackSelectionConfig(true, Pack.Position.TOP, false));
+		if (pack != null) consumer.accept(pack);
 	}
 
 	private void registerRecipes() {
