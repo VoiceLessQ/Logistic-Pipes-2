@@ -3,6 +3,9 @@
   "neoforge:conditions": [
     {"type": "neoforge:not", "value": {"type": "logisticspipes:beta_recipes"}}
   ],
+  "fabric:load_conditions": [
+    {"condition": "fabric:not", "value": {"condition": "logisticspipes:beta_recipes"}}
+  ],
   "pattern": ["rpr", "gfg", "qnq"],
   "key": {
     "r": {"item": "minecraft:redstone"},
