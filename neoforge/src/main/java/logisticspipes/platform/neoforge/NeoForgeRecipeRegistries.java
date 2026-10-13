@@ -12,6 +12,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import logisticspipes.LPConstants;
 import logisticspipes.recipes.NBTIngredient;
 import logisticspipes.recipes.condition.BetaRecipesCondition;
+import logisticspipes.recipes.condition.CraftingMk2Mk3Condition;
 
 /** Registries that only exist on NeoForge (custom ingredient types, recipe conditions). */
 public final class NeoForgeRecipeRegistries {
@@ -29,6 +30,9 @@ public final class NeoForgeRecipeRegistries {
 
 	public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<BetaRecipesCondition>> BETA_RECIPES_CONDITION =
 			RECIPE_CONDITIONS.register("beta_recipes", () -> BetaRecipesCondition.CODEC);
+
+	public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<CraftingMk2Mk3Condition>> CRAFTING_MK2_MK3_CONDITION =
+			RECIPE_CONDITIONS.register("crafting_mk2_mk3", () -> CraftingMk2Mk3Condition.CODEC);
 
 	static void register(IEventBus modEventBus) {
 		INGREDIENT_TYPES.register(modEventBus);

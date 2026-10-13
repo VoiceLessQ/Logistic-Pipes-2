@@ -106,6 +106,10 @@ public class Configs {
 		return ConfigPlatform.INSTANCE.betaUpgradeRecipes();
 	}
 
+	public static boolean getCraftingPipeMk2Mk3() {
+		return ConfigPlatform.INSTANCE.craftingPipeMk2Mk3();
+	}
+
 	public enum PowerSourceMode {
 		/** Pull FE from any adjacent IEnergyStorage each tick (active). */
 		ADJACENT,

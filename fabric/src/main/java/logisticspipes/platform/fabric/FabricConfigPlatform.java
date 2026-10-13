@@ -60,6 +60,7 @@ public class FabricConfigPlatform implements ConfigPlatform {
 	static final Value<Double>          COMPILER_SPEED_V           = doubleValue("logistics", "compilerSpeed", 1.0, 0.01, 100.0);
 	static final Value<Boolean>         ENABLE_RESEARCH_SYSTEM_V   = boolValue("logistics", "enableResearchSystem", false);
 	static final Value<Boolean>         BETA_UPGRADE_RECIPES_V     = boolValue("logistics", "betaUpgradeRecipes", false);
+	static final Value<Boolean>         CRAFTING_PIPE_MK2_MK3_V    = boolValue("logistics", "craftingPipeMk2Mk3", false);
 	static final Value<Boolean>         ENABLE_PARTICLE_FX_V       = boolValue("logistics", "enableParticleFx", true);
 	static final Value<Boolean>         CHECK_FOR_UPDATES_V        = boolValue("logistics", "checkForUpdates", true);
 	static final Value<Boolean>         EASTER_EGGS_V              = boolValue("logistics", "easterEggs", true);
@@ -119,6 +120,11 @@ public class FabricConfigPlatform implements ConfigPlatform {
 	@Override
 	public boolean betaUpgradeRecipes() {
 		return BETA_UPGRADE_RECIPES_V.get();
+	}
+
+	@Override
+	public boolean craftingPipeMk2Mk3() {
+		return CRAFTING_PIPE_MK2_MK3_V.get();
 	}
 
 	@Override

@@ -141,6 +141,26 @@ public class FabricGameTests {
 	}
 
 	@GameTest(template = STATION, timeoutTicks = 600)
+	public void craftingMk2ExtractsOneStack(GameTestHelper helper) {
+		SharedGameTests.craftingExtractsPerAction(helper, "pipe_crafting_mk2", "", 64, 64);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void craftingMk3ExtractsTwoStacks(GameTestHelper helper) {
+		SharedGameTests.craftingExtractsPerAction(helper, "pipe_crafting_mk3", "", 128, 128);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void craftingMk3BuffersWhileMachineFull(GameTestHelper helper) {
+		SharedGameTests.craftingMk3BuffersWhileMachineFull(helper);
+	}
+
+	@GameTest(template = STATION)
+	public void craftingMk2Mk3RecipesOffByDefault(GameTestHelper helper) {
+		SharedGameTests.craftingMk2Mk3RecipesOffByDefault(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
 	public void craftingCleanupEmptiesMachine(GameTestHelper helper) {
 		SharedGameTests.craftingCleanupEmptiesMachine(helper);
 	}

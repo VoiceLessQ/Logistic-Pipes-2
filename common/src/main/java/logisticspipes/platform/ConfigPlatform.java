@@ -13,6 +13,8 @@ public interface ConfigPlatform {
 
 	boolean betaUpgradeRecipes();
 
+	boolean craftingPipeMk2Mk3();
+
 	/** Writes the value to the config file right away. */
 	void saveDisplayPopup(boolean value);
 }

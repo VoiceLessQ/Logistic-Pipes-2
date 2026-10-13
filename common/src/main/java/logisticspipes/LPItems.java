@@ -34,6 +34,8 @@ public class LPItems {
 	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeRequestMk2           = LPRegistries.PIPE_REQUEST_MK2;
 	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeProvider             = LPRegistries.PIPE_PROVIDER;
 	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeCrafting             = LPRegistries.PIPE_CRAFTING;
+	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeCraftingMk2          = LPRegistries.PIPE_CRAFTING_MK2;
+	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeCraftingMk3          = LPRegistries.PIPE_CRAFTING_MK3;
 	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeSatellite            = LPRegistries.PIPE_SATELLITE;
 	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeSupplier             = LPRegistries.PIPE_SUPPLIER;
 	public static final RegistryEntry<net.minecraft.world.item.Item, ItemLogisticsPipe> pipeChassisMk1           = LPRegistries.PIPE_CHASSIS_MK1;

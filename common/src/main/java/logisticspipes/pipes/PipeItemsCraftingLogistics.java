@@ -68,8 +68,12 @@ public class PipeItemsCraftingLogistics extends CoreRoutedPipe implements ICraft
 	private boolean doContentUpdate = true;
 
 	public PipeItemsCraftingLogistics(Item item) {
+		this(item, new ModuleCrafter());
+	}
+
+	protected PipeItemsCraftingLogistics(Item item, ModuleCrafter module) {
 		super(item);
-		craftingModule = new ModuleCrafter();
+		craftingModule = module;
 		craftingModule.registerHandler(this, this);
 		craftingModule.registerPosition(ModulePositionType.IN_PIPE, 0);
 		throttleTime = 40;

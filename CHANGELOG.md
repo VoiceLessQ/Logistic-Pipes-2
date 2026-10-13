@@ -13,6 +13,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - EnderStorage: the supplier pipe's slot finder opens ender chests next to the pipe.
 - Update check: `/lp version`, a chat note on login and the Mods screen show when a newer release is out.
 - HUD glasses: hold Ctrl while looking at a block to see its name, tooltip and mod (needs JEI).
+- Crafting Logistics Pipe Mk2 and Mk3 are back as an option: turn on `craftingPipeMk2Mk3` to craft them. Mk2 pulls up to 64 items per action, Mk3 up to 128 and holds ingredients while the machine is full. Extraction upgrades still add on top.
 
 ### Fixed
 - HUD glasses panels are see-through with black text again and sit on their block at LP1's size; long mod names are cut to fit.

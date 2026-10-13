@@ -10,5 +10,6 @@ public final class FabricRecipeRegistries {
 	public static void register() {
 		CustomIngredientSerializer.register(FabricNBTIngredient.SERIALIZER);
 		ResourceConditions.register(FabricBetaRecipesCondition.TYPE);
+		ResourceConditions.register(FabricCraftingMk2Mk3Condition.TYPE);
 	}
 }

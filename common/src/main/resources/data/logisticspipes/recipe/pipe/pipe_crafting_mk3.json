@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {"type": "logisticspipes:crafting_mk2_mk3"}
+  ],
+  "fabric:load_conditions": [
+    {"condition": "logisticspipes:crafting_mk2_mk3"}
+  ],
+  "pattern": ["u", "p", "c"],
+  "key": {
+    "u": {"item": "logisticspipes:upgrade_item_stack_extraction"},
+    "p": {"item": "logisticspipes:pipe_crafting_mk2"},
+    "c": {"item": "minecraft:chest"}
+  },
+  "result": {"id": "logisticspipes:pipe_crafting_mk3", "count": 1}
+}

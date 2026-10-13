@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {"type": "logisticspipes:crafting_mk2_mk3"}
+  ],
+  "fabric:load_conditions": [
+    {"condition": "logisticspipes:crafting_mk2_mk3"}
+  ],
+  "pattern": ["u", "p", "r"],
+  "key": {
+    "u": {"item": "logisticspipes:upgrade_item_extraction"},
+    "p": {"item": "logisticspipes:pipe_crafting"},
+    "r": {"item": "minecraft:redstone"}
+  },
+  "result": {"id": "logisticspipes:pipe_crafting_mk2", "count": 1}
+}
