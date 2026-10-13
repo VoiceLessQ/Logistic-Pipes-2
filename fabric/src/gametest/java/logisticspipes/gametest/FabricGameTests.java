@@ -22,11 +22,14 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.loader.api.FabricLoader;
 
 import logisticspipes.LPBlocks;
+import logisticspipes.LPConstants;
 import logisticspipes.interfaces.ILPItemAcceptor;
 import logisticspipes.pipes.basic.ItemInsertionHandler;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.platform.fabric.compat.FabricComputerCraft;
 import logisticspipes.platform.fabric.transfer.FabricFluids;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.utils.FluidIdentifier;
@@ -84,6 +87,36 @@ public class FabricGameTests {
 	@GameTest(template = EMPTY, timeoutTicks = 200)
 	public void powerReachesPipeThroughTransport(GameTestHelper helper) {
 		SharedGameTests.powerReachesPipeThroughTransport(helper);
+	}
+
+	@GameTest(template = EMPTY)
+	public void turtleConnectsOnRequest(GameTestHelper helper) {
+		SharedGameTests.turtleConnectsOnRequest(helper);
+	}
+
+	@GameTest(template = EMPTY)
+	public void storageDrawersHandlerMovesItems(GameTestHelper helper) {
+		SharedGameTests.storageDrawersHandlerMovesItems(helper);
+	}
+
+	@GameTest(template = EMPTY)
+	public void computerFindsPipePeripheral(GameTestHelper helper) {
+		if (!FabricLoader.getInstance().isModLoaded(LPConstants.computerCraftModID)) {
+			helper.succeed();
+			return;
+		}
+		SharedGameTests.placeBasicPipe(helper);
+		helper.runAfterDelay(5, () -> {
+			helper.assertTrue(Computers.peripheralAt(helper, SharedGameTests.PIPE, Direction.EAST) != null, "no peripheral on the pipe");
+			helper.assertTrue(Computers.peripheralAt(helper, SharedGameTests.PIPE.above(), Direction.EAST) == null, "peripheral on air");
+			helper.succeed();
+		});
+	}
+
+	private static final class Computers {
+		static Object peripheralAt(GameTestHelper helper, BlockPos pos, Direction side) {
+			return FabricComputerCraft.PERIPHERAL.find(helper.getLevel(), helper.absolutePos(pos), side);
+		}
 	}
 
 	@GameTest(template = EMPTY)

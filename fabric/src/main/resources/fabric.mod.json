@@ -19,7 +19,8 @@
   "entrypoints": {
     "main": ["logisticspipes.platform.fabric.FabricLogisticsPipes"],
     "client": ["logisticspipes.platform.fabric.client.FabricLogisticsPipesClient"],
-    "server": ["logisticspipes.platform.fabric.FabricLogisticsPipesServer"]
+    "server": ["logisticspipes.platform.fabric.FabricLogisticsPipesServer"],
+    "jei_mod_plugin": ["logisticspipes.modplugins.jei.LPJEIPlugin"]
   },
   "mixins": ["logisticspipes.mixins.json", "logisticspipes.client.mixins.json"],
   "accessWidener": "logisticspipes.accesswidener",
