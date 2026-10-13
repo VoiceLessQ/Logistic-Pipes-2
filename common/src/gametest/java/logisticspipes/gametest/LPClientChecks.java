@@ -100,7 +100,7 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 14 -> Screenshot.grab(mc.gameDirectory, "lpcheck_crafting.png", mc.getMainRenderTarget(),
 						msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting screenshot: {}", msg.getString()));
 				case SETTLE_TICKS + 15 -> {
-					mc.setScreen(null);
+					closeScreen(mc);
 					startTheOneProbe(mc);
 				}
 				// TOP polls the server for probe info; give it time to answer and draw
@@ -156,7 +156,7 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 160 -> {
 					Screenshot.grab(mc.gameDirectory, "lpcheck_disk.png", mc.getMainRenderTarget(),
 							msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO disk screenshot: {}", msg.getString()));
-					mc.setScreen(null);
+					closeScreen(mc);
 				}
 				case SETTLE_TICKS + 161 -> openOrderer(mc);
 				case SETTLE_TICKS + 163 -> checkOrderer(mc);
@@ -176,7 +176,7 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 178 -> guidePage("/lpcheck_missing.md");
 				case SETTLE_TICKS + 181 -> {
 					checkGuideBook(mc, "guide.missingDrawn", "lpcheck_guide_404.png", 3);
-					mc.setScreen(null);
+					closeScreen(mc);
 				}
 				case SETTLE_TICKS + 182 -> startRequestStation(mc);
 				// routers need a few seconds to find each other before a request can route
@@ -188,7 +188,7 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 263 -> checkZoomedMonitor(mc);
 				case SETTLE_TICKS + 400 -> checkStickDelivery(mc);
 				case SETTLE_TICKS + 401 -> {
-					mc.setScreen(null);
+					closeScreen(mc);
 					drawFont = true;
 				}
 				case SETTLE_TICKS + 404 -> {
@@ -216,7 +216,7 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 476 -> {
 					Screenshot.grab(mc.gameDirectory, "lpcheck_crafting_mk3_gui.png", mc.getMainRenderTarget(),
 							msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting mk3 gui screenshot: {}", msg.getString()));
-					mc.setScreen(null);
+					closeScreen(mc);
 					finishRequestStation(mc);
 				}
 				case SETTLE_TICKS + 478 -> {
@@ -240,14 +240,14 @@ public final class LPClientChecks {
 		qs.enable();
 		mc.setScreen(new InventoryScreen(mc.player));
 		result("quicksort.inventoryScreenDisables", !qs.isActivated(), "activated=" + qs.isActivated());
-		mc.setScreen(null);
+		closeScreen(mc);
 
 		qs.enable();
 		mc.setScreen(new ContainerScreen(ChestMenu.threeRows(990, inv), inv, Component.literal("a")));
 		boolean afterOpen = qs.isActivated();
 		mc.setScreen(new ContainerScreen(ChestMenu.threeRows(991, inv), inv, Component.literal("b")));
 		boolean afterSwap = qs.isActivated();
-		mc.setScreen(null);
+		closeScreen(mc);
 		boolean afterClose = qs.isActivated();
 		result("quicksort.chestKeepsMarkers", afterOpen && afterSwap, "open=" + afterOpen + " swap=" + afterSwap);
 		result("quicksort.closeClears", !afterClose, "activated after close=" + afterClose);
@@ -290,7 +290,7 @@ public final class LPClientChecks {
 		slotClicked.setAccessible(true);
 		slotClicked.invoke(provider, from, from.index, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE);
 		net.minecraft.world.item.ItemStack filter = container.getFilterSlots().get(0).getItem();
-		mc.setScreen(null);
+		closeScreen(mc);
 		inv.setItem(9, saved);
 		result("moduleGui.shiftClickFilter", filter.is(net.minecraft.world.item.Items.DIAMOND), "filter0=" + filter);
 
@@ -307,7 +307,7 @@ public final class LPClientChecks {
 		var body = selector.getRelativeBody();
 		boolean clicked = sink.mouseClicked(body.getRoundedLeft() + 7, body.getRoundedTop() + 10 + 10 * flag.ordinal(), 0);
 		boolean flipped = network.rs485.logisticspipes.util.FuzzyUtil.INSTANCE.get(fuzzySlot.getFlagGetter().invoke(), flag);
-		mc.setScreen(null);
+		closeScreen(mc);
 		result("moduleGui.fuzzySelector", opened && clicked && flipped, "opened=" + opened + " clicked=" + clicked + " flipped " + flag + "=" + flipped);
 	}
 
@@ -328,7 +328,7 @@ public final class LPClientChecks {
 		boolean closed = mc.screen == null;
 		boolean deactivated = !overlay.isOverlaySlotActive();
 		overlay.setOverlaySlotActive(false);
-		mc.setScreen(null);
+		closeScreen(mc);
 		result("slotFinder.click", offSlot && !rightClick && stillActive && onSlot && closed && deactivated,
 				"offSlot=" + offSlot + " right=" + rightClick + " active=" + stillActive + " onSlot=" + onSlot + " closed=" + closed + " off=" + deactivated);
 	}
@@ -615,7 +615,7 @@ public final class LPClientChecks {
 		monitorHost.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0);
 		boolean popupClosed = !monitorHost.hasSubGui();
 		boolean hostOpen = mc.screen == monitorHost;
-		mc.setScreen(null);
+		closeScreen(mc);
 		result("monitor.escClosesPopupOnly", popupClosed && hostOpen, "popupClosed=" + popupClosed + " hostOpen=" + hostOpen);
 	}
 
@@ -684,7 +684,7 @@ public final class LPClientChecks {
 		result("picker.searchDrawn", black > total / 2, "black " + black + "/" + total);
 		Screenshot.grab(mc.gameDirectory, "lpcheck_picker.png", mc.getMainRenderTarget(),
 				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO picker screenshot: {}", msg.getString()));
-		mc.setScreen(null);
+		closeScreen(mc);
 	}
 
 	private static void openDiskPopup(Minecraft mc) {
@@ -876,7 +876,7 @@ public final class LPClientChecks {
 		int wrap = pageField.getInt(display);
 		result("orderer.pageKeys", max > 0 && start == 0 && down == 1 && up == 0 && wrap == max,
 				"max=" + max + " start=" + start + " pgdn=" + down + " pgup=" + up + " wrap=" + wrap);
-		mc.setScreen(null);
+		closeScreen(mc);
 	}
 
 	private static BlockPos requestBase;
@@ -967,7 +967,7 @@ public final class LPClientChecks {
 		Screenshot.grab(mc.gameDirectory, "lpcheck_request_monitor.png", mc.getMainRenderTarget(),
 				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO request monitor screenshot: {}", msg.getString()));
 		if (!drawn) {
-			mc.setScreen(null);
+			closeScreen(mc);
 			return;
 		}
 		// LP1 tiles stone behind the tree; without it the request table shows through the map
@@ -990,7 +990,6 @@ public final class LPClientChecks {
 		Screenshot.grab(mc.gameDirectory, "lpcheck_request_monitor_zoom.png", mc.getMainRenderTarget(),
 				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO request monitor zoom screenshot: {}", msg.getString()));
 		checkSaveTreeImage(mc, requestGui.getSubGui());
-		mc.setScreen(null);
 	}
 
 	/** The popup's "Save as Image" button writes a PNG of the whole tree to screenshots/. */
@@ -1098,8 +1097,6 @@ public final class LPClientChecks {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
-			// the security check closed its screen client-side only; the open server menu would block the armour slot sync
-			sp.closeContainer();
 			requestBlock(sp, b.offset(3, 0, -2), "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting_mk2\"," + MK_RECIPE + "}");
 			requestBlock(sp, b.offset(5, 0, -2), "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting_mk3\"," + MK_RECIPE + "}");
 			boolean mk2 = sp.serverLevel().getBlockEntity(b.offset(3, 0, -2)) instanceof LogisticsTileGenericPipe t2
@@ -1190,7 +1187,15 @@ public final class LPClientChecks {
 		result("fluidPicker.opens", open && water, "open=" + open + " fluids=" + size + " water=" + water);
 		Screenshot.grab(mc.gameDirectory, "lpcheck_fluidpicker.png", mc.getMainRenderTarget(),
 				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO fluid picker screenshot: {}", msg.getString()));
-		mc.setScreen(null);
+		closeScreen(mc);
+	}
+
+	private static void closeScreen(Minecraft mc) {
+		if (mc.player != null && mc.player.containerMenu != mc.player.inventoryMenu) {
+			mc.player.closeContainer();
+		} else {
+			mc.setScreen(null);
+		}
 	}
 
 	/** H1: setScreen(null) skips onClose, so the book state is not saved to the held item. */
@@ -1553,7 +1558,7 @@ public final class LPClientChecks {
 		if (server == null || finderBase == null) return;
 		boolean closed = mc.screen == null;
 		boolean off = !logisticspipes.renderer.GuiOverlay.getInstance().isOverlaySlotActive();
-		mc.setScreen(null);
+		closeScreen(mc);
 		server.execute(() -> {
 			int assigned = -1;
 			if (server.overworld().getBlockEntity(finderBase.east()) instanceof LogisticsTileGenericPipe tile
@@ -1607,7 +1612,7 @@ public final class LPClientChecks {
 		boolean client = mc.screen instanceof logisticspipes.gui.GuiSecurityStation gui && gui.hasSubGui();
 		Screenshot.grab(mc.gameDirectory, "lpcheck_security.png", mc.getMainRenderTarget(),
 				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO security screenshot: {}", msg.getString()));
-		mc.setScreen(null);
+		closeScreen(mc);
 		if (server == null || finderBase == null) return;
 		server.execute(() -> {
 			boolean allow = false;
