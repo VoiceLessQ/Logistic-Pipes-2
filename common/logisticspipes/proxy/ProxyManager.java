@@ -1,11 +1,10 @@
 package logisticspipes.proxy;
 
-import net.neoforged.fml.ModList;
-
 import logisticspipes.LPConstants;
 import logisticspipes.proxy.cc.CCProxy;
 import logisticspipes.proxy.ccl.CCLProxy;
 import logisticspipes.proxy.enderchest.EnderStorageProxy;
+import logisticspipes.utils.ModStatusHelper;
 
 public class ProxyManager {
 
@@ -19,10 +18,10 @@ public class ProxyManager {
 
 		SimpleServiceLocator.setPowerProxy(new PowerProxy());
 
-		if (ModList.get().isLoaded(LPConstants.computerCraftModID)) {
+		if (ModStatusHelper.isModLoaded(LPConstants.computerCraftModID)) {
 			SimpleServiceLocator.setCCProxy(new CCProxy());
 		}
-		if (ModList.get().isLoaded(LPConstants.enderStorageModID)) {
+		if (ModStatusHelper.isModLoaded(LPConstants.enderStorageModID)) {
 			SimpleServiceLocator.setEnderStorageProxy(new EnderStorageProxy());
 		}
 	}

@@ -53,7 +53,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
-import net.neoforged.fml.ModList;
 
 import lombok.AllArgsConstructor;
 
@@ -62,6 +61,7 @@ import logisticspipes.asm.addinfo.IAddInfoProvider;
 import logisticspipes.items.LogisticsFluidContainer;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.computers.interfaces.ILPCCTypeHolder;
+import logisticspipes.platform.ModPlatform;
 import logisticspipes.utils.FinalCompoundTag;
 import logisticspipes.utils.ReflectionHelper;
 
@@ -501,9 +501,7 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier>, ILPCCTy
 		if (modName == null) {
 			ResourceLocation rl = BuiltInRegistries.ITEM.getKey(item);
 			if (rl != null) {
-				modName = ModList.get().getModContainerById(rl.getNamespace())
-						.map(mc -> mc.getModInfo().getDisplayName())
-						.orElse("UNKNOWN");
+				modName = ModPlatform.INSTANCE.modName(rl.getNamespace()).orElse("UNKNOWN");
 			} else {
 				modName = "UNKNOWN";
 			}

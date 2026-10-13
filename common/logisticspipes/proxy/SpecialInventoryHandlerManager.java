@@ -1,17 +1,16 @@
 package logisticspipes.proxy;
 
-import net.neoforged.fml.ModList;
-
 import static logisticspipes.LPConstants.appliedenergisticsModID;
 
 import logisticspipes.proxy.specialinventoryhandler.AEInterfaceInventoryHandler;
+import logisticspipes.utils.ModStatusHelper;
 import network.rs485.logisticspipes.proxy.StorageDrawersProxy;
 
 public class SpecialInventoryHandlerManager {
 
 	public static void load() {
 
-		if (ModList.get().isLoaded(appliedenergisticsModID)) {
+		if (ModStatusHelper.isModLoaded(appliedenergisticsModID)) {
 			SimpleServiceLocator.inventoryUtilFactory.registerHandler(new AEInterfaceInventoryHandler());
 		}
 

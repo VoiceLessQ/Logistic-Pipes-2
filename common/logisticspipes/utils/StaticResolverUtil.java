@@ -11,17 +11,11 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforgespi.language.IModFileInfo;
-import net.neoforged.neoforgespi.language.ModFileScanData;
-
-import org.objectweb.asm.Type;
-
-import logisticspipes.LPConstants;
 import logisticspipes.LogisticsPipes;
+import logisticspipes.platform.ModPlatform;
 
 /**
- * Resolves concrete subclasses of a given type by walking NeoForge's {@link ModFileScanData},
+ * Resolves concrete subclasses of a given type by walking the loader's scan of the LP jar,
  * which exposes every class in the LP mod file together with its declared parent type without
  * having to class-load the whole mod.
  *
@@ -46,20 +40,13 @@ public class StaticResolverUtil {
 		}
 		Map<String, Set<String>> map = new HashMap<>();
 		try {
-			IModFileInfo modFile = ModList.get().getModFileById(LPConstants.LP_MOD_ID);
-			if (modFile == null) {
+			Map<String, String> parents = ModPlatform.INSTANCE.ownClassParents();
+			if (parents.isEmpty()) {
 				LogisticsPipes.log.error("StaticResolverUtil: LP mod file not found; class resolution disabled");
 				childrenByParent = Collections.emptyMap();
 				return;
 			}
-			ModFileScanData scan = modFile.getFile().getScanResult();
-			for (ModFileScanData.ClassData cd : scan.getClasses()) {
-				String child = cd.clazz().getClassName();
-				Type parent = cd.parent();
-				if (parent != null) {
-					map.computeIfAbsent(parent.getClassName(), k -> new HashSet<>()).add(child);
-				}
-			}
+			parents.forEach((child, parent) -> map.computeIfAbsent(parent, k -> new HashSet<>()).add(child));
 		} catch (Throwable t) {
 			LogisticsPipes.log.error("StaticResolverUtil: failed to build scan index", t);
 			childrenByParent = Collections.emptyMap();

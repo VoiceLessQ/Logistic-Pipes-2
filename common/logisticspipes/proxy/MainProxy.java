@@ -25,7 +25,6 @@ import lombok.Getter;
 
 import logisticspipes.LPItems;
 import logisticspipes.LogisticsPipes;
-import logisticspipes.entity.FakePlayerLP;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.platform.PlatformHelper;
@@ -55,7 +54,7 @@ public class MainProxy {
 	private enum LogicalSide { CLIENT, SERVER }
 
 	private static final WeakHashMap<Thread, LogicalSide> threadSideMap = new WeakHashMap<>();
-	private static final Map<ResourceKey<Level>, FakePlayerLP> fakePlayers = Maps.newHashMap();
+	private static final Map<ResourceKey<Level>, ServerPlayer> fakePlayers = Maps.newHashMap();
 
 	public static final String networkChannelName = "LogisticsPipes";
 
@@ -242,7 +241,7 @@ public class MainProxy {
 		if (!(level instanceof ServerLevel serverLevel)) return null;
 		ResourceKey<Level> dim = level.dimension();
 		if (fakePlayers.containsKey(dim)) return fakePlayers.get(dim);
-		FakePlayerLP fp = new FakePlayerLP(serverLevel);
+		ServerPlayer fp = PlatformHelper.INSTANCE.createFakePlayer(serverLevel);
 		fakePlayers.put(dim, fp);
 		return fp;
 	}

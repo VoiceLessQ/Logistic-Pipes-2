@@ -39,7 +39,8 @@ package network.rs485.logisticspipes.connection
 
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.HopperBlockEntity
-import net.neoforged.fml.ModList
+
+import logisticspipes.utils.ModStatusHelper
 
 class PipeInventoryConnectionChecker {
     private val allowedConnectionClasses = mutableSetOf<Class<*>>()
@@ -51,7 +52,7 @@ class PipeInventoryConnectionChecker {
     }
 
     private fun checkAndAddClass(modId: String, className: String) {
-        if (ModList.get().isLoaded(modId)) {
+        if (ModStatusHelper.isModLoaded(modId)) {
             try {
                 val clazz = Class.forName(className)
                 addSupportedClassType(clazz)

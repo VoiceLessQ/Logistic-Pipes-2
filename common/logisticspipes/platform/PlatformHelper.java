@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -32,4 +33,10 @@ public interface PlatformHelper {
 
 	/** The player's mining speed against the block, with loader hooks applied. */
 	float digSpeed(Player player, BlockState state, BlockPos pos);
+
+	/** LP's own fake player for the level: fixed profile, never ticks. */
+	ServerPlayer createFakePlayer(ServerLevel level);
+
+	/** Whether the player is any mod's fake player. */
+	boolean isFakePlayer(Player player);
 }

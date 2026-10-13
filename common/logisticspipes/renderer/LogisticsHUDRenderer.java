@@ -181,7 +181,7 @@ public class LogisticsHUDRenderer {
 	// LP1's panel size and distance from the block centre toward the viewer.
 	private static final float PANEL_SCALE = 0.01F;
 	private static final float PANEL_OFFSET = 0.4F;
-	private static final boolean JEI_LOADED = net.neoforged.fml.ModList.get().isLoaded(logisticspipes.LPConstants.jeiModID);
+	private static final boolean JEI_LOADED = logisticspipes.utils.ModStatusHelper.isModLoaded(logisticspipes.LPConstants.jeiModID);
 
 	//TODO: only load this once, rather than twice
 	private static final ResourceLocation TEXTURE = ResourceLocation.parse("textures/gui/icons.png");

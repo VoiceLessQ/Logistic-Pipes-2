@@ -117,7 +117,7 @@ class GuiGuideBook(private val state: ItemGuideBook.GuideBookState) : Screen(Com
             }
         }
         fun onItemLinkClick(stack: ItemStack) {
-            if (net.neoforged.fml.ModList.get().isLoaded(logisticspipes.LPConstants.jeiModID)) JEIPluginLoader.showRecipe(stack)
+            if (logisticspipes.utils.ModStatusHelper.isModLoaded(logisticspipes.LPConstants.jeiModID)) JEIPluginLoader.showRecipe(stack)
         }
     }
 

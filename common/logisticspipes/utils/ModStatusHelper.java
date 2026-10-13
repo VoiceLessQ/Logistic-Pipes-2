@@ -1,6 +1,6 @@
 package logisticspipes.utils;
 
-import net.neoforged.fml.ModList;
+import logisticspipes.platform.ModPlatform;
 
 public class ModStatusHelper {
 
@@ -8,15 +8,9 @@ public class ModStatusHelper {
 		if (modId.contains("@")) {
 			String version = modId.substring(modId.indexOf('@') + 1);
 			modId = modId.substring(0, modId.indexOf('@'));
-			if (ModList.get().isLoaded(modId)) {
-				final String modIdFinal = modId;
-				return ModList.get().getModContainerById(modIdFinal)
-						.map(mod -> mod.getModInfo().getVersion().toString().startsWith(version))
-						.orElse(false);
-			}
-			return false;
+			return ModPlatform.INSTANCE.modVersion(modId).map(v -> v.startsWith(version)).orElse(false);
 		} else {
-			return ModList.get().isLoaded(modId);
+			return ModPlatform.INSTANCE.isModLoaded(modId);
 		}
 	}
 
@@ -35,8 +29,8 @@ public class ModStatusHelper {
 
 	public static boolean isModVersionEqualsOrHigher(String modId, String version) {
 		// Numeric-aware maven version compare (lexicographic broke on e.g. 1.10 vs 1.9)
-		return ModList.get().getModContainerById(modId)
-				.map(mod -> mod.getModInfo().getVersion().compareTo(new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version)) >= 0)
+		return ModPlatform.INSTANCE.modVersion(modId)
+				.map(v -> new org.apache.maven.artifact.versioning.DefaultArtifactVersion(v).compareTo(new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version)) >= 0)
 				.orElse(false);
 	}
 }

@@ -1,4 +1,4 @@
-package logisticspipes.entity;
+package logisticspipes.platform.neoforge;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,13 +14,13 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import com.mojang.authlib.GameProfile;
 
 @SuppressWarnings("EntityConstructor")
-public class FakePlayerLP extends FakePlayer {
+public class NeoForgeFakePlayer extends FakePlayer {
 
 	public static GameProfile LPPLAYER = new GameProfile(UUID.fromString("e7d8e347-3828-4f39-b76f-ea519857c004"), "[LogisticsPipes]");
 
 	public String myName = "[LogisticsPipes]";
 
-	public FakePlayerLP(ServerLevel world) {
+	public NeoForgeFakePlayer(ServerLevel world) {
 		super(world, LPPLAYER);
 		this.setPos(0, 0, 0);
 	}

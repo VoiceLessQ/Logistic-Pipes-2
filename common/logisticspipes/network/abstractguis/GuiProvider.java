@@ -3,11 +3,10 @@ package logisticspipes.network.abstractguis;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
-import net.neoforged.neoforge.common.util.FakePlayer;
-
 import lombok.Getter;
 
 import logisticspipes.network.NewGuiHandler;
+import logisticspipes.platform.PlatformHelper;
 import network.rs485.logisticspipes.util.LPDataInput;
 import network.rs485.logisticspipes.util.LPDataOutput;
 
@@ -34,7 +33,7 @@ public abstract class GuiProvider {
 	public abstract GuiProvider template();
 
 	public final void open(Player player) {
-		if (player instanceof FakePlayer) return;
+		if (PlatformHelper.INSTANCE.isFakePlayer(player)) return;
 		NewGuiHandler.openGui(this, player);
 	}
 }
