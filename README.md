@@ -52,7 +52,7 @@ Core gameplay (placing pipes, routing, requesting, chassis modules, crafting) is
 ## Building
 
 ```bash
-./gradlew build         # full build; output in build/libs/
+./gradlew build         # full build; output in neoforge/build/libs/
 ./gradlew runClient     # launch a dev client
 ./gradlew runServer     # launch a dev server
 ./gradlew check         # unit tests

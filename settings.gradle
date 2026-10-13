@@ -19,3 +19,5 @@ pluginManagement {
 }
 
 rootProject.name = 'LogisticsPipes'
+
+include 'common', 'neoforge'

@@ -1,0 +1,65 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev'
+    id 'org.jetbrains.kotlin.jvm'
+    id 'org.jetbrains.kotlin.plugin.serialization'
+    id 'org.jetbrains.kotlin.plugin.lombok'
+    id 'io.freefair.lombok'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    api {}
+    main {
+        compileClasspath += api.output
+        runtimeClasspath  += api.output
+    }
+}
+
+neoForge {
+    neoFormVersion = project.neoform_version
+    addModdingDependenciesTo sourceSets.api
+
+    accessTransformers {
+        from file('src/main/resources/META-INF/lp_at.cfg')
+    }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        freeCompilerArgs.add('-Xjvm-default=all')
+    }
+}
+
+kotlinLombok {
+    lombokConfigurationFile rootProject.file('lombok.config')
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+    maven { url = 'https://maven.blamejared.com' }
+}
+
+dependencies {
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib-jdk8:${kotlin_version}"
+    compileOnly "org.jetbrains:annotations:${kannotations_version}"
+    compileOnly "org.jetbrains.kotlinx:kotlinx-coroutines-core:${kcoroutines_version}"
+    compileOnly "org.jetbrains.kotlinx:kotlinx-serialization-json:${kserialization_version}"
+    compileOnly "com.charleskorn.kaml:kaml-jvm:${kaml_version}"
+    compileOnly "net.neoforged:mergetool:${mergetool_version}:api"
+    compileOnly "org.ow2.asm:asm:${asm_version}"
+    compileOnly "org.ow2.asm:asm-util:${asm_version}"
+    compileOnly "mezz.jei:jei-1.21.1-common-api:19.21.1.312"
+    apiCompileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
+    apiCompileOnly "org.jetbrains.kotlin:kotlin-stdlib-jdk8:${kotlin_version}"
+    apiCompileOnly "org.jetbrains:annotations:${kannotations_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '5000'
+}
