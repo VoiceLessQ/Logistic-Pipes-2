@@ -2,6 +2,9 @@ modLoader   = "kotlinforforge"
 loaderVersion = "[5,)"
 license     = "MMPL-1.0.1"
 
+[[accessTransformers]]
+    file = "META-INF/lp_at.cfg"
+
 [[mods]]
     modId       = "logisticspipes"
     version     = "${version}"
