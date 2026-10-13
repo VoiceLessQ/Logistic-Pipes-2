@@ -5,9 +5,9 @@ import net.minecraft.client.renderer.texture.TextureAtlas; // was TextureAtlas
 import net.minecraft.resources.ResourceLocation;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.renderer.IIconProvider;
 
 public class LPActionTriggerIconProvider implements IIconProvider {
@@ -24,7 +24,7 @@ public class LPActionTriggerIconProvider implements IIconProvider {
 	private TextureAtlasSprite[] icons;
 
 	public LPActionTriggerIconProvider() {
-		if (FMLEnvironment.dist == Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			icons = new TextureAtlasSprite[7];
 		}
 	}

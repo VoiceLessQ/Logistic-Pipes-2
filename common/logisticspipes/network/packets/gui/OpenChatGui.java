@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 
 
 import logisticspipes.network.abstractpackets.ModernPacket;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.utils.StaticResolve;
 import network.rs485.logisticspipes.util.LPDataInput;
 import network.rs485.logisticspipes.util.LPDataOutput;
@@ -22,7 +23,7 @@ public class OpenChatGui extends ModernPacket {
 
 	@Override
 	public void processPacket(Player player) {
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			openChatScreen();
 		}
 	}

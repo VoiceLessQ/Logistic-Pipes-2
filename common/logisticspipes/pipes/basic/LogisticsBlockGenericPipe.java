@@ -74,6 +74,7 @@ import logisticspipes.interfaces.ITubeOrientation;
 import logisticspipes.items.ItemLogisticsPipe;
 import logisticspipes.pipes.PipeBlockRequestTable;
 import logisticspipes.pipes.basic.ltgpmodcompat.LPMicroblockBlock;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.renderer.newpipe.LogisticsNewRenderPipe;
 import logisticspipes.renderer.newpipe.PropertyCache;
@@ -689,8 +690,8 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 
 	/** LP1 getBlockHardness: break time follows Configs.pipeDurability, read after config load. */
 	public static float pipeDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		int divisor = net.neoforged.neoforge.event.EventHooks.doPlayerHarvestCheck(player, state, level, pos) ? 30 : 100;
-		return player.getDigSpeed(state, pos) / Configs.pipeDurability / divisor;
+		int divisor = PlatformHelper.INSTANCE.canHarvest(player, state, level, pos) ? 30 : 100;
+		return PlatformHelper.INSTANCE.digSpeed(player, state, pos) / Configs.pipeDurability / divisor;
 	}
 
 	// getRenderType removed in 1.20.1 — MODEL is the default

@@ -44,7 +44,7 @@ public class MainProxy {
 	 * Replaces 1.12.2 {@code @SidedProxy} annotation.
 	 */
 	// NeoForge 1.20.1: DistExecutor removed — use FMLEnvironment.dist check
-	public static IProxy proxy = net.neoforged.fml.loading.FMLEnvironment.dist.isClient()
+	public static IProxy proxy = PlatformHelper.INSTANCE.isClient()
 			? new logisticspipes.proxy.side.ClientProxy()
 			: new logisticspipes.proxy.side.ServerProxy();
 

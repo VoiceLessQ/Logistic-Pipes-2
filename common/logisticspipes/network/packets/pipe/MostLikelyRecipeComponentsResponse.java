@@ -13,6 +13,7 @@ import logisticspipes.gui.GuiLogisticsCraftingTable;
 import logisticspipes.gui.orderer.GuiRequestTable;
 import logisticspipes.gui.popup.GuiRecipeImport;
 import logisticspipes.network.abstractpackets.ModernPacket;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.utils.StaticResolve;
 import logisticspipes.utils.gui.LogisticsBaseGuiScreen;
 import logisticspipes.utils.gui.SubGuiScreen;
@@ -37,7 +38,7 @@ public class MostLikelyRecipeComponentsResponse extends ModernPacket {
 
 	@Override
 	public void processPacket(Player player) {
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			handleClient();
 		}
 	}

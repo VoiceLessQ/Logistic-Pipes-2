@@ -32,7 +32,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
@@ -121,6 +120,7 @@ import logisticspipes.pipes.tubes.HSTubeLine;
 import logisticspipes.pipes.tubes.HSTubeSCurve;
 import logisticspipes.pipes.tubes.HSTubeSpeedup;
 import logisticspipes.pipes.unrouted.PipeItemsBasicTransport;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.platform.neoforge.NeoForgeCapabilities;
 import logisticspipes.platform.neoforge.NeoForgeCommonEvents;
 import logisticspipes.platform.neoforge.NeoForgeConfigPlatform;
@@ -187,7 +187,7 @@ public class LogisticsPipes {
 	// Dev-only: gates the + power-cheat button, the starter-pack bypass, security-station
 	// override, etc. Flipped off automatically in a shipped jar so players can't free-cheat
 	// infinite RF from the power junction.
-	private static final boolean DEBUG = !net.neoforged.fml.loading.FMLEnvironment.production;
+	private static final boolean DEBUG = PlatformHelper.INSTANCE.isDevelopment();
 
 	public static boolean isDEBUG() {
 		return DEBUG;
@@ -217,7 +217,7 @@ public class LogisticsPipes {
 		NeoForgeCommonEvents.register(modEventBus, this);
 		modEventBus.addListener(NeoForgeNetworkPlatform::onRegisterPayloads);
 		// The client glue links client-only classes; never load it on a dedicated server.
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerModBus(modEventBus);
 		}
 		// Networking payloads register via NeoForgeNetworkPlatform.onRegisterPayloads (mod bus).
@@ -337,7 +337,7 @@ public class LogisticsPipes {
 
 		// Client-side setup (runs on client only)
 		enqueueWork.accept(() -> {
-			if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
+			if (PlatformHelper.INSTANCE.isClient()) {
 				logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerGameBus();
 				SimpleServiceLocator.setClientPacketBufferHandlerThread(new ClientPacketBufferHandlerThread());
 				LPFontRenderer.Factory.asyncPreload();
@@ -409,7 +409,7 @@ public class LogisticsPipes {
 		PipeItemsSatelliteLogistics.cleanup();
 		PipeFluidSatellite.cleanup();
 		ServerRouter.cleanup();
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			LogisticsHUDRenderer.instance().clear();
 		}
 		ServerTickDispatcher.INSTANCE.cleanup();

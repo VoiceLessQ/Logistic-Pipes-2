@@ -5,10 +5,9 @@ import java.util.ArrayList;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.renderer.IIconProvider;
 
 public class LPPipeIconProvider implements IIconProvider {
@@ -17,7 +16,7 @@ public class LPPipeIconProvider implements IIconProvider {
 	private ArrayList<TextureAtlasSprite> icons;
 
 	public LPPipeIconProvider() {
-		if (FMLEnvironment.dist == Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			icons = new ArrayList<>();
 		}
 	}

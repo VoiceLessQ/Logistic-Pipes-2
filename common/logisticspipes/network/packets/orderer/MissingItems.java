@@ -16,6 +16,7 @@ import logisticspipes.config.Configs;
 import logisticspipes.gui.orderer.GuiOrderer;
 import logisticspipes.gui.orderer.GuiRequestTable;
 import logisticspipes.network.abstractpackets.ModernPacket;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.request.resources.IResource;
 import logisticspipes.request.resources.IResource.ColorCode;
 import logisticspipes.request.resources.ResourceNetwork;
@@ -46,7 +47,7 @@ public class MissingItems extends ModernPacket {
 
 	@Override
 	public void processPacket(Player player) {
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			handleClient(player);
 		}
 	}

@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import logisticspipes.network.NewGuiHandler;
 import logisticspipes.network.abstractpackets.ModernPacket;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.utils.StaticResolve;
 import network.rs485.logisticspipes.util.LPDataInput;
 import network.rs485.logisticspipes.util.LPDataOutput;
@@ -48,7 +49,7 @@ public class OpenGUIPacket extends ModernPacket {
 
 	@Override
 	public void processPacket(Player player) {
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			handleClient(player);
 		}
 	}

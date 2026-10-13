@@ -3,10 +3,9 @@ package logisticspipes.textures;
 import net.minecraft.client.renderer.texture.TextureAtlas; // was TextureAtlas
 import net.minecraft.resources.ResourceLocation;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 import logisticspipes.LogisticsPipes;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.renderer.IIconProvider;
 import logisticspipes.textures.provider.LPActionTriggerIconProvider;
@@ -308,7 +307,7 @@ public class Textures {
 
 	private int registerSingleTexture(Object par1IIconRegister, String fileName) {
 		int texture = index++;
-		if (FMLEnvironment.dist == Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			MainProxy.proxy.addLogisticsPipesOverride(par1IIconRegister, texture, fileName, Textures.LOGISTICSPIPE_UN_OVERLAY_TEXTURE_FILE, true);
 		}
 		return texture;

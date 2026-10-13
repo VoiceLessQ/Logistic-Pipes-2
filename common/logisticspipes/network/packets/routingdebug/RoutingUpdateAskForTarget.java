@@ -11,6 +11,7 @@ import net.minecraft.world.phys.HitResult;
 import logisticspipes.network.PacketHandler;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.packets.routingdebug.RoutingUpdateTargetResponse.TargetMode;
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.utils.StaticResolve;
 import network.rs485.logisticspipes.util.LPDataInput;
@@ -28,7 +29,7 @@ public class RoutingUpdateAskForTarget extends ModernPacket {
 
 	@Override
 	public void processPacket(Player player) {
-		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			handleClient();
 		}
 	}

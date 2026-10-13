@@ -3,7 +3,6 @@ package logisticspipes.utils;
 import net.minecraft.core.HolderLookup;
 
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
 
 import logisticspipes.platform.PlatformHelper;
 
@@ -21,7 +20,7 @@ public final class RegistryAccessUtil {
 		if (server != null) {
 			return server.registryAccess();
 		}
-		if (FMLEnvironment.dist == Dist.CLIENT) {
+		if (PlatformHelper.INSTANCE.isClient()) {
 			HolderLookup.Provider client = Client.registries();
 			if (client != null) {
 				return client;
