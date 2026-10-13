@@ -193,6 +193,39 @@ public final class SharedGameTests {
 		});
 	}
 
+	public static void pipeDrawsPowerFromJunction(GameTestHelper helper) {
+		CoreRoutedPipe pipe = (CoreRoutedPipe) placeBasicPipe(helper).pipe;
+		BlockPos junction = PIPE.west();
+		helper.setBlock(junction, LPBlocks.powerJunction.get());
+		helper.setBlock(junction.west(), logisticspipes.LPRegistries.CREATIVE_POWER_SOURCE.get());
+		helper.succeedWhen(() -> {
+			int level = helper.getBlockEntity(junction) instanceof logisticspipes.blocks.powertile.LogisticsPowerJunctionTileEntity tile ? tile.getPowerLevel() : -1;
+			helper.assertTrue(pipe.canUseEnergy(1), "pipe cannot use energy, junction level " + level + ", providers " + pipe.getRoutedPowerProviders());
+		});
+	}
+
+	public static void powerReachesPipeThroughTransport(GameTestHelper helper) {
+		placeBasicPipe(helper);
+		BlockPos transport = PIPE.east();
+		BlockPos far = transport.east();
+		placePipeAt(helper, transport, logisticspipes.LPRegistries.PIPE_UNROUTED.get());
+		CoreRoutedPipe farPipe = (CoreRoutedPipe) placePipeAt(helper, far, LPItems.pipeBasic.get()).pipe;
+		BlockPos junction = PIPE.west();
+		helper.setBlock(junction, LPBlocks.powerJunction.get());
+		helper.setBlock(junction.west(), logisticspipes.LPRegistries.CREATIVE_POWER_SOURCE.get());
+		helper.succeedWhen(() -> helper.assertTrue(farPipe.canUseEnergy(1), "far pipe cannot use energy, providers " + farPipe.getRoutedPowerProviders()));
+	}
+
+	private static LogisticsTileGenericPipe placePipeAt(GameTestHelper helper, BlockPos pos, Item item) {
+		BlockPos abs = helper.absolutePos(pos);
+		CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.createPipe(item);
+		helper.assertTrue(pipe != null && LogisticsBlockGenericPipe.placePipe(pipe, helper.getLevel(), abs, LPBlocks.pipe.get()), "placePipe failed for " + item);
+		if (!(helper.getLevel().getBlockEntity(abs) instanceof LogisticsTileGenericPipe tile)) {
+			throw new net.minecraft.gametest.framework.GameTestAssertException("no pipe block entity at " + abs);
+		}
+		return tile;
+	}
+
 	/** LP1 machine blocks: Material.IRON (metal map colour), hardness 6; any pickaxe drops them, a bare hand drops nothing. */
 	public static void solidBlocksNeedPickaxe(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(1, 2, 2);

@@ -27,6 +27,9 @@ final class FabricItemSlots {
 			for (StorageView<ItemVariant> view : storage.nonEmptyViews()) {
 				entries.add(new Entry(view.getResource(), view.getAmount(), view.getCapacity()));
 			}
+			if (entries.isEmpty() && storage.supportsInsertion()) {
+				entries.add(new Entry(ItemVariant.blank(), 0, 0));
+			}
 		}
 	}
 

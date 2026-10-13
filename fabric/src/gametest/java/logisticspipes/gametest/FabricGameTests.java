@@ -76,6 +76,16 @@ public class FabricGameTests {
 		SharedGameTests.creativeSourceFillsPowerJunction(helper);
 	}
 
+	@GameTest(template = EMPTY, timeoutTicks = 200)
+	public void pipeDrawsPowerFromJunction(GameTestHelper helper) {
+		SharedGameTests.pipeDrawsPowerFromJunction(helper);
+	}
+
+	@GameTest(template = EMPTY, timeoutTicks = 200)
+	public void powerReachesPipeThroughTransport(GameTestHelper helper) {
+		SharedGameTests.powerReachesPipeThroughTransport(helper);
+	}
+
 	@GameTest(template = EMPTY)
 	public void solidBlocksNeedPickaxe(GameTestHelper helper) {
 		SharedGameTests.solidBlocksNeedPickaxe(helper);

@@ -96,6 +96,16 @@ public class LPGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty", timeoutTicks = 200)
+	public static void pipeDrawsPowerFromJunction(GameTestHelper helper) {
+		SharedGameTests.pipeDrawsPowerFromJunction(helper);
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 200)
+	public static void powerReachesPipeThroughTransport(GameTestHelper helper) {
+		SharedGameTests.powerReachesPipeThroughTransport(helper);
+	}
+
 	@GameTest(template = "empty")
 	public static void solidBlocksNeedPickaxe(GameTestHelper helper) {
 		SharedGameTests.solidBlocksNeedPickaxe(helper);
