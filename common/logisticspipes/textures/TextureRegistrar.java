@@ -7,11 +7,6 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-
 import logisticspipes.LPConstants;
 
 /**
@@ -21,7 +16,6 @@ import logisticspipes.LPConstants;
  * pre-generated composites under {@code blocks/pipes/overlay_gen/} (stitched via the
  * atlas config in {@code assets/minecraft/atlases/blocks.json}).
  */
-@EventBusSubscriber(modid = LPConstants.LP_MOD_ID, value = Dist.CLIENT)
 public class TextureRegistrar {
 
 	private static final List<Entry> ENTRIES = new ArrayList<>();
@@ -88,25 +82,24 @@ public class TextureRegistrar {
 		new Textures().registerBlockIcons(null);
 	}
 
-	@SubscribeEvent
-	public static void onPost(TextureAtlasStitchedEvent event) {
-		if (!event.getAtlas().location().equals(TextureAtlas.LOCATION_BLOCKS)) return;
+	/** Called after the block atlas ({@link TextureAtlas#LOCATION_BLOCKS}) stitched. */
+	public static void onBlockAtlasStitched(TextureAtlas atlas) {
 		collectOnce();
 
 		// Bind the three static pipe-model textures consumed directly by
 		// LogisticsNewRenderPipe (basicPipeTexture / statusTexture / statusBCTexture).
 		// These are looked up by ResourceLocation rather than by Textures.java index.
-		TextureAtlasSprite base = event.getAtlas().getSprite(
+		TextureAtlasSprite base = atlas.getSprite(
 			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "blocks/pipes/pipemodel"));
-		TextureAtlasSprite status = event.getAtlas().getSprite(
+		TextureAtlasSprite status = atlas.getSprite(
 			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "blocks/pipes/pipemodel-status"));
-		TextureAtlasSprite statusBC = event.getAtlas().getSprite(
+		TextureAtlasSprite statusBC = atlas.getSprite(
 			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "blocks/pipes/pipemodel-status-bc"));
-		TextureAtlasSprite inactive = event.getAtlas().getSprite(
+		TextureAtlasSprite inactive = atlas.getSprite(
 			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "blocks/pipes/pipemodel-inactive"));
-		TextureAtlasSprite innerBox = event.getAtlas().getSprite(
+		TextureAtlasSprite innerBox = atlas.getSprite(
 			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "blocks/pipes/innerbox"));
-		TextureAtlasSprite glassCenter = event.getAtlas().getSprite(
+		TextureAtlasSprite glassCenter = atlas.getSprite(
 			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "blocks/pipes/glass_texture_center"));
 		if (base != null) {
 			logisticspipes.renderer.newpipe.LogisticsNewRenderPipe.basicPipeTexture =
@@ -133,14 +126,14 @@ public class TextureRegistrar {
 				logisticspipes.proxy.SimpleServiceLocator.cclProxy.createIconTransformer(glassCenter);
 		}
 		for (Entry e : ENTRIES) {
-			TextureAtlasSprite sprite = event.getAtlas().getSprite(e.rl);
+			TextureAtlasSprite sprite = atlas.getSprite(e.rl);
 			if (sprite == null) continue;
 			if (Textures.LPpipeIconProvider != null) {
 				Textures.LPpipeIconProvider.setIcon(e.index, sprite);
 			}
 		}
 		for (Entry e : NEW_ENTRIES) {
-			TextureAtlasSprite sprite = event.getAtlas().getSprite(e.rl);
+			TextureAtlasSprite sprite = atlas.getSprite(e.rl);
 			if (sprite == null) continue;
 			if (Textures.LPnewPipeIconProvider != null) {
 				Textures.LPnewPipeIconProvider.setIcon(e.index, sprite);

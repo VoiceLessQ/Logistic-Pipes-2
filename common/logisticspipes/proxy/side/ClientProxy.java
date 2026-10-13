@@ -4,16 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import logisticspipes.LPRegistries;
+import logisticspipes.LogisticsPipes;
 import logisticspipes.gui.popup.SelectItemOutOfList;
 import logisticspipes.items.ItemLogisticsPipe;
 import logisticspipes.modules.LogisticsModule;
@@ -24,6 +28,8 @@ import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.proxy.interfaces.IProxy;
+import logisticspipes.renderer.LogisticsRenderPipe;
+import logisticspipes.renderer.LogisticsSolidBlockRenderer;
 import logisticspipes.utils.FluidIdentifier;
 import logisticspipes.utils.gui.LogisticsBaseGuiScreen;
 import logisticspipes.utils.gui.SubGuiScreen;
@@ -47,9 +53,29 @@ public class ClientProxy implements IProxy {
 
 	@Override
 	public void registerTileEntities() {
-		// BlockEntityRenderer registration is handled via EntityRenderersEvent.RegisterRenderers
-		// in LogisticsPipes.registerRenderers() — nothing to do here except initialise the render list.
+		// BlockEntityRenderers are registered by the loader glue through registerBlockEntityRenderers
+		// below; nothing to do here except initialise the render list.
 		SimpleServiceLocator.setRenderListHandler(new logisticspipes.renderer.newpipe.GLRenderListHandler());
+	}
+
+	/** Receives each block entity renderer; the loader glue backs it with its registration hook. */
+	public interface BlockEntityRendererSink {
+
+		<T extends BlockEntity> void register(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T> provider);
+	}
+
+	public static void registerBlockEntityRenderers(BlockEntityRendererSink sink) {
+		LogisticsPipes.log.debug("registerRenderers: BE_PIPE={}", LPRegistries.BE_PIPE.get());
+		sink.register(LPRegistries.BE_PIPE.get(), LogisticsRenderPipe::new);
+		// LP solid blocks: shared BER draws the OBJ body + cover plates with the per-type sprite.
+		sink.register(LPRegistries.BE_POWER_JUNCTION.get(),    LogisticsSolidBlockRenderer::new);
+		sink.register(LPRegistries.BE_POWER_PROVIDER_RF.get(), LogisticsSolidBlockRenderer::new);
+		sink.register(LPRegistries.BE_POWER_PROVIDER_EU.get(), LogisticsSolidBlockRenderer::new);
+		sink.register(LPRegistries.BE_SECURITY_STATION.get(),  LogisticsSolidBlockRenderer::new);
+		sink.register(LPRegistries.BE_CRAFTING_TABLE.get(),    LogisticsSolidBlockRenderer::new);
+		sink.register(LPRegistries.BE_STATISTICS_TABLE.get(),  LogisticsSolidBlockRenderer::new);
+		sink.register(LPRegistries.BE_PROGRAM_COMPILER.get(),  LogisticsSolidBlockRenderer::new);
+		sink.register(LPRegistries.BE_FRAME.get(),             LogisticsSolidBlockRenderer::new);
 	}
 
 	@Override

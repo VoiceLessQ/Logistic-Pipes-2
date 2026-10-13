@@ -826,60 +826,6 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 		return true;
 	}
 
-	// LP1 addHitEffects: crack particles textured with the pipe's item icon
-	// LP1 addDestroyEffects: the pipe model breaks into shards (LogisticsNewRenderPipe.renderDestruction)
-	@Override
-	public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions> consumer) {
-		consumer.accept(ClientExtensionsHolder.EXTENSIONS);
-	}
-
-	/** Client-only references, loaded lazily so dedicated servers never touch them. */
-	private static final class ClientExtensionsHolder {
-		static final net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions EXTENSIONS =
-			new net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions() {
-				@Override
-				public boolean addHitEffects(BlockState state, Level level, net.minecraft.world.phys.HitResult target, net.minecraft.client.particle.ParticleEngine manager) {
-					if (!(target instanceof BlockHitResult hit) || !(level instanceof net.minecraft.client.multiplayer.ClientLevel clientLevel)) return false;
-					BlockPos pos = hit.getBlockPos();
-					CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.getPipe(level, pos);
-					if (pipe == null) return false;
-					net.minecraft.client.renderer.texture.TextureAtlasSprite icon = pipe.getIconProvider().getIcon(pipe.getIconIndexForItem());
-					if (icon == null) return false;
-					// same placement as vanilla ParticleEngine.crack
-					net.minecraft.world.phys.AABB box = state.getShape(level, pos).bounds();
-					net.minecraft.util.RandomSource rand = level.getRandom();
-					double px = pos.getX() + rand.nextDouble() * (box.maxX - box.minX - 0.2) + 0.1 + box.minX;
-					double py = pos.getY() + rand.nextDouble() * (box.maxY - box.minY - 0.2) + 0.1 + box.minY;
-					double pz = pos.getZ() + rand.nextDouble() * (box.maxZ - box.minZ - 0.2) + 0.1 + box.minZ;
-					switch (hit.getDirection()) {
-						case DOWN -> py = pos.getY() + box.minY - 0.1;
-						case UP -> py = pos.getY() + box.maxY + 0.1;
-						case NORTH -> pz = pos.getZ() + box.minZ - 0.1;
-						case SOUTH -> pz = pos.getZ() + box.maxZ + 0.1;
-						case WEST -> px = pos.getX() + box.minX - 0.1;
-						case EAST -> px = pos.getX() + box.maxX + 0.1;
-					}
-					manager.add(new net.minecraft.client.particle.TerrainParticle(clientLevel, px, py, pz, 0, 0, 0, state, pos) {
-						{
-							setSprite(icon);
-						}
-					}.setPower(0.2F).scale(0.6F));
-					return true;
-				}
-
-				@Override
-				public boolean addDestroyEffects(BlockState state, Level level, BlockPos pos, net.minecraft.client.particle.ParticleEngine manager) {
-					CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.getPipe(level, pos);
-					if (pipe == null || pipe.container == null || pipe.container.renderState.cachedRenderer == null
-							|| !(level instanceof net.minecraft.client.multiplayer.ClientLevel clientLevel)) {
-						return false;
-					}
-					logisticspipes.renderer.newpipe.LogisticsNewRenderPipe.renderDestruction(pipe, clientLevel, pos.getX(), pos.getY(), pos.getZ(), manager);
-					return true;
-				}
-			};
-	}
-
 private void checkForRenderChanges(BlockGetter worldIn, BlockPos blockPos) {
 		BlockEntity tile = new DoubleCoordinates(blockPos).getTileEntity(worldIn);
 		if (!(tile instanceof LogisticsTileGenericPipe)) return;

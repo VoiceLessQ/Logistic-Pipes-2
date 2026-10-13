@@ -1,4 +1,4 @@
-package logisticspipes.renderer;
+package logisticspipes.platform.neoforge.client;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,10 +22,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -45,19 +41,17 @@ import logisticspipes.utils.FluidIdentifier;
  * {@link DynamicFluidContainerModel} does the same, but finds the fluid through the
  * item fluid capability, which this item does not have. The
  * {@code logisticspipes:fluid_container} loader wraps it and resolves the fluid with
- * {@link FluidIdentifier} instead.</p>
+ * {@link FluidIdentifier} instead. Listeners are added by {@link NeoForgeClientEvents}.</p>
  */
-@OnlyIn(Dist.CLIENT)
-@EventBusSubscriber(modid = LPConstants.LP_MOD_ID, value = Dist.CLIENT)
-public class FluidContainerRenderer {
+public final class NeoForgeFluidContainerModel {
 
-	@SubscribeEvent
-	public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+	private NeoForgeFluidContainerModel() {}
+
+	static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
 		event.register(ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "fluid_container"), Loader.INSTANCE);
 	}
 
-	@SubscribeEvent
-	public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
+	static void registerItemColors(RegisterColorHandlersEvent.Item event) {
 		event.register((stack, tintIndex) -> tintIndex == 1 ? getFluidColor(stack) : 0xFFFFFFFF,
 				LPItems.fluidContainer.get());
 	}

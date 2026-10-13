@@ -24,20 +24,4 @@ public class LogisticsSolidBlockItem extends BlockItem implements ILogisticsItem
 		type = block.getType();
 		updateItemMap.put(type.getMeta(), this);
 	}
-
-	@Override
-	public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
-		consumer.accept(ClientExtensionsHolder.EXTENSIONS);
-	}
-
-	/** Client-only BEWLR holder, loaded lazily so dedicated servers don't touch it. */
-	private static final class ClientExtensionsHolder {
-		static final net.neoforged.neoforge.client.extensions.common.IClientItemExtensions EXTENSIONS =
-			new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-				@Override
-				public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-					return logisticspipes.renderer.LogisticsSolidBlockItemRenderer.instance();
-				}
-			};
-	}
 }

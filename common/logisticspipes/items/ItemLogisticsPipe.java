@@ -7,7 +7,6 @@
 
 package logisticspipes.items;
 
-import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 
@@ -207,22 +206,5 @@ public class ItemLogisticsPipe extends LogisticsItem {
 	private static boolean mayPlace(Level world, Block block, BlockPos pos) {
 		return world.getBlockState(pos).canBeReplaced()
 				&& world.isUnobstructed(block.defaultBlockState(), pos, net.minecraft.world.phys.shapes.CollisionContext.empty());
-	}
-
-	@Override
-	public void initializeClient(Consumer<net.neoforged.neoforge.client.extensions.common.IClientItemExtensions> consumer) {
-		consumer.accept(ClientExtensionsHolder.EXTENSIONS);
-	}
-
-	/** Holds client-only references; loaded lazily so dedicated servers never touch
-	 *  client-only classes like BlockEntityWithoutLevelRenderer. */
-	private static final class ClientExtensionsHolder {
-		static final net.neoforged.neoforge.client.extensions.common.IClientItemExtensions EXTENSIONS =
-			new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
-				@Override
-				public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-					return logisticspipes.renderer.LogisticsPipeItemRenderer.instance();
-				}
-			};
 	}
 }

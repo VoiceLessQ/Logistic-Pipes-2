@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -21,16 +23,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
 
 import logisticspipes.LPBlocks;
 import logisticspipes.interfaces.ITubeOrientation;
@@ -53,13 +45,11 @@ public class RenderTickHandler {
 
 	private long renderTicks = 0;
 
-	@SubscribeEvent(priority = EventPriority.HIGHEST)
-	public void renderTickPre(RenderFrameEvent.Pre event) {
+	public void renderTickPre() {
 		ClientViewController.instance().tick();
 	}
 
-	@SubscribeEvent(priority = EventPriority.HIGHEST)
-	public void renderTickPost(RenderFrameEvent.Post event) {
+	public void renderTickPost() {
 		{
 			renderTicks++;
 			// TODO: migrate HUD rendering to 1.20 PoseStack / GameRenderer approach.
@@ -68,41 +58,27 @@ public class RenderTickHandler {
 		}
 	}
 
-	@SubscribeEvent
-	public void slotFinderRender(ScreenEvent.Render.Post event) {
-		if (event.getScreen() instanceof AbstractContainerScreen<?> gui) {
-			GuiOverlay.getInstance().render(gui, event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
+	/** After a screen rendered. */
+	public void slotFinderRender(Screen screen, GuiGraphics graphics, int mouseX, int mouseY) {
+		if (screen instanceof AbstractContainerScreen<?> gui) {
+			GuiOverlay.getInstance().render(gui, graphics, mouseX, mouseY);
 		}
 	}
 
-	@SubscribeEvent
-	public void slotFinderClick(ScreenEvent.MouseButtonPressed.Pre event) {
-		if (event.getScreen() instanceof AbstractContainerScreen<?> gui
-				&& GuiOverlay.getInstance().mouseClicked(gui, event.getMouseX(), event.getMouseY(), event.getButton())) {
-			event.setCanceled(true);
-		}
+	/** Before a screen handles a mouse press; true means cancel the press. */
+	public boolean slotFinderClick(Screen screen, double mouseX, double mouseY, int button) {
+		return screen instanceof AbstractContainerScreen<?> gui
+				&& GuiOverlay.getInstance().mouseClicked(gui, mouseX, mouseY, button);
 	}
 
-	/** LP1 drew the HUD targeting cross right after the vanilla crosshair; the CROSSHAIR
-	 *  overlay Post event only fires when the crosshair actually rendered, matching
-	 *  LP1's {@code GuiIngameForge.renderCrosshairs} check. */
-	@SubscribeEvent
-	@OnlyIn(Dist.CLIENT)
-	public void renderGuiOverlay(RenderGuiLayerEvent.Post event) {
-		if (!event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
-			return;
-		}
-		LogisticsHUDRenderer.instance().renderPlayerDisplay(renderTicks, event.getGuiGraphics());
+	/** LP1 drew the HUD targeting cross right after the vanilla crosshair, and only when
+	 *  the crosshair actually rendered (LP1's {@code GuiIngameForge.renderCrosshairs} check). */
+	public void renderAfterCrosshair(GuiGraphics graphics) {
+		LogisticsHUDRenderer.instance().renderPlayerDisplay(renderTicks, graphics);
 	}
 
-	@SubscribeEvent
-	@OnlyIn(Dist.CLIENT)
-	public void renderWorldLast(RenderLevelStageEvent worldEvent) {
-		// Only render once per frame, at the AFTER_PARTICLES stage.
-		if (worldEvent.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
-
-		PoseStack poseStack = worldEvent.getPoseStack();
-		float partialTick = worldEvent.getPartialTick().getGameTimeDeltaPartialTick(true);
+	/** Once per frame after particles; the pose origin is the interpolated camera. */
+	public void renderWorldLast(PoseStack poseStack, float partialTick) {
 		MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
 		int packedLight = 0xF000F0;
 

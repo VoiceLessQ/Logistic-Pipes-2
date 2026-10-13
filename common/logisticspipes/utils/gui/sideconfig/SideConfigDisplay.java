@@ -36,7 +36,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 
 
@@ -316,7 +315,7 @@ public abstract class SideConfigDisplay {
 		RenderType renderType = transparent ? NeighbourType.NEIGHBOUR : RenderType.solid();
 		try {
 			blockRenderer.renderBatched(state, pos, world, poseStack,
-				bufferSource.getBuffer(renderType), false, world.getRandom(), ModelData.EMPTY, null);
+				bufferSource.getBuffer(renderType), false, world.getRandom());
 		} catch (Exception ignored) {}
 		poseStack.popPose();
 	}

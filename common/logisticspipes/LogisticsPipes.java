@@ -237,13 +237,9 @@ public class LogisticsPipes {
 		modEventBus.addListener(this::commonSetup);
 		modEventBus.addListener(this::postInit);
 		modEventBus.addListener(this::onAddPackFinders);
-		// `clientSetup` and `registerRenderers` are @OnlyIn(Dist.CLIENT); on a dedicated
-		// server FML's runtime-dist-cleaner strips them, and the `this::method` reference
-		// here would NoSuchMethodError before the constructor finishes.
+		// The client glue links client-only classes; never load it on a dedicated server.
 		if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
-			modEventBus.addListener(this::clientSetup);
-			modEventBus.addListener(this::registerRenderers);
-			modEventBus.register(logisticspipes.textures.TextureRegistrar.class);
+			logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerModBus(modEventBus);
 		}
 		LPDataFixer.INSTANCE.init();
 		// Networking payloads register via NeoForgeNetworkPlatform.onRegisterPayloads (mod bus).
@@ -376,9 +372,7 @@ public class LogisticsPipes {
 		// Client-side setup (runs on client only)
 		event.enqueueWork(() -> {
 			if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
-				RenderTickHandler sub = new RenderTickHandler();
-				NeoForge.EVENT_BUS.register(sub);
-				NeoForge.EVENT_BUS.register(network.rs485.logisticspipes.gui.WidgetScreenHudSuppressor.INSTANCE);
+				logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerGameBus();
 				SimpleServiceLocator.setClientPacketBufferHandlerThread(new ClientPacketBufferHandlerThread());
 				LPFontRenderer.Factory.asyncPreload();
 
@@ -446,37 +440,6 @@ public class LogisticsPipes {
 		FluidIdentifier.initFromForge(false);
 
 		versionChecker = new VersionChecker();
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	private void clientSetup(FMLClientSetupEvent event) {
-		// Texture atlas sprites and item/block models are supplied declaratively via
-		// JSON in assets/logisticspipes/models/** in 1.20.1 — no code registration.
-		// The legacy MainProxy.proxy.registerTextures() / registerModels() and
-		// LogisticsPipes.textures.registerBlockIcons(...) paths are deferred to the
-		// renderer rewrite; they are intentionally not called here.
-		// BlockEntityRenderer for the pipe BE is registered via
-		// EntityRenderersEvent.RegisterRenderers (see registerRenderers below).
-		event.enqueueWork(() -> {
-			net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
-				LPRegistries.PIPE.get(),
-				net.minecraft.client.renderer.RenderType.cutout());
-		});
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	private void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
-		LogisticsPipes.log.debug("registerRenderers: BE_PIPE={}", LPRegistries.BE_PIPE.get());
-		event.registerBlockEntityRenderer(LPRegistries.BE_PIPE.get(), logisticspipes.renderer.LogisticsRenderPipe::new);
-		// LP solid blocks: shared BER draws the OBJ body + cover plates with the per-type sprite.
-		event.registerBlockEntityRenderer(LPRegistries.BE_POWER_JUNCTION.get(),    logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
-		event.registerBlockEntityRenderer(LPRegistries.BE_POWER_PROVIDER_RF.get(), logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
-		event.registerBlockEntityRenderer(LPRegistries.BE_POWER_PROVIDER_EU.get(), logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
-		event.registerBlockEntityRenderer(LPRegistries.BE_SECURITY_STATION.get(),  logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
-		event.registerBlockEntityRenderer(LPRegistries.BE_CRAFTING_TABLE.get(),    logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
-		event.registerBlockEntityRenderer(LPRegistries.BE_STATISTICS_TABLE.get(),  logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
-		event.registerBlockEntityRenderer(LPRegistries.BE_PROGRAM_COMPILER.get(),  logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
-		event.registerBlockEntityRenderer(LPRegistries.BE_FRAME.get(),             logisticspipes.renderer.LogisticsSolidBlockRenderer::new);
 	}
 
 	private static void safeLoadModels(String name, Runnable loader) {
