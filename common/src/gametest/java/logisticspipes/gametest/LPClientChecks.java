@@ -20,19 +20,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.BlockHitResult;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
-
 import org.lwjgl.glfw.GLFW;
 
 import logisticspipes.LPConstants;
 import logisticspipes.interfaces.IHUDModuleRenderer;
 import logisticspipes.pipefxhandlers.EntitySparkleFX;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.platform.ModPlatform;
 import logisticspipes.utils.QuickSortChestMarkerStorage;
 import logisticspipes.utils.gui.InputBar;
 import logisticspipes.utils.gui.LogisticsBaseGuiScreen;
@@ -43,7 +37,6 @@ import network.rs485.logisticspipes.module.AsyncExtractorModule;
  * Client checks for fixes that need a client (runClientCheck). Results are "LPCHECK PASS|FAIL" log lines;
  * the HUD check also saves run/screenshots/lpcheck_hud.png for a visual look. Quits when done.
  */
-@EventBusSubscriber(modid = LPConstants.LP_MOD_ID, value = Dist.CLIENT)
 public final class LPClientChecks {
 
 	private static final boolean ENABLED = Boolean.getBoolean("lp.clientcheck");
@@ -55,18 +48,23 @@ public final class LPClientChecks {
 	private static boolean drawHud = false;
 	private static boolean drawFont = false;
 	private static BlockPos blockInfoAt = null;
-	private static final boolean JEI_LOADED = net.neoforged.fml.ModList.get().isLoaded(LPConstants.jeiModID);
+	private static final boolean JEI_LOADED = ModPlatform.INSTANCE.isModLoaded(LPConstants.jeiModID);
 	private static final List<IHUDModuleRenderer> hudRenderers = new ArrayList<>();
 
 	private LPClientChecks() {}
 
-	private static void result(String name, boolean ok, String detail) {
+	static ClientCheckHooks hooks;
+
+	public static void install(ClientCheckHooks loaderHooks) {
+		hooks = loaderHooks;
+	}
+
+	static void result(String name, boolean ok, String detail) {
 		if (!ok) failures++;
 		logisticspipes.LogisticsPipes.log.info("LPCHECK {} {}: {}", ok ? "PASS" : "FAIL", name, detail);
 	}
 
-	@SubscribeEvent
-	public static void onClientTick(ClientTickEvent.Post event) {
+	public static void onClientTick() {
 		if (!ENABLED) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
@@ -254,7 +252,7 @@ public final class LPClientChecks {
 
 	/** Filled fluid container bakes the fluid's still sprite through the stencil, like LP1. */
 	private static void checkFluidContainerModel(Minecraft mc) {
-		var water = logisticspipes.platform.neoforge.NeoForgeFluids.fromStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000));
+		var water = new logisticspipes.utils.FluidIdentifierStack(hooks.water(), 1000);
 		net.minecraft.world.item.ItemStack filled = logisticspipes.proxy.SimpleServiceLocator.logisticsFluidManager.getFluidContainer(water).makeNormalStack();
 		net.minecraft.world.item.ItemStack empty = new net.minecraft.world.item.ItemStack(logisticspipes.LPItems.fluidContainer.get());
 		String filledTex = mc.getItemRenderer().getModel(filled, mc.level, mc.player, 0).getParticleIcon().contents().name().getPath();
@@ -286,7 +284,7 @@ public final class LPClientChecks {
 		var fuzzySlot = (network.rs485.logisticspipes.gui.widget.FuzzyItemSlot) sink.getMenu().slots.stream()
 				.filter(s -> s instanceof network.rs485.logisticspipes.gui.widget.FuzzyItemSlot).findFirst().orElseThrow();
 		GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-		sink.render(graphics, sink.getGuiLeft() + fuzzySlot.x + 8, sink.getGuiTop() + fuzzySlot.y + 8, 0F);
+		sink.render(graphics, sink.leftPos + fuzzySlot.x + 8, sink.topPos + fuzzySlot.y + 8, 0F);
 		graphics.flush();
 		var selector = sink.getFuzzySelector();
 		boolean opened = selector.getActive() && selector.getCurrentSlot() == fuzzySlot;
@@ -305,7 +303,7 @@ public final class LPClientChecks {
 		mc.setScreen(screen);
 		overlay.setOverlaySlotActive(true);
 		net.minecraft.world.inventory.Slot slot = screen.getMenu().slots.get(9);
-		double sx = screen.getGuiLeft() + slot.x + 8, sy = screen.getGuiTop() + slot.y + 8;
+		double sx = screen.leftPos + slot.x + 8, sy = screen.topPos + slot.y + 8;
 
 		boolean offSlot = click(screen, 1, 1, 0);
 		boolean rightClick = click(screen, sx, sy, 1);
@@ -321,8 +319,7 @@ public final class LPClientChecks {
 	}
 
 	private static boolean click(net.minecraft.client.gui.screens.Screen screen, double x, double y, int button) {
-		return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-				new net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre(screen, x, y, button)).isCanceled();
+		return hooks.mouseClickConsumed(screen, x, y, button);
 	}
 
 	/** Worklog item 6: click inside focuses, editing keys work, click outside unfocuses. */
@@ -345,7 +342,7 @@ public final class LPClientChecks {
 		result("inputbar.clickOutsideUnfocuses", !focusedOut, "focused after outside click=" + focusedOut);
 	}
 
-	private static final boolean TOP_LOADED = net.neoforged.fml.ModList.get().isLoaded(LPConstants.theOneProbeModID);
+	private static final boolean TOP_LOADED = ModPlatform.INSTANCE.isModLoaded(LPConstants.theOneProbeModID);
 
 	/** TOP: LPText draws through the reflected RenderHelper, then the real overlay over a routed pipe for the screenshot. */
 	private static void startTheOneProbe(Minecraft mc) throws ReflectiveOperationException {
@@ -353,19 +350,7 @@ public final class LPClientChecks {
 			logisticspipes.LogisticsPipes.log.info("LPCHECK INFO top: The One Probe not installed, skipped");
 			return;
 		}
-		// the probe step waits 40 ticks; a pause menu from lost focus would cover the screenshot
-		mc.options.pauseOnLostFocus = false;
-		String problem = TheOneProbeClientCheck.drawElement(mc);
-		result("top.drawElement", problem == null, problem == null ? "LPText drawn" : problem);
-		for (LogisticsTileGenericPipe pipe : loadedPipes(mc)) {
-			BlockPos pos = pipe.getBlockPos();
-			if (pipe.pipe instanceof logisticspipes.pipes.basic.CoreRoutedPipe && mc.level.isEmptyBlock(pos.above()) && mc.level.isEmptyBlock(pos.above(2))) {
-				TheOneProbeClientCheck.lookAtPipe(mc, pos);
-				logisticspipes.LogisticsPipes.log.info("LPCHECK INFO top: looking down at {} {}", pipe.pipe.getClass().getSimpleName(), pos);
-				return;
-			}
-		}
-		result("top.overlay", false, "no routed pipe with two air blocks above");
+		hooks.startTheOneProbe(mc);
 	}
 
 	/** Disconnection popup over a routed pipe; the screenshot should show the pipe model. */
@@ -728,7 +713,7 @@ public final class LPClientChecks {
 		Field searchField = logisticspipes.gui.orderer.GuiOrderer.class.getDeclaredField("search");
 		searchField.setAccessible(true);
 		InputBar search = (InputBar) searchField.get(orderer);
-		int left = orderer.getGuiLeft(), bottom = orderer.getGuiTop() + 240;
+		int left = orderer.leftPos, bottom = orderer.topPos + 240;
 		orderer.mouseClicked(left + 20, bottom - 70, 0);
 		typeInto(orderer, "irn");
 		orderer.keyPressed(GLFW.GLFW_KEY_BACKSPACE, 0, 0);
@@ -743,7 +728,7 @@ public final class LPClientChecks {
 	/** The orderer search box is drawn: right of the text its inner fill is black. */
 	private static void checkOrdererDrawn(Minecraft mc) {
 		double scale = mc.getWindow().getGuiScale();
-		int left = orderer.getGuiLeft(), bottom = orderer.getGuiTop() + 240;
+		int left = orderer.leftPos, bottom = orderer.topPos + 240;
 		int x0 = (int) ((left + 60) * scale), x1 = (int) ((left + 200) * scale);
 		int y0 = (int) ((bottom - 76) * scale), y1 = (int) ((bottom - 65) * scale);
 		int black = 0, total = 0;
@@ -1110,7 +1095,7 @@ public final class LPClientChecks {
 			candidate.setAccessible(true);
 			List<?> list = (List<?>) candidate.get(popupHost.getSubGui());
 			size = list.size();
-			var waterId = logisticspipes.platform.neoforge.NeoForgeFluids.identify(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000)).getItemIdentifier();
+			var waterId = hooks.water().getItemIdentifier();
 			water = list.stream().anyMatch(o -> ((logisticspipes.utils.item.ItemIdentifierStack) o).getItem().equals(waterId));
 		}
 		result("fluidPicker.opens", open && water, "open=" + open + " fluids=" + size + " water=" + water);
@@ -1181,7 +1166,7 @@ public final class LPClientChecks {
 		});
 	}
 
-	private static List<LogisticsTileGenericPipe> loadedPipes(Minecraft mc) {
+	static List<LogisticsTileGenericPipe> loadedPipes(Minecraft mc) {
 		List<LogisticsTileGenericPipe> pipes = new ArrayList<>();
 		ChunkPos center = mc.player.chunkPosition();
 		for (int dx = -4; dx <= 4; dx++) {
@@ -1263,9 +1248,9 @@ public final class LPClientChecks {
 		particleBaseline = Integer.parseInt(mc.particleEngine.countParticles());
 		BlockState state = level.getBlockState(particlePos);
 		BlockHitResult hit = new BlockHitResult(particlePos.getCenter(), Direction.UP, particlePos, false);
-		result("particles.hitEffects", IClientBlockExtensions.of(state).addHitEffects(state, level, hit, mc.particleEngine),
+		result("particles.hitEffects", hooks.addHitEffects(state, level, hit, mc.particleEngine),
 				"pipe-icon crack particles at " + particlePos);
-		boolean handled = IClientBlockExtensions.of(state).addDestroyEffects(state, level, particlePos, mc.particleEngine);
+		boolean handled = hooks.addDestroyEffects(state, level, particlePos, mc.particleEngine);
 		if (!handled) {
 			result("particles.destroyEffects", false, "addDestroyEffects returned false at " + particlePos);
 			particlePos = null;
@@ -1427,7 +1412,7 @@ public final class LPClientChecks {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos s = finderBase = requestBase.offset(-4, 0, 4);
-			boolean ender = net.neoforged.fml.ModList.get().isLoaded(LPConstants.enderStorageModID);
+			boolean ender = ModPlatform.INSTANCE.isModLoaded(LPConstants.enderStorageModID);
 			requestBlock(sp, s, ender ? LPConstants.enderStorageModID + ":ender_chest" : "chest");
 			requestBlock(sp, s.east(), "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\"}");
 			requestBlock(sp, s.south(2), "logisticspipes:security_station");
@@ -1469,7 +1454,7 @@ public final class LPClientChecks {
 			return;
 		}
 		var slot = chest.getMenu().slots.get(4);
-		click(chest, chest.getGuiLeft() + slot.x + 8, chest.getGuiTop() + slot.y + 8, 0);
+		click(chest, chest.leftPos + slot.x + 8, chest.topPos + slot.y + 8, 0);
 		logisticspipes.LogisticsPipes.log.info("LPCHECK INFO slotFinder: overlay armed on {}, clicked slot 4", screen);
 	}
 
@@ -1561,25 +1546,22 @@ public final class LPClientChecks {
 		drawHud = true;
 	}
 
-	@SubscribeEvent
-	public static void onRenderLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
-		if (!ENABLED || blockInfoAt == null || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+	public static void onRenderLevel(com.mojang.blaze3d.vertex.PoseStack poseStack) {
+		if (!ENABLED || blockInfoAt == null) return;
 		try {
 			var render = logisticspipes.renderer.LogisticsHUDRenderer.class.getDeclaredMethod("renderBlockInfo", BlockHitResult.class, int.class, com.mojang.blaze3d.vertex.PoseStack.class, net.minecraft.client.renderer.MultiBufferSource.class);
 			render.setAccessible(true);
 			var hit = new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(blockInfoAt), Direction.SOUTH, blockInfoAt, false);
-			render.invoke(logisticspipes.renderer.LogisticsHUDRenderer.instance(), hit, 100, event.getPoseStack(), Minecraft.getInstance().renderBuffers().bufferSource());
+			render.invoke(logisticspipes.renderer.LogisticsHUDRenderer.instance(), hit, 100, poseStack, Minecraft.getInstance().renderBuffers().bufferSource());
 		} catch (ReflectiveOperationException e) {
 			result("hud.blockInfoDrawn", false, e.toString());
 			blockInfoAt = null;
 		}
 	}
 
-	@SubscribeEvent
-	public static void onRenderGui(RenderGuiEvent.Post event) {
-		if (ENABLED && drawFont) drawFontSample(event.getGuiGraphics());
+	public static void onRenderGui(GuiGraphics gg) {
+		if (ENABLED && drawFont) drawFontSample(gg);
 		if (!ENABLED || !drawHud) return;
-		GuiGraphics gg = event.getGuiGraphics();
 		GuiGraphics previous = SimpleGraphics.guiGraphics;
 		SimpleGraphics.guiGraphics = gg;
 		try {

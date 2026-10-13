@@ -71,6 +71,14 @@ loom {
             vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('gametest/junit.xml').get().asFile}"
             vmArg '-ea'
         }
+        clientCheck {
+            client()
+            name 'Client Check'
+            source sourceSets.gametest
+            vmArg '-Dlp.clientcheck=true'
+            vmArg '-ea'
+            programArgs '--quickPlaySingleplayer', 'LP Testbed'
+        }
     }
 }
 

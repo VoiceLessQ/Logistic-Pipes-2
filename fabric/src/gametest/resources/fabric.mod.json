@@ -8,6 +8,9 @@
   "entrypoints": {
     "fabric-gametest": [
       "logisticspipes.gametest.FabricGameTests"
+    ],
+    "client": [
+      "logisticspipes.gametest.FabricClientChecks"
     ]
   },
   "depends": {
