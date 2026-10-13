@@ -43,6 +43,19 @@ public final class LPClientChecks {
 	private static final int SETTLE_TICKS = 100;
 
 	private static int tick = -1;
+	private static int framesSinceTick, heldTicks;
+	private static final java.util.concurrent.atomic.AtomicInteger serverPending = new java.util.concurrent.atomic.AtomicInteger();
+
+	static void onServer(net.minecraft.server.MinecraftServer server, Runnable task) {
+		serverPending.incrementAndGet();
+		server.execute(() -> {
+			try {
+				task.run();
+			} finally {
+				serverPending.decrementAndGet();
+			}
+		});
+	}
 	private static int failures = 0;
 	private static int particleBaseline;
 	private static boolean drawHud = false;
@@ -68,6 +81,10 @@ public final class LPClientChecks {
 		if (!ENABLED) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
+		if (serverPending.get() > 0) return;
+		if (framesSinceTick == 0 && heldTicks++ < 20) return;
+		framesSinceTick = 0;
+		heldTicks = 0;
 		tick++;
 		if (mc.getSingleplayerServer() == null) {
 			remoteTick(mc);
@@ -75,6 +92,10 @@ public final class LPClientChecks {
 		}
 		try {
 			switch (tick) {
+				case 1 -> {
+					mc.options.pauseOnLostFocus = false;
+					if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+				}
 				case SETTLE_TICKS - 20 -> facePipe(mc);
 				case SETTLE_TICKS -> {
 					checkQuickSort(mc);
@@ -403,7 +424,7 @@ public final class LPClientChecks {
 			return;
 		}
 		mc.options.pauseOnLostFocus = false;
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) {
 				result("tubes.placed", false, "no server player");
@@ -461,7 +482,7 @@ public final class LPClientChecks {
 			result("glasses.placed", false, "no platform");
 			return;
 		}
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) {
 				result("glasses.placed", false, "no server player");
@@ -495,7 +516,7 @@ public final class LPClientChecks {
 	private static void startSign(Minecraft mc) {
 		var server = mc.getSingleplayerServer();
 		if (server == null || tubeBase == null) return;
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
@@ -889,7 +910,7 @@ public final class LPClientChecks {
 			result("request.placed", false, "no platform");
 			return;
 		}
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
@@ -1070,7 +1091,7 @@ public final class LPClientChecks {
 		if (server == null || requestBase == null) return;
 		BlockPos at = requestBase.offset(2, 0, 1);
 		int clientWatched = requestGui == null ? -1 : requestGui._table.watchedRequests.size();
-		server.execute(() -> {
+		onServer(server, () -> {
 			int sticks = 0;
 			if (server.overworld().getBlockEntity(at) instanceof LogisticsTileGenericPipe tile
 					&& tile.pipe instanceof logisticspipes.pipes.PipeBlockRequestTable table) {
@@ -1093,7 +1114,7 @@ public final class LPClientChecks {
 			result("craftingMk.placed", false, "no platform");
 			return;
 		}
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
@@ -1151,7 +1172,7 @@ public final class LPClientChecks {
 	private static void finishRequestStation(Minecraft mc) {
 		var server = mc.getSingleplayerServer();
 		if (server == null || tubeBase == null) return;
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
@@ -1250,7 +1271,7 @@ public final class LPClientChecks {
 	private static void finishTubes(Minecraft mc) {
 		var server = mc.getSingleplayerServer();
 		if (server == null || tubeBase == null) return;
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
@@ -1502,7 +1523,7 @@ public final class LPClientChecks {
 			result("slotFinder.placed", false, "no platform");
 			return;
 		}
-		server.execute(() -> {
+		onServer(server, () -> {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos s = finderBase = requestBase.offset(-4, 0, 4);
@@ -1559,7 +1580,7 @@ public final class LPClientChecks {
 		boolean closed = mc.screen == null;
 		boolean off = !logisticspipes.renderer.GuiOverlay.getInstance().isOverlaySlotActive();
 		closeScreen(mc);
-		server.execute(() -> {
+		onServer(server, () -> {
 			int assigned = -1;
 			if (server.overworld().getBlockEntity(finderBase.east()) instanceof LogisticsTileGenericPipe tile
 					&& tile.pipe instanceof logisticspipes.pipes.PipeItemsSupplierLogistics supplier) {
@@ -1614,7 +1635,7 @@ public final class LPClientChecks {
 				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO security screenshot: {}", msg.getString()));
 		closeScreen(mc);
 		if (server == null || finderBase == null) return;
-		server.execute(() -> {
+		onServer(server, () -> {
 			boolean allow = false;
 			List<Integer> excluded = List.of();
 			if (server.overworld().getBlockEntity(finderBase.south(2)) instanceof logisticspipes.blocks.LogisticsSecurityTileEntity tile) {
@@ -1641,6 +1662,7 @@ public final class LPClientChecks {
 	}
 
 	public static void onRenderLevel(com.mojang.blaze3d.vertex.PoseStack poseStack) {
+		framesSinceTick++;
 		if (!ENABLED || blockInfoAt == null) return;
 		try {
 			var render = logisticspipes.renderer.LogisticsHUDRenderer.class.getDeclaredMethod("renderBlockInfo", BlockHitResult.class, int.class, com.mojang.blaze3d.vertex.PoseStack.class, net.minecraft.client.renderer.MultiBufferSource.class);

@@ -49,7 +49,7 @@ final class TheOneProbeClientCheck {
 		mc.options.keyShift.setDown(true);
 		ItemStack probe = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("theoneprobe", "probe")));
 		double x = pipe.getX() + 0.5, y = pipe.getY() + 1, z = pipe.getZ() + 0.5;
-		mc.getSingleplayerServer().execute(() -> {
+		LPClientChecks.onServer(mc.getSingleplayerServer(), () -> {
 			ServerPlayer sp = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
 			sp.setItemInHand(InteractionHand.MAIN_HAND, probe.copy());
 			sp.connection.teleport(x, y, z, 0F, 90F);
