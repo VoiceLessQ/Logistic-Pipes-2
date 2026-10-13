@@ -32,6 +32,12 @@ sourceSets {
             exclude 'META-INF/lp_at.cfg'
         }
     }
+    gametest {
+        compileClasspath += main.output + api.output
+        runtimeClasspath  += main.output + api.output
+        java      { srcDir "$common/src/gametest/java" }
+        resources { srcDir "$common/src/gametest/resources" }
+    }
 }
 
 loom {
@@ -42,6 +48,9 @@ loom {
             sourceSet sourceSets.main
             sourceSet sourceSets.api
         }
+        logisticspipes_gametest {
+            sourceSet sourceSets.gametest
+        }
     }
 
     runs {
@@ -51,6 +60,15 @@ loom {
         }
         server {
             server()
+            vmArg '-ea'
+        }
+        gametest {
+            server()
+            name 'Game Test'
+            source sourceSets.gametest
+            runDir 'build/gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('gametest/junit.xml').get().asFile}"
             vmArg '-ea'
         }
     }
@@ -78,6 +96,8 @@ configurations {
     bundled
     implementation.extendsFrom bundled
     apiCompileClasspath.extendsFrom compileClasspath
+    gametestCompileClasspath.extendsFrom compileClasspath
+    gametestRuntimeClasspath.extendsFrom runtimeClasspath
 }
 
 dependencies {

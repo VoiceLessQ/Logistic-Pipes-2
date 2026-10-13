@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "logisticspipes_gametest",
+  "version": "1.0.0",
+  "name": "Logistics Pipes GameTests",
+  "license": "MMPL-1.0.1",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "logisticspipes.gametest.FabricGameTests"
+    ]
+  },
+  "depends": {
+    "logisticspipes": "*",
+    "fabric-api": "*"
+  }
+}

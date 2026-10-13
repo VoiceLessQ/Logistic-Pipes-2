@@ -70,6 +70,8 @@ sourceSets {
     gametest {
         compileClasspath += main.output + api.output
         runtimeClasspath  += main.output + api.output
+        java      { srcDir "$common/src/gametest/java" }
+        resources { srcDir "$common/src/gametest/resources" }
     }
 }
 

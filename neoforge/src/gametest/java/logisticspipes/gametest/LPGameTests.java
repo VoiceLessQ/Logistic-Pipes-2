@@ -1,35 +1,18 @@
 package logisticspipes.gametest;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.commands.CommandSource;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
@@ -43,22 +26,15 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import logisticspipes.LPBlocks;
 import logisticspipes.LPConstants;
 import logisticspipes.LPItems;
-import logisticspipes.config.Configs;
 import logisticspipes.network.packets.pipe.PipeFluidUpdate;
-import logisticspipes.routing.IRouter;
-import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.pipes.basic.CoreUnroutedPipe;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.pipes.basic.LogisticsBlockGenericPipe;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.platform.neoforge.NeoForgeFluids;
-import logisticspipes.routing.channels.ChannelInformation;
-import logisticspipes.routing.channels.ChannelManager;
-import logisticspipes.utils.CraftingUtil;
 import logisticspipes.utils.FluidIdentifier;
 import logisticspipes.utils.FluidIdentifierStack;
 import logisticspipes.utils.LPFluidTank;
-import logisticspipes.utils.PlayerIdentifier;
 import logisticspipes.utils.item.ItemIdentifier;
 import network.rs485.logisticspipes.util.LPDataIOWrapper;
 
@@ -67,151 +43,44 @@ import network.rs485.logisticspipes.util.LPDataIOWrapper;
 @PrefixGameTestTemplate(false)
 public class LPGameTests {
 
-	private static final BlockPos PIPE = new BlockPos(2, 2, 2);
-
-	private static LogisticsTileGenericPipe placeBasicPipe(GameTestHelper helper) {
-		BlockPos abs = helper.absolutePos(PIPE);
-		CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.createPipe(LPItems.pipeBasic.get());
-		helper.assertTrue(pipe != null, "createPipe returned null for pipe_basic");
-		helper.assertTrue(LogisticsBlockGenericPipe.placePipe(pipe, helper.getLevel(), abs, LPBlocks.pipe.get()), "placePipe failed");
-		if (!(helper.getLevel().getBlockEntity(abs) instanceof LogisticsTileGenericPipe tile)) {
-			throw new net.minecraft.gametest.framework.GameTestAssertException("no pipe block entity at " + abs);
-		}
-		return tile;
-	}
-
-	/** Worklog item 1: pipe break time follows Configs.pipeDurability (LP1 getBlockHardness). */
 	@GameTest(template = "empty")
 	public static void pipeBreakTimeFollowsConfig(GameTestHelper helper) {
-		placeBasicPipe(helper);
-		BlockPos abs = helper.absolutePos(PIPE);
-		BlockState state = helper.getLevel().getBlockState(abs);
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-		float digSpeed = player.getDigSpeed(state, abs);
-		float expected = digSpeed / Configs.pipeDurability / 30F;
-		float actual = state.getDestroyProgress(player, helper.getLevel(), abs);
-		helper.assertTrue(Math.abs(actual - expected) < 1e-5F,
-				"destroy progress " + actual + ", expected " + expected + " (pipeDurability " + Configs.pipeDurability + ")");
-		helper.succeed();
+		SharedGameTests.pipeBreakTimeFollowsConfig(helper);
 	}
 
-	/** A survival player breaking a pipe gets the pipe item and its upgrades back. */
 	@GameTest(template = "empty")
 	public static void pipeBreakDropsPipeAndUpgrades(GameTestHelper helper) {
-		LogisticsTileGenericPipe tile = placeBasicPipe(helper);
-		BlockPos abs = helper.absolutePos(PIPE);
-		Item speed = logisticspipes.items.ItemUpgrade.getAndCheckUpgrade(LPItems.upgrades.get(logisticspipes.pipes.upgrades.SpeedUpgrade.getName()));
-		((CoreRoutedPipe) tile.pipe).getOriginalUpgradeManager().inv.setItem(0, new ItemStack(speed));
-		// FakePlayer: a mock ServerPlayer logs in and LP's login packet fails on its unnegotiated connection
-		ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
-		player.setGameMode(GameType.SURVIVAL);
-		helper.assertTrue(player.gameMode.destroyBlock(abs), "destroyBlock refused");
-		List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(2));
-		long pipes = drops.stream().filter(e -> e.getItem().is(LPItems.pipeBasic.get())).mapToInt(e -> e.getItem().getCount()).sum();
-		long upgrades = drops.stream().filter(e -> e.getItem().is(speed)).mapToInt(e -> e.getItem().getCount()).sum();
-		helper.assertTrue(pipes == 1 && upgrades == 1, "drops " + drops.stream().map(ItemEntity::getItem).toList());
-		drops.forEach(ItemEntity::discard);
-		helper.succeed();
+		SharedGameTests.pipeBreakDropsPipeAndUpgrades(helper);
 	}
 
-	/** Chunk unload (onChunkUnloaded, then setRemoved) keeps the router registered, like LP1; a break destroys it. */
 	@GameTest(template = "empty")
 	public static void chunkUnloadKeepsRouter(GameTestHelper helper) {
-		LogisticsTileGenericPipe tile = placeBasicPipe(helper);
-		CoreRoutedPipe pipe = (CoreRoutedPipe) tile.pipe;
-		IRouter router = pipe.getRouter();
-		int id = router.getSimpleID();
-		tile.onChunkUnloaded();
-		tile.setRemoved();
-		boolean kept = SimpleServiceLocator.routerManager.getRouter(id) == router;
-		// the unload flag sticks to this block entity; release the router as a real reload would replace it
-		pipe.invalidate();
-		boolean released = SimpleServiceLocator.routerManager.getRouter(id) == null;
-		helper.assertTrue(kept && released, "kept after unload=" + kept + " released after invalidate=" + released);
-		helper.succeed();
+		SharedGameTests.chunkUnloadKeepsRouter(helper);
 	}
 
-	/** A vanilla chest placed or broken next to a pipe updates its adjacent inventories within a few ticks, not at the 30s re-scan. */
 	@GameTest(template = "empty")
 	public static void chestNeighbourRefreshesAdjacent(GameTestHelper helper) {
-		CoreRoutedPipe pipe = (CoreRoutedPipe) placeBasicPipe(helper).pipe;
-		BlockPos chest = PIPE.east();
-		helper.startSequence()
-				.thenExecuteAfter(5, () -> helper.setBlock(chest, Blocks.CHEST))
-				.thenExecuteAfter(3, () -> helper.assertTrue(pipe.getAvailableAdjacent().inventories().size() == 1,
-						"after place: " + pipe.getAvailableAdjacent().inventories()))
-				.thenExecute(() -> helper.destroyBlock(chest))
-				.thenExecuteAfter(3, () -> helper.assertTrue(pipe.getAvailableAdjacent().inventories().isEmpty(),
-						"after break: " + pipe.getAvailableAdjacent().inventories()))
-				.thenSucceed();
+		SharedGameTests.chestNeighbourRefreshesAdjacent(helper);
 	}
 
-	/** Worklog item 2: the reset recipe returns one clean item per matching stack (LP1). */
 	@GameTest(template = "empty")
 	public static void resetRecipeReturnsOnePerItem(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		for (int count : new int[] { 1, 3 }) {
-			List<ItemStack> grid = new ArrayList<>();
-			for (int i = 0; i < 9; i++) {
-				ItemStack stack = ItemStack.EMPTY;
-				if (i < count) {
-					stack = new ItemStack(LPItems.remoteOrderer.get());
-					CompoundTag tag = new CompoundTag();
-					tag.putInt("lpgametest", i);
-					stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-				}
-				grid.add(stack);
-			}
-			CraftingInput input = CraftingInput.of(3, 3, grid);
-			RecipeHolder<CraftingRecipe> holder = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
-					.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no recipe for " + count + " remote orderers"));
-			ItemStack result = holder.value().assemble(input, level.registryAccess());
-			helper.assertTrue(result.is(LPItems.remoteOrderer.get()), count + " orderers -> " + result + " via " + holder.id());
-			helper.assertTrue(result.getCount() == count, count + " orderers -> count " + result.getCount() + " via " + holder.id());
-			helper.assertTrue(!result.has(DataComponents.CUSTOM_DATA), "reset result still has custom data");
-		}
-		helper.succeed();
+		SharedGameTests.resetRecipeReturnsOnePerItem(helper);
 	}
 
-	/** Regression: transit items in the update tag were loaded client-side as server items (ClassCastException). */
 	@GameTest(template = "empty")
 	public static void updateTagCarriesNoTransitState(GameTestHelper helper) {
-		LogisticsTileGenericPipe tile = placeBasicPipe(helper);
-		var registries = helper.getLevel().registryAccess();
-		CompoundTag saved = tile.saveWithoutMetadata(registries);
-		helper.assertTrue(saved.contains("travelingEntities"), "save no longer writes travelingEntities; test is stale");
-		CompoundTag update = tile.getUpdateTag(registries);
-		helper.assertTrue(!update.contains("travelingEntities"), "update tag carries travelingEntities");
-		helper.assertTrue(!update.contains("buffercontents"), "update tag carries buffercontents");
-		helper.succeed();
+		SharedGameTests.updateTagCarriesNoTransitState(helper);
 	}
 
-	/** Phase 5 item: a creative power source fills an adjacent RF power provider. */
 	@GameTest(template = "empty", timeoutTicks = 100)
 	public static void creativeSourceFillsRFProvider(GameTestHelper helper) {
-		BlockPos provider = new BlockPos(1, 2, 2);
-		helper.setBlock(provider, LPBlocks.powerProviderRF.get());
-		helper.setBlock(new BlockPos(2, 2, 2), logisticspipes.LPRegistries.CREATIVE_POWER_SOURCE.get());
-		helper.succeedWhen(() -> {
-			if (!(helper.getBlockEntity(provider) instanceof logisticspipes.blocks.powertile.LogisticsPowerProviderTileEntity tile)) {
-				throw new net.minecraft.gametest.framework.GameTestAssertException("no power provider block entity");
-			}
-			helper.assertTrue(tile.getPowerLevel() > 0, "provider power level " + tile.getPowerLevel());
-		});
+		SharedGameTests.creativeSourceFillsRFProvider(helper);
 	}
 
-	/** Regression (1.20.1): the power junction exposed no energy capability, so nothing could charge it. */
 	@GameTest(template = "empty", timeoutTicks = 100)
 	public static void creativeSourceFillsPowerJunction(GameTestHelper helper) {
-		BlockPos junction = new BlockPos(1, 2, 2);
-		helper.setBlock(junction, LPBlocks.powerJunction.get());
-		helper.setBlock(new BlockPos(2, 2, 2), logisticspipes.LPRegistries.CREATIVE_POWER_SOURCE.get());
-		helper.succeedWhen(() -> {
-			if (!(helper.getBlockEntity(junction) instanceof logisticspipes.blocks.powertile.LogisticsPowerJunctionTileEntity tile)) {
-				throw new net.minecraft.gametest.framework.GameTestAssertException("no power junction block entity");
-			}
-			helper.assertTrue(tile.getPowerLevel() > 0, "junction power level " + tile.getPowerLevel());
-		});
+		SharedGameTests.creativeSourceFillsPowerJunction(helper);
 	}
 
 	/** Regression (1.20.1): the crafting table exposed no item handler, so hoppers and other mods could not insert. */
@@ -227,139 +96,34 @@ public class LPGameTests {
 		helper.succeed();
 	}
 
-	/** LP1 machine blocks: Material.IRON (metal map colour), hardness 6; any pickaxe drops them, a bare hand drops nothing. */
 	@GameTest(template = "empty")
 	public static void solidBlocksNeedPickaxe(GameTestHelper helper) {
-		BlockPos pos = new BlockPos(1, 2, 2);
-		BlockPos abs = helper.absolutePos(pos);
-		ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
-		player.setGameMode(GameType.SURVIVAL);
-		for (String name : new String[] { "frame", "power_junction", "security_station", "crafting_table", "crafting_table_fuzzy",
-				"statistics_table", "power_provider_rf", "power_provider_eu", "power_provider_mj", "program_compiler" }) {
-			net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
-					net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, name));
-			BlockState state = block.defaultBlockState();
-			helper.assertTrue(state.getDestroySpeed(helper.getLevel(), abs) == 6.0F, name + " hardness " + state.getDestroySpeed(helper.getLevel(), abs));
-			helper.assertTrue(state.getMapColor(helper.getLevel(), abs) == net.minecraft.world.level.material.MapColor.METAL, name + " map colour not METAL");
-			helper.assertTrue(state.requiresCorrectToolForDrops(), name + " drops without a tool");
-			helper.assertTrue(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state), name + " not harvestable by a wooden pickaxe");
-			for (boolean pickaxe : new boolean[] { true, false }) {
-				helper.setBlock(pos, state);
-				player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pickaxe ? new ItemStack(Items.WOODEN_PICKAXE) : ItemStack.EMPTY);
-				helper.assertTrue(player.gameMode.destroyBlock(abs), name + " destroyBlock refused");
-				List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(2));
-				boolean dropped = drops.stream().anyMatch(e -> e.getItem().is(block.asItem()));
-				drops.forEach(ItemEntity::discard);
-				helper.assertTrue(dropped == pickaxe, name + (pickaxe ? " no drop with a pickaxe" : " dropped by hand"));
-			}
-		}
-		helper.succeed();
+		SharedGameTests.solidBlocksNeedPickaxe(helper);
 	}
 
-	/** Orderer + dye keeps the link and gets LP1's colour variant; reset keeps the colour. */
 	@GameTest(template = "empty")
 	public static void ordererDyeKeepsLinkAndColour(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		ItemStack orderer = new ItemStack(LPItems.remoteOrderer.get());
-		CompoundTag tag = new CompoundTag();
-		tag.putInt("lpgametest", 7);
-		orderer.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-
-		CraftingInput dyeInput = CraftingInput.of(2, 1, List.of(orderer, new ItemStack(Items.BLACK_DYE)));
-		RecipeHolder<CraftingRecipe> dye = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, dyeInput, level)
-				.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no orderer dye recipe"));
-		ItemStack black = dye.value().assemble(dyeInput, level.registryAccess());
-		var model = black.get(DataComponents.CUSTOM_MODEL_DATA);
-		helper.assertTrue(model != null && model.value() == 1, "black dye -> " + model + " via " + dye.id());
-		helper.assertTrue(black.has(DataComponents.CUSTOM_DATA), "dyed orderer lost its link");
-
-		CraftingInput resetInput = CraftingInput.of(1, 1, List.of(black));
-		RecipeHolder<CraftingRecipe> reset = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, resetInput, level)
-				.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no reset for a dyed orderer"));
-		ItemStack clean = reset.value().assemble(resetInput, level.registryAccess());
-		helper.assertTrue(!clean.has(DataComponents.CUSTOM_DATA), "reset kept the link");
-		helper.assertTrue(java.util.Objects.equals(clean.get(DataComponents.CUSTOM_MODEL_DATA), model), "reset lost the colour: " + clean);
-
-		ItemStack white = black.copy();
-		white.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(16));
-		CraftingInput mixed = CraftingInput.of(2, 1, List.of(black, white));
-		helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, mixed, level).isEmpty(), "mixed colours matched a recipe");
-		helper.succeed();
+		SharedGameTests.ordererDyeKeepsLinkAndColour(helper);
 	}
 
-	/** Worklog item 5 (server half): recipe list comes from the level's recipe manager. */
 	@GameTest(template = "empty")
 	public static void recipeListFromLevel(GameTestHelper helper) {
-		int size = CraftingUtil.getRecipeList(helper.getLevel()).size();
-		helper.assertTrue(size > 0, "getRecipeList(level) is empty");
-		helper.succeed();
+		SharedGameTests.recipeListFromLevel(helper);
 	}
 
-	/** H3: the five chipped fluid pipes have a crafting recipe and a FLUID compiler program. */
 	@GameTest(template = "empty")
 	public static void fluidPipesCraftable(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		var programs = logisticspipes.blocks.LogisticsProgramCompilerTileEntity.programByCategory
-				.get(logisticspipes.blocks.LogisticsProgramCompilerTileEntity.ProgrammCategories.FLUID);
-		for (Item pipe : new Item[] { LPItems.pipeFluidRequest.get(), LPItems.pipeFluidProvider.get(), LPItems.pipeFluidSatellite.get(),
-				LPItems.pipeFluidInsertion.get(), LPItems.pipeFluidExtractor.get() }) {
-			CraftingRecipe recipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream().map(RecipeHolder::value)
-					.filter(r -> r.getResultItem(level.registryAccess()).is(pipe)).findFirst().orElse(null);
-			helper.assertTrue(recipe != null, "no crafting recipe for " + pipe);
-			// dedicated servers send recipes to the client (and JEI) through the serializer
-			CraftingRecipe synced = networkRoundTrip(recipe, level.registryAccess());
-			helper.assertTrue(synced.getResultItem(level.registryAccess()).is(pipe)
-					&& synced.getIngredients().size() == recipe.getIngredients().size(), "recipe for " + pipe + " changed over the network");
-			helper.assertTrue(programs != null && programs.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(pipe)),
-					"no FLUID program for " + pipe);
-		}
-		helper.succeed();
+		SharedGameTests.fluidPipesCraftable(helper);
 	}
 
-	@SuppressWarnings("unchecked")
-	private static <T extends net.minecraft.world.item.crafting.Recipe<?>> T networkRoundTrip(T recipe, net.minecraft.core.RegistryAccess access) {
-		var codec = ((net.minecraft.world.item.crafting.RecipeSerializer<T>) recipe.getSerializer()).streamCodec();
-		var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), access);
-		codec.encode(buf, recipe);
-		return codec.decode(buf);
-	}
-
-	/** H2: the creative-tab sink compares against the item's first category tab. */
 	@GameTest(template = "empty")
 	public static void creativeTabNameFromRegistry(GameTestHelper helper) {
-		String iron = ItemIdentifier.get(new ItemStack(Items.IRON_INGOT)).getCreativeTabName();
-		String log = ItemIdentifier.get(new ItemStack(Items.OAK_LOG)).getCreativeTabName();
-		helper.assertTrue("ingredients".equals(iron), "iron ingot tab '" + iron + "'");
-		helper.assertTrue(log != null && !log.equals(iron), "oak log tab '" + log + "'");
-		helper.succeed();
+		SharedGameTests.creativeTabNameFromRegistry(helper);
 	}
 
-	/** ItemIdentifier keeps every component (enchantments, names, potions), not just custom data. */
 	@GameTest(template = "empty")
 	public static void itemIdentifierKeepsComponents(GameTestHelper helper) {
-		var registries = helper.getLevel().registryAccess();
-		ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
-		sword.enchant(registries.holderOrThrow(Enchantments.SHARPNESS), 3);
-		sword.set(DataComponents.CUSTOM_NAME, Component.literal("lpgametest"));
-		sword.setDamageValue(5);
-		ItemStack potion = PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS);
-		for (ItemStack stack : new ItemStack[] { sword, potion }) {
-			ItemIdentifier ident = ItemIdentifier.get(stack);
-			helper.assertTrue(ident != ItemIdentifier.get(new ItemStack(stack.getItem())), stack + " identifies as the plain item");
-			helper.assertTrue(ident == ItemIdentifier.get(stack.copy()), stack + " copy gets a different identifier");
-			ItemStack rebuilt = ident.makeNormalStack(1);
-			helper.assertTrue(ItemStack.isSameItemSameComponents(stack, rebuilt), "rebuilt " + rebuilt.getComponentsPatch() + " != " + stack.getComponentsPatch());
-			byte[] data = LPDataIOWrapper.collectData(out -> {
-				out.writeItemIdentifier(ident);
-				out.writeItemStack(stack);
-			});
-			LPDataIOWrapper.provideData(data, in -> {
-				helper.assertTrue(in.readItemIdentifier() == ident, stack + " identifier changed over the network");
-				ItemStack read = in.readItemStack();
-				helper.assertTrue(ItemStack.isSameItemSameComponents(stack, read), "network stack " + read.getComponentsPatch() + " != " + stack.getComponentsPatch());
-			});
-		}
-		helper.succeed();
+		SharedGameTests.itemIdentifierKeepsComponents(helper);
 	}
 
 	/** FluidIdentifier keeps fluid components (mod potion fluids), not just custom data. */
@@ -452,51 +216,14 @@ public class LPGameTests {
 		helper.succeed();
 	}
 
-	/** Channels live in one store for every dimension, as in LP1's global map storage. */
 	@GameTest(template = "empty")
 	public static void channelsSharedAcrossDimensions(GameTestHelper helper) {
-		ServerLevel nether = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
-		helper.assertTrue(nether != null, "no nether level");
-		ChannelInformation channel = new ChannelManager(nether).createNewChannel("lpgametest",
-				PlayerIdentifier.get("lpgametest", java.util.UUID.randomUUID()), ChannelInformation.AccessRights.PUBLIC, null);
-		ChannelManager overworld = new ChannelManager(helper.getLevel());
-		boolean found = overworld.getChannels().stream().anyMatch(c -> c.getChannelIdentifier().equals(channel.getChannelIdentifier()));
-		overworld.removeChannel(channel.getChannelIdentifier());
-		helper.assertTrue(found, "channel made in the nether is missing from the overworld manager");
-		helper.succeed();
+		SharedGameTests.channelsSharedAcrossDimensions(helper);
 	}
 
-	/** /logisticspipes runs from non-player sources (console, RCON); OP commands need level 4 there. */
 	@GameTest(template = "empty")
 	public static void commandsRunFromConsole(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		for (int permission : new int[] { 4, 2 }) {
-			List<String> output = new ArrayList<>();
-			CommandSource capture = new CommandSource() {
-				@Override
-				public void sendSystemMessage(Component component) { output.add(component.getString()); }
-
-				@Override
-				public boolean acceptsSuccess() { return true; }
-
-				@Override
-				public boolean acceptsFailure() { return true; }
-
-				@Override
-				public boolean shouldInformAdmins() { return false; }
-			};
-			CommandSourceStack source = new CommandSourceStack(capture, Vec3.ZERO, Vec2.ZERO, level, permission, "Server",
-					Component.literal("Server"), level.getServer(), null);
-			level.getServer().getCommands().performPrefixedCommand(source, "logisticspipes rt");
-			helper.assertTrue(output.stream().anyMatch(line -> line.startsWith("RoutingTableUpdateThread: Queued")),
-					"level " + permission + " rt output " + output);
-			output.clear();
-			level.getServer().getCommands().performPrefixedCommand(source, "logisticspipes help");
-			helper.assertTrue(output.stream().anyMatch(line -> line.contains("version")), "level " + permission + " help output " + output);
-			boolean op = logisticspipes.commands.LogisticsPipesCommand.isOP(source);
-			helper.assertTrue(op == (permission == 4), "isOP at level " + permission + " = " + op);
-		}
-		helper.succeed();
+		SharedGameTests.commandsRunFromConsole(helper);
 	}
 
 	/** AE2 compat: an unconfigured ME interface exposes the network storage to LP (LP1 AEInterfaceInventoryHandler). */
@@ -591,8 +318,8 @@ public class LPGameTests {
 			helper.succeed();
 			return;
 		}
-		placeBasicPipe(helper);
-		helper.setBlock(PIPE.east(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+		SharedGameTests.placeBasicPipe(helper);
+		helper.setBlock(SharedGameTests.PIPE.east(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.enderStorageModID, "ender_chest")));
 		// NeoForge's FakePlayer drops openMenu(provider, extraData), which CCL uses; record the menu instead
 		net.minecraft.world.inventory.AbstractContainerMenu[] opened = new net.minecraft.world.inventory.AbstractContainerMenu[1];
@@ -605,7 +332,7 @@ public class LPGameTests {
 				return java.util.OptionalInt.of(0);
 			}
 		};
-		BlockPos abs = helper.absolutePos(PIPE);
+		BlockPos abs = helper.absolutePos(SharedGameTests.PIPE);
 		helper.runAfterDelay(5, () -> {
 			logisticspipes.network.packets.pipe.SlotFinderOpenGuiPacket packet = logisticspipes.network.PacketHandler
 					.getPacket(logisticspipes.network.packets.pipe.SlotFinderOpenGuiPacket.class);
@@ -627,8 +354,8 @@ public class LPGameTests {
 			helper.succeed();
 			return;
 		}
-		LogisticsTileGenericPipe tile = placeBasicPipe(helper);
-		BlockPos turtle = PIPE.east();
+		LogisticsTileGenericPipe tile = SharedGameTests.placeBasicPipe(helper);
+		BlockPos turtle = SharedGameTests.PIPE.east();
 		helper.setBlock(turtle, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.computerCraftModID, "turtle_normal")));
 		int east = net.minecraft.core.Direction.EAST.ordinal();
@@ -736,7 +463,7 @@ public class LPGameTests {
 			helper.succeed();
 			return;
 		}
-		BlockPos abs = helper.absolutePos(PIPE);
+		BlockPos abs = helper.absolutePos(SharedGameTests.PIPE);
 		CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.createPipe(LPItems.pipeSatellite.get());
 		helper.assertTrue(pipe != null && LogisticsBlockGenericPipe.placePipe(pipe, helper.getLevel(), abs, LPBlocks.pipe.get()), "place satellite pipe");
 		List<String> keys = TheOneProbeCheck.probeKeys(helper, abs);
@@ -744,211 +471,24 @@ public class LPGameTests {
 		helper.succeed();
 	}
 
-	/** Every single-block pipe survives a chunk unload and cold reload: same type, router id, upgrades and NBT. */
 	@GameTest(template = "empty", timeoutTicks = 600)
 	public static void everyPipeSurvivesColdLoad(GameTestHelper helper) {
-		coldLoadAll(helper, false);
+		SharedGameTests.everyPipeSurvivesColdLoad(helper);
 	}
 
-	/** Same with the router dropped first, as after a server restart: the router UUID must come back from NBT. */
 	@GameTest(template = "empty", timeoutTicks = 600)
 	public static void everyPipeSurvivesRestart(GameTestHelper helper) {
-		coldLoadAll(helper, true);
+		SharedGameTests.everyPipeSurvivesRestart(helper);
 	}
 
-	private static void coldLoadAll(GameTestHelper helper, boolean restart) {
-		List<Item> pipes = new ArrayList<>();
-		List<String> skipped = new ArrayList<>();
-		for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-			if (!(item instanceof logisticspipes.items.ItemLogisticsPipe)) continue;
-			CoreUnroutedPipe probe = LogisticsBlockGenericPipe.createPipe(item);
-			if (probe instanceof logisticspipes.pipes.basic.CoreMultiBlockPipe) skipped.add(String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)));
-			else pipes.add(item);
-		}
-		helper.assertTrue(pipes.size() >= 28, "only " + pipes.size() + " single-block pipes found");
-		List<String> failures = new ArrayList<>();
-		coldLoadStep(helper, pipes, 0, failures, skipped, restart);
-	}
-
-	private static void coldLoadStep(GameTestHelper helper, List<Item> pipes, int index, List<String> failures, List<String> skipped, boolean restart) {
-		if (index >= pipes.size()) {
-			org.apache.logging.log4j.LogManager.getLogger("LPGameTests").info("cold load (restart={}): {} pipes checked, multi-block skipped {}", restart, pipes.size(), skipped);
-			helper.assertTrue(failures.isEmpty(), String.join("; ", failures));
-			helper.succeed();
-			return;
-		}
-		Item item = pipes.get(index);
-		String name = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
-		ServerLevel level = helper.getLevel();
-		BlockPos abs = helper.absolutePos(PIPE);
-		Item speed = logisticspipes.items.ItemUpgrade.getAndCheckUpgrade(LPItems.upgrades.get(logisticspipes.pipes.upgrades.SpeedUpgrade.getName()));
-		CoreUnroutedPipe created = LogisticsBlockGenericPipe.createPipe(item);
-		if (created == null || !LogisticsBlockGenericPipe.placePipe(created, level, abs, LPBlocks.pipe.get())) {
-			failures.add(name + ": place failed");
-			coldLoadStep(helper, pipes, index + 1, failures, skipped, restart);
-			return;
-		}
-		helper.runAfterDelay(3, () -> {
-			if (!(level.getBlockEntity(abs) instanceof LogisticsTileGenericPipe tile) || tile.pipe == null) {
-				failures.add(name + ": no tile after place");
-				level.setBlock(abs, Blocks.AIR.defaultBlockState(), 3);
-				coldLoadStep(helper, pipes, index + 1, failures, skipped, restart);
-				return;
-			}
-			if (tile.pipe instanceof CoreRoutedPipe routed) routed.getOriginalUpgradeManager().inv.setItem(0, new ItemStack(speed));
-			CompoundTag before = tile.saveWithFullMetadata(level.registryAccess());
-			Class<?> type = tile.pipe.getClass();
-			IRouter router = tile.pipe instanceof CoreRoutedPipe routed ? routed.getRouter() : null;
-			BlockState state = level.getBlockState(abs);
-			tile.onChunkUnloaded();
-			level.removeBlockEntity(abs);
-			if (restart && router != null) router.destroy();
-			// chunk load path: load() with a null level, then setBlockEntity and onLoad on the next tick
-			net.minecraft.world.level.block.entity.BlockEntity reloaded = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(abs, state, before, level.registryAccess());
-			if (reloaded == null) {
-				failures.add(name + ": loadStatic returned null");
-				level.setBlock(abs, Blocks.AIR.defaultBlockState(), 3);
-				coldLoadStep(helper, pipes, index + 1, failures, skipped, restart);
-				return;
-			}
-			level.setBlockEntity(reloaded);
-			helper.runAfterDelay(3, () -> {
-				if (!(level.getBlockEntity(abs) instanceof LogisticsTileGenericPipe fresh) || fresh.pipe == null) {
-					failures.add(name + ": no pipe after reload");
-				} else {
-					if (fresh.pipe.getClass() != type) failures.add(name + ": type " + fresh.pipe.getClass().getSimpleName());
-					if (!fresh.isInitialized()) failures.add(name + ": not initialized after reload");
-					if (router != null) {
-						CoreRoutedPipe routed = (CoreRoutedPipe) fresh.pipe;
-						if (!routed.getRouter().getId().equals(router.getId())) failures.add(name + ": router uuid " + router.getId() + " -> " + routed.getRouter().getId());
-						if (!restart && routed.getRouter() != router) failures.add(name + ": router replaced on chunk reload");
-						if (!routed.getOriginalUpgradeManager().inv.getItem(0).is(speed)) failures.add(name + ": upgrade lost");
-					}
-					CompoundTag after = fresh.saveWithFullMetadata(level.registryAccess());
-					if (!after.equals(before)) failures.add(name + ": NBT changed " + tagDiff(before, after));
-				}
-				level.setBlock(abs, Blocks.AIR.defaultBlockState(), 3);
-				coldLoadStep(helper, pipes, index + 1, failures, skipped, restart);
-			});
-		});
-	}
-
-	/** Every high-speed tube, placed like a player would, comes back from a chunk reload with the same NBT in all its blocks. */
 	@GameTest(template = "empty", timeoutTicks = 300)
 	public static void everyTubeSurvivesColdLoad(GameTestHelper helper) {
-		List<Item> tubes = new ArrayList<>();
-		for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-			if (item instanceof logisticspipes.items.ItemLogisticsPipe && LogisticsBlockGenericPipe.createPipe(item) instanceof logisticspipes.pipes.basic.CoreMultiBlockPipe) tubes.add(item);
-		}
-		helper.assertTrue(tubes.size() == 5, "expected 5 tubes, found " + tubes.size());
-		tubeStep(helper, tubes, 0, new ArrayList<>());
+		SharedGameTests.everyTubeSurvivesColdLoad(helper);
 	}
 
-	private static void tubeStep(GameTestHelper helper, List<Item> tubes, int index, List<String> failures) {
-		if (index >= tubes.size()) {
-			helper.assertTrue(failures.isEmpty(), String.join("; ", failures));
-			helper.succeed();
-			return;
-		}
-		Item item = tubes.get(index);
-		String name = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
-		ServerLevel level = helper.getLevel();
-		// above the plot: tubes span up to 7 blocks and the empty template is 5x5x5
-		BlockPos floor = helper.absolutePos(new BlockPos(2, 20, 2));
-		BlockPos min = floor.offset(-8, 1, -8), max = floor.offset(8, 4, 8);
-		level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
-		ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
-		player.moveTo(floor.getX() + 0.5, floor.getY() + 1, floor.getZ() + 3.5, 180f, 30f);
-		ItemStack stack = new ItemStack(item);
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
-		stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
-				new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), net.minecraft.core.Direction.UP, floor, false)));
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		helper.runAfterDelay(3, () -> {
-			java.util.Map<BlockPos, CompoundTag> before = new java.util.HashMap<>();
-			Class<?> type = null;
-			BlockPos mainPos = null;
-			for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-				net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
-				if (be instanceof LogisticsTileGenericPipe tile && tile.pipe instanceof logisticspipes.pipes.basic.CoreMultiBlockPipe) {
-					type = tile.pipe.getClass();
-					mainPos = pos.immutable();
-				}
-				if (be instanceof LogisticsTileGenericPipe || be instanceof logisticspipes.pipes.basic.LogisticsTileGenericSubMultiBlock) before.put(pos.immutable(), be.saveWithFullMetadata(level.registryAccess()));
-			}
-			if (mainPos == null) {
-				failures.add(name + ": not placed (" + before.size() + " block entities)");
-				clearTubeArea(level, min, max, floor);
-				tubeStep(helper, tubes, index + 1, failures);
-				return;
-			}
-			// unload everything first, then reload: neighbours must not see a half-loaded tube
-			for (BlockPos pos : before.keySet()) {
-				net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
-				be.onChunkUnloaded();
-				level.removeBlockEntity(pos);
-			}
-			for (var e : before.entrySet()) {
-				net.minecraft.world.level.block.entity.BlockEntity reloaded = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(e.getKey(), level.getBlockState(e.getKey()), e.getValue(), level.registryAccess());
-				if (reloaded == null) failures.add(name + ": loadStatic null at " + e.getKey());
-				else level.setBlockEntity(reloaded);
-			}
-			Class<?> expected = type;
-			BlockPos main = mainPos;
-			helper.runAfterDelay(3, () -> {
-				if (!(level.getBlockEntity(main) instanceof LogisticsTileGenericPipe fresh) || fresh.pipe == null || fresh.pipe.getClass() != expected) {
-					failures.add(name + ": main pipe lost after reload");
-				} else if (!fresh.isInitialized()) {
-					failures.add(name + ": not initialized after reload");
-				}
-				for (var e : before.entrySet()) {
-					net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(e.getKey());
-					CompoundTag after = be == null ? null : be.saveWithFullMetadata(level.registryAccess());
-					if (after == null) failures.add(name + ": block entity gone at " + e.getKey());
-					else if (!after.equals(e.getValue())) failures.add(name + ": NBT changed at " + e.getKey() + " " + tagDiff(e.getValue(), after));
-				}
-				clearTubeArea(level, min, max, floor);
-				tubeStep(helper, tubes, index + 1, failures);
-			});
-		});
-	}
-
-	private static void clearTubeArea(ServerLevel level, BlockPos min, BlockPos max, BlockPos floor) {
-		for (BlockPos pos : BlockPos.betweenClosed(min, max)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-		level.setBlock(floor, Blocks.AIR.defaultBlockState(), 3);
-	}
-
-	/** LP1 mayPlace: a pipe is not placed into a mob, and is placed once the space is clear. */
 	@GameTest(template = "empty")
 	public static void pipePlacementRespectsMobs(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		BlockPos floor = helper.absolutePos(new BlockPos(2, 1, 2));
-		BlockPos target = floor.above();
-		level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
-		net.minecraft.world.entity.Entity pig = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(2, 2, 2));
-		boolean blocked = !placeWithPlayer(level, floor) && !(level.getBlockEntity(target) instanceof LogisticsTileGenericPipe);
-		pig.discard();
-		boolean placed = placeWithPlayer(level, floor) && level.getBlockEntity(target) instanceof LogisticsTileGenericPipe;
-		helper.assertTrue(blocked && placed, "refused with pig=" + blocked + " placed when clear=" + placed);
-		helper.succeed();
-	}
-
-	private static boolean placeWithPlayer(ServerLevel level, BlockPos floor) {
-		ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
-		player.moveTo(floor.getX() + 0.5, floor.getY() + 1, floor.getZ() + 3.5, 180f, 30f);
-		ItemStack stack = new ItemStack(LPItems.pipeBasic.get());
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
-		var result = stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
-				new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), net.minecraft.core.Direction.UP, floor, false)));
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		return result.consumesAction();
-	}
-
-	private static String tagDiff(CompoundTag a, CompoundTag b) {
-		List<String> keys = new ArrayList<>();
-		for (String k : a.getAllKeys()) if (!java.util.Objects.equals(a.get(k), b.get(k))) keys.add(k + "=" + a.get(k) + "->" + b.get(k));
-		for (String k : b.getAllKeys()) if (!a.contains(k)) keys.add("+" + k);
-		return keys.toString();
+		SharedGameTests.pipePlacementRespectsMobs(helper);
 	}
 
 	private static BlockState aeBlock(String path) {
