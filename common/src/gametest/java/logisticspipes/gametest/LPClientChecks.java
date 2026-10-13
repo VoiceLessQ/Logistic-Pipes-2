@@ -203,8 +203,23 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 427 -> openSecurityStation(mc);
 				case SETTLE_TICKS + 432 -> pressSecurityWidgets(mc);
 				case SETTLE_TICKS + 437 -> checkSecurityStation(mc);
-				case SETTLE_TICKS + 441 -> finishRequestStation(mc);
-				case SETTLE_TICKS + 443 -> {
+				case SETTLE_TICKS + 441 -> startCraftingMk(mc);
+				// HUD panels and the buffer sync need a few client ticks
+				case SETTLE_TICKS + 471 -> checkCraftingMk(mc);
+				case SETTLE_TICKS + 472 -> mc.options.keyShift.setDown(true);
+				case SETTLE_TICKS + 474 -> {
+					Screenshot.grab(mc.gameDirectory, "lpcheck_crafting_mk_focus.png", mc.getMainRenderTarget(),
+							msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting mk focus screenshot: {}", msg.getString()));
+					mc.options.keyShift.setDown(false);
+					openCraftingMk3Gui(mc);
+				}
+				case SETTLE_TICKS + 476 -> {
+					Screenshot.grab(mc.gameDirectory, "lpcheck_crafting_mk3_gui.png", mc.getMainRenderTarget(),
+							msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting mk3 gui screenshot: {}", msg.getString()));
+					mc.setScreen(null);
+					finishRequestStation(mc);
+				}
+				case SETTLE_TICKS + 478 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
@@ -1068,6 +1083,74 @@ public final class LPClientChecks {
 		});
 	}
 
+	private static net.minecraft.world.item.ItemStack[] savedHotbar;
+	private static int savedSelected;
+	private static final String MK_RECIPE = "dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",count:1},{index:9,id:\"minecraft:oak_planks\",count:4}]";
+
+	/** Mk2 and Mk3 crafting pipes with a log-to-planks recipe; the Mk3 buffer holds logs and cobblestone. Seen through glasses. */
+	private static void startCraftingMk(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || tubeBase == null) {
+			result("craftingMk.placed", false, "no platform");
+			return;
+		}
+		server.execute(() -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) return;
+			BlockPos b = tubeBase;
+			// the security check closed its screen client-side only; the open server menu would block the armour slot sync
+			sp.closeContainer();
+			requestBlock(sp, b.offset(3, 0, -2), "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting_mk2\"," + MK_RECIPE + "}");
+			requestBlock(sp, b.offset(5, 0, -2), "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting_mk3\"," + MK_RECIPE + "}");
+			boolean mk2 = sp.serverLevel().getBlockEntity(b.offset(3, 0, -2)) instanceof LogisticsTileGenericPipe t2
+					&& t2.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk2;
+			boolean mk3 = false;
+			if (sp.serverLevel().getBlockEntity(b.offset(5, 0, -2)) instanceof LogisticsTileGenericPipe t3
+					&& t3.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 pipe) {
+				pipe.getMk3Module().inv.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 20));
+				pipe.getMk3Module().inv.setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
+				mk3 = true;
+			}
+			result("craftingMk.placed", mk2 && mk3, "mk2=" + mk2 + " mk3=" + mk3);
+			savedHotbar = new net.minecraft.world.item.ItemStack[] { sp.getInventory().getItem(0), sp.getInventory().getItem(1) };
+			savedSelected = sp.getInventory().selected;
+			sp.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(logisticspipes.LPItems.pipeCraftingMk2.get()));
+			sp.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(logisticspipes.LPItems.pipeCraftingMk3.get()));
+			sp.getInventory().selected = 2;
+			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+					new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:hud_glasses"))));
+			// eye 1.62 above the floor, pipe centres 4 blocks north and 1.12 lower
+			sp.teleportTo(sp.serverLevel(), b.getX() + 4.5, b.getY(), b.getZ() + 2.5, 180f, 15.6f);
+		});
+	}
+
+	/** Both pipes are HUD panels; the Mk3 client copy got the buffer and its HUD shows. */
+	private static void checkCraftingMk(Minecraft mc) throws ReflectiveOperationException {
+		Field f = logisticspipes.renderer.LogisticsHUDRenderer.class.getDeclaredField("list");
+		f.setAccessible(true);
+		List<?> panels = (List<?>) f.get(logisticspipes.renderer.LogisticsHUDRenderer.instance());
+		BlockPos at = tubeBase.offset(5, 0, -2);
+		var mk3 = mc.level.getBlockEntity(at) instanceof LogisticsTileGenericPipe tile
+				&& tile.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 pipe ? pipe : null;
+		long mkPanels = panels.stream().filter(p -> p instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk2).count();
+		List<String> buffer = mk3 == null ? List.of() : mk3.getMk3Module().bufferList.stream().map(s -> s.getItem().toString() + "x" + s.getStackSize()).toList();
+		var config = new logisticspipes.hud.HUDConfig(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+		boolean display = mk3 != null && mk3.getRenderer().display(config);
+		result("craftingMk.hud", mkPanels == 2 && buffer.size() == 2 && display, "mk panels=" + mkPanels + " mk3 buffer=" + buffer + " display=" + display
+				+ " all panels=" + panels.stream().map(p -> p.getClass().getSimpleName()).toList() + " hud on=" + logisticspipes.renderer.LogisticsHUDRenderer.instance().displayRenderer()
+				+ " client routers=" + logisticspipes.proxy.SimpleServiceLocator.routerManager.getRouters().stream().filter(java.util.Objects::nonNull).count()
+				+ " mk3 router=" + (mk3 == null ? "no pipe" : String.valueOf(mk3.getRouter())));
+		Screenshot.grab(mc.gameDirectory, "lpcheck_crafting_mk.png", mc.getMainRenderTarget(),
+				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting mk screenshot: {}", msg.getString()));
+	}
+
+	private static void openCraftingMk3Gui(Minecraft mc) {
+		if (mc.level.getBlockEntity(tubeBase.offset(5, 0, -2)) instanceof LogisticsTileGenericPipe tile
+				&& tile.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 pipe) {
+			mc.setScreen(new logisticspipes.gui.GuiCraftingPipe(mc.player, pipe.getLogisticsModule(), false, 0, new int[0], false, false, 0, false));
+		}
+	}
+
 	private static void finishRequestStation(Minecraft mc) {
 		var server = mc.getSingleplayerServer();
 		if (server == null || tubeBase == null) return;
@@ -1075,6 +1158,12 @@ public final class LPClientChecks {
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
 			if (sp == null) return;
 			BlockPos b = tubeBase;
+			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+			if (savedHotbar != null) {
+				sp.getInventory().setItem(0, savedHotbar[0]);
+				sp.getInventory().setItem(1, savedHotbar[1]);
+				sp.getInventory().selected = savedSelected;
+			}
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 10, b.getY() - 1, b.getZ() - 10, b.getX() + 10, b.getY() + 6, b.getZ() + 6));
 			sp.teleportTo(sp.serverLevel(), tubeReturn.x, tubeReturn.y, tubeReturn.z, tubeYaw, tubePitch);
 		});
