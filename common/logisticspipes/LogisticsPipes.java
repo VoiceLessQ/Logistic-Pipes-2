@@ -121,6 +121,7 @@ import logisticspipes.pipes.tubes.HSTubeLine;
 import logisticspipes.pipes.tubes.HSTubeSCurve;
 import logisticspipes.pipes.tubes.HSTubeSpeedup;
 import logisticspipes.pipes.unrouted.PipeItemsBasicTransport;
+import logisticspipes.platform.neoforge.NeoForgeCapabilities;
 import logisticspipes.platform.neoforge.NeoForgeCommonEvents;
 import logisticspipes.platform.neoforge.NeoForgeConfigPlatform;
 import logisticspipes.platform.neoforge.NeoForgeNetworkPlatform;
@@ -211,7 +212,7 @@ public class LogisticsPipes {
 		logisticspipes.items.ItemPipeSignCreator.registerPipeSignTypes();
 		LPRegistries.init();
 		logisticspipes.platform.neoforge.NeoForgeRegistryPlatform.registerAll(modEventBus);
-		modEventBus.addListener(LPCapabilities::register);
+		modEventBus.addListener(NeoForgeCapabilities::register);
 
 		NeoForgeCommonEvents.register(modEventBus, this);
 		modEventBus.addListener(NeoForgeNetworkPlatform::onRegisterPayloads);

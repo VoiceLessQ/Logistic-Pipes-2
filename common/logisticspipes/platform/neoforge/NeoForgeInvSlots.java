@@ -1,4 +1,4 @@
-package logisticspipes.utils.transactor;
+package logisticspipes.platform.neoforge;
 
 import java.util.Iterator;
 import javax.annotation.Nonnull;
@@ -7,11 +7,13 @@ import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.neoforge.items.IItemHandler;
 
-class InventoryIteratorSimple implements Iterable<IInvSlot> {
+import logisticspipes.utils.transactor.IInvSlot;
+
+class NeoForgeInvSlots implements Iterable<IInvSlot> {
 
 	private final IItemHandler inv;
 
-	InventoryIteratorSimple(IItemHandler inv) {
+	NeoForgeInvSlots(IItemHandler inv) {
 		this.inv = inv;
 	}
 

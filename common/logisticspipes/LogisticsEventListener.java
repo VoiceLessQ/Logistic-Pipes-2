@@ -45,6 +45,7 @@ import logisticspipes.network.packets.PlayerConfigToClientPacket;
 import logisticspipes.network.packets.chassis.ChestGuiClosed;
 import logisticspipes.network.packets.chassis.ChestGuiOpened;
 import logisticspipes.network.packets.gui.GuiReopenPacket;
+import logisticspipes.platform.ItemTransferPlatform;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.pipes.PipeLogisticsChassis;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
@@ -123,7 +124,7 @@ public class LogisticsEventListener {
 		BlockEntity te = world.getBlockEntity(pos);
 		if (te == null) return;
 		// Only act on blocks that expose an item handler (chests, barrels, etc.)
-		if (world.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, pos, null) == null) return;
+		if (!ItemTransferPlatform.INSTANCE.hasItemHandler(world, pos, null)) return;
 
 		List<WeakReference<AsyncQuicksortModule>> modules = null;
 

@@ -28,7 +28,6 @@ import net.minecraft.world.phys.AABB;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.items.IItemHandler;
 
 
 // import dan200.computercraft.api.peripheral.IComputerAccess; // CC not ported to 1.20.1; @ModDependentField stubs
@@ -871,9 +870,9 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		}
 	}
 
-	/** Used by RegisterCapabilitiesEvent wiring in LPRegistries. */
+	/** Exposed as the loader's item storage by the platform capability wiring. */
 	@javax.annotation.Nullable
-	public net.neoforged.neoforge.items.IItemHandler getItemHandlerForSide(@javax.annotation.Nullable Direction side) {
+	public ItemInsertionHandler getItemHandlerForSide(@javax.annotation.Nullable Direction side) {
 		return itemInsertionHandlers != null ? itemInsertionHandlers.get(side) : null;
 	}
 

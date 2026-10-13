@@ -3,10 +3,9 @@ package logisticspipes.blocks.powertile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-
+import logisticspipes.interfaces.ILPEnergyStorage;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
+import logisticspipes.platform.EnergyPlatform;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.proxy.interfaces.ICoFHEnergyStorage;
@@ -17,7 +16,7 @@ public class LogisticsRFPowerProviderTileEntity extends LogisticsPowerProviderTi
 	public static final int MAX_MAXMODE = 8;
 	public static final int MAX_PROVIDE_PER_TICK = 10000; //TODO
 
-	private IEnergyStorage energyInterface = new IEnergyStorage() {
+	private ILPEnergyStorage energyInterface = new ILPEnergyStorage() {
 
 		@Override
 		public int receiveEnergy(int maxReceive, boolean simulate) {
@@ -91,7 +90,7 @@ public class LogisticsRFPowerProviderTileEntity extends LogisticsPowerProviderTi
 	}
 
 	private int pullFromNeighbor(net.minecraft.world.level.Level world, Direction dir, int remaining) {
-		IEnergyStorage neighborStorage = world.getCapability(Capabilities.EnergyStorage.BLOCK, getBlockPos().relative(dir), dir.getOpposite());
+		ILPEnergyStorage neighborStorage = EnergyPlatform.INSTANCE.energyAt(world, getBlockPos().relative(dir), dir.getOpposite());
 		if (neighborStorage == null || !neighborStorage.canExtract()) return remaining;
 		int extracted = neighborStorage.extractEnergy(remaining, false);
 		if (extracted > 0) {
@@ -156,7 +155,7 @@ public class LogisticsRFPowerProviderTileEntity extends LogisticsPowerProviderTi
 		return LogisticsPowerProviderTileEntity.RF_COLOR;
 	}
 
-	public IEnergyStorage getEnergyInterface() {
+	public ILPEnergyStorage getEnergyInterface() {
 		return energyInterface;
 	}
 }

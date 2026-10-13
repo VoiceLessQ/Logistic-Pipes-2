@@ -7,11 +7,9 @@ import javax.annotation.Nonnull;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
 
-import net.neoforged.neoforge.items.IItemHandler;
-
 import logisticspipes.interfaces.ILPItemAcceptor;
 
-public class ItemInsertionHandler implements IItemHandler {
+public class ItemInsertionHandler {
 
 	public static final List<ILPItemAcceptor> ACCEPTORS = new ArrayList<>();
 
@@ -23,40 +21,13 @@ public class ItemInsertionHandler implements IItemHandler {
 		this.dir = dir;
 	}
 
-	@Override
-	public int getSlots() {
-		return 1;
-	}
-
+	/** Items go straight into the pipe; a simulated insert always accepts everything. */
 	@Nonnull
-	@Override
-	public ItemStack getStackInSlot(int slot) { // getItem → getStackInSlot in IItemHandler 1.20.1
-		return ItemStack.EMPTY;
-	}
-
-	@Override
-	public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-		return true;
-	}
-
-	@Nonnull
-	@Override
-	public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+	public ItemStack insertItem(@Nonnull ItemStack stack, boolean simulate) {
 		if (!simulate) {
 			return handleItemInsetion(pipe, dir, stack);
 		}
 		return ItemStack.EMPTY;
-	}
-
-	@Nonnull
-	@Override
-	public ItemStack extractItem(int slot, int amount, boolean simulate) {
-		return ItemStack.EMPTY;
-	}
-
-	@Override
-	public int getSlotLimit(int slot) {
-		return 64;
 	}
 
 	@Nonnull

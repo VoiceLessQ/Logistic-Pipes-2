@@ -1,4 +1,4 @@
-package logisticspipes.utils.transactor;
+package logisticspipes.platform.neoforge;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,11 +9,14 @@ import net.minecraft.core.Direction;
 
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class TransactorSimple extends Transactor {
+import logisticspipes.utils.transactor.IInvSlot;
+import logisticspipes.utils.transactor.Transactor;
+
+public class NeoForgeTransactor extends Transactor {
 
 	protected IItemHandler inventory;
 
-	public TransactorSimple(IItemHandler inventory) {
+	public NeoForgeTransactor(IItemHandler inventory) {
 		this.inventory = inventory;
 	}
 
@@ -21,7 +24,7 @@ public class TransactorSimple extends Transactor {
 	public int inject(@Nonnull ItemStack stack, Direction orientation, boolean doAdd) {
 		List<IInvSlot> filledSlots = new ArrayList<>(inventory.getSlots());
 		List<IInvSlot> emptySlots = new ArrayList<>(inventory.getSlots());
-		for (IInvSlot slot : InventoryIterator.getIterable(inventory, orientation)) {
+		for (IInvSlot slot : new NeoForgeInvSlots(inventory)) {
 			if (slot.canPutStackInSlot(stack)) {
 				if (slot.getItem().isEmpty()) {
 					emptySlots.add(slot);

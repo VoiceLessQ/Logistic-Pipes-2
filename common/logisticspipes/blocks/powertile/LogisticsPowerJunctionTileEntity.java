@@ -11,9 +11,6 @@ import net.minecraft.core.Direction;
 
 
 
-// CapabilityEnergy removed in NeoForge 1.20.1 — use ForgeCapabilities.EnergyStorage.BLOCK
-import net.neoforged.neoforge.energy.IEnergyStorage;
-
 // import buildcraft.api.mj.IMjConnector;
 // import buildcraft.api.mj.IMjReceiver;
 // IC2 imports removed — IC2 has no 1.20.1 port; IEnergySink interface added at runtime via @ModDependentInterface ASM
@@ -28,6 +25,7 @@ import logisticspipes.config.Configs;
 import logisticspipes.gui.hud.HUDPowerLevel;
 import logisticspipes.interfaces.IBlockWatchingHandler;
 import logisticspipes.interfaces.IGuiOpenControler;
+import logisticspipes.interfaces.ILPEnergyStorage;
 import logisticspipes.interfaces.IGuiTileEntity;
 import logisticspipes.interfaces.IHeadUpDisplayBlockRendererProvider;
 import logisticspipes.interfaces.IHeadUpDisplayRenderer;
@@ -78,7 +76,7 @@ public class LogisticsPowerJunctionTileEntity extends LogisticsSolidTileEntity i
 	private PlayerCollectionList watcherList = new PlayerCollectionList();
 	private IHeadUpDisplayRenderer HUD;
 
-	private IEnergyStorage energyInterface = new IEnergyStorage() {
+	private ILPEnergyStorage energyInterface = new ILPEnergyStorage() {
 
 		@Override
 		public int receiveEnergy(int maxReceive, boolean simulate) {
@@ -392,8 +390,8 @@ public class LogisticsPowerJunctionTileEntity extends LogisticsSolidTileEntity i
 		return isRemoved();
 	}
 
-	/** Used by RegisterCapabilitiesEvent wiring in LPRegistries. */
-	public net.neoforged.neoforge.energy.IEnergyStorage getEnergyInterface() {
+	/** Exposed as the loader's energy storage by the platform capability wiring. */
+	public ILPEnergyStorage getEnergyInterface() {
 		return energyInterface;
 	}
 

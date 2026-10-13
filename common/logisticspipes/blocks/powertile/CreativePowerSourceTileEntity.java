@@ -6,13 +6,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-
 import logisticspipes.LPRegistries;
+import logisticspipes.interfaces.ILPEnergyStorage;
+import logisticspipes.platform.EnergyPlatform;
 
 /** Testing block: bottomless FE source, pushes to all neighbors every tick. */
-public class CreativePowerSourceTileEntity extends BlockEntity implements IEnergyStorage {
+public class CreativePowerSourceTileEntity extends BlockEntity implements ILPEnergyStorage {
 
 	private static final int PUSH_PER_TICK = 1000000;
 
@@ -22,7 +21,7 @@ public class CreativePowerSourceTileEntity extends BlockEntity implements IEnerg
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, CreativePowerSourceTileEntity be) {
 		for (Direction dir : Direction.values()) {
-			IEnergyStorage neighbor = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(dir), dir.getOpposite());
+			ILPEnergyStorage neighbor = EnergyPlatform.INSTANCE.energyAt(level, pos.relative(dir), dir.getOpposite());
 			if (neighbor != null && neighbor.canReceive()) {
 				neighbor.receiveEnergy(PUSH_PER_TICK, false);
 			}

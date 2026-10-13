@@ -5,7 +5,7 @@
  * http://www.mod-buildcraft.com/MMPL-1.0.txt
  */
 
-package logisticspipes.utils;
+package logisticspipes.platform.neoforge;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,12 +22,12 @@ import logisticspipes.interfaces.ISpecialInsertion;
 import logisticspipes.utils.item.ItemIdentifier;
 import network.rs485.logisticspipes.inventory.ProviderMode;
 
-public class InventoryUtil implements IInventoryUtil, ISpecialInsertion {
+public class NeoForgeInventoryUtil implements IInventoryUtil, ISpecialInsertion {
 
 	protected final IItemHandler inventory;
 	private final ProviderMode mode;
 
-	public InventoryUtil(IItemHandler inventory, ProviderMode mode) {
+	public NeoForgeInventoryUtil(IItemHandler inventory, ProviderMode mode) {
 		this.inventory = inventory;
 		this.mode = mode;
 	}

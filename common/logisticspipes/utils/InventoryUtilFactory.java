@@ -15,10 +15,9 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import net.neoforged.neoforge.capabilities.Capabilities;
-
 import logisticspipes.LogisticsPipes;
 import logisticspipes.interfaces.IInventoryUtil;
+import logisticspipes.platform.ItemTransferPlatform;
 import logisticspipes.proxy.specialinventoryhandler.SpecialInventoryHandler;
 import network.rs485.logisticspipes.connection.NeighborTileEntity;
 import network.rs485.logisticspipes.inventory.ProviderMode;
@@ -63,10 +62,8 @@ public class InventoryUtilFactory {
 			if (util != null) {
 				return util;
 			}
-			net.neoforged.neoforge.items.IItemHandler handler = tile.getLevel() == null ? null
-					: tile.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), direction);
-			if (handler != null) {
-				return new InventoryUtil(handler, mode);
+			if (tile.getLevel() != null) {
+				return ItemTransferPlatform.INSTANCE.inventoryUtil(tile.getLevel(), tile.getBlockPos(), direction, mode);
 			}
 		}
 		return null;

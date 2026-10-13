@@ -23,8 +23,6 @@ import net.minecraft.network.chat.Component;
 
 
 
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-
 import logisticspipes.LPBlocks;
 import logisticspipes.api.IRoutedPowerProvider;
 import logisticspipes.blocks.LogisticsSolidTileEntity;
@@ -63,8 +61,6 @@ public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
 	private Recipe cache;
 	private ServerPlayer fake;
 	private PlayerIdentifier placedBy = null;
-
-	private InvWrapper invWrapper = new InvWrapper(this);
 
 	private PlayerCollectionList guiWatcher = new PlayerCollectionList();
 
@@ -412,11 +408,6 @@ public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
 		} else {
 			par1nbtTagCompound.remove("targetType");
 		}
-	}
-
-	/** Used by RegisterCapabilitiesEvent wiring in LPRegistries. */
-	public net.neoforged.neoforge.items.IItemHandler getInvWrapper() {
-		return invWrapper;
 	}
 
 	@Override
