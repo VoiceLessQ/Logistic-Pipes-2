@@ -4,35 +4,30 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-
 import logisticspipes.network.PacketHandler;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.packets.pipe.PipeFluidUpdate;
 import logisticspipes.pipes.basic.fluid.FluidRoutedPipe;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
+import logisticspipes.utils.FluidIdentifier;
+import logisticspipes.utils.FluidIdentifierStack;
+import logisticspipes.utils.LPFluidTank;
 import logisticspipes.utils.SafeTimeTracker;
 import logisticspipes.utils.item.ItemIdentifierStack;
 
 public class PipeFluidTransportLogistics extends PipeTransportLogistics {
 
-	public FluidTank[] sideTanks = new FluidTank[Direction.values().length];
-	public FluidTank internalTank = new FluidTank(getInnerCapacity());
+	public LPFluidTank[] sideTanks = new LPFluidTank[Direction.values().length];
+	public LPFluidTank internalTank = new LPFluidTank(getInnerCapacity());
 
-	public FluidStack[] renderCache = new FluidStack[7];
+	public FluidIdentifierStack[] renderCache = new FluidIdentifierStack[7];
 
 	public PipeFluidTransportLogistics() {
 		super(true);
 		for (Direction dir : Direction.values()) {
-			sideTanks[dir.ordinal()] = new FluidTank(getSideCapacity());
+			sideTanks[dir.ordinal()] = new LPFluidTank(getSideCapacity());
 		}
-	}
-
-	public IFluidHandler getIFluidHandler(Direction face) {
-		return new FluidHandler(face);
 	}
 
 	private FluidRoutedPipe getFluidPipe() {
@@ -40,95 +35,29 @@ public class PipeFluidTransportLogistics extends PipeTransportLogistics {
 	}
 
 	/** Returns the current fluid in the side tank for the given direction, or the internal tank if null. */
-	public FluidStack getFluidInSideTank(Direction from) {
+	public FluidIdentifierStack getFluidInSideTank(Direction from) {
 		if (from == null) return internalTank.getFluid();
 		return sideTanks[from.ordinal()].getFluid();
 	}
 
-	public int fill(Direction from, FluidStack resource, boolean doFill) {
+	public int fill(Direction from, FluidIdentifierStack resource, boolean doFill) {
 		if (from.ordinal() < Direction.values().length && getFluidPipe().canReceiveFluid()) {
-			return sideTanks[from.ordinal()].fill(resource,
-					doFill ? IFluidHandler.FluidAction.EXECUTE : IFluidHandler.FluidAction.SIMULATE);
+			return sideTanks[from.ordinal()].fill(resource, doFill);
 		} else {
 			return 0;
 		}
 	}
 
-	public FluidStack drain(Direction from, int maxDrain, boolean doDrain) {
+	public FluidIdentifierStack drain(Direction from, int maxDrain, boolean doDrain) {
 		if (from.ordinal() < Direction.values().length) {
-			return sideTanks[from.ordinal()].drain(maxDrain,
-					doDrain ? IFluidHandler.FluidAction.EXECUTE : IFluidHandler.FluidAction.SIMULATE);
+			return sideTanks[from.ordinal()].drain(maxDrain, doDrain);
 		} else {
 			return null;
 		}
 	}
 
-	public FluidStack drain(Direction from, FluidStack resource, boolean doDrain) {
-		if (sideTanks[from.ordinal()].getFluid() == null || !(sideTanks[from.ordinal()].getFluid().isFluidEqual(resource))) {
-			return new FluidStack(resource.getFluid(), 0);
-		}
-		return drain(from, resource.getAmount(), doDrain);
-	}
-
-	public class FluidHandler implements IFluidHandler {
-
-		private final Direction from;
-
-		FluidHandler(Direction from) {
-			this.from = from;
-		}
-
-		@Override
-		public int getTanks() {
-			return 1;
-		}
-
-		@Override
-		public FluidStack getFluidInTank(int tank) {
-			if (from.ordinal() < Direction.values().length) {
-				return sideTanks[from.ordinal()].getFluid();
-			}
-			return FluidStack.EMPTY;
-		}
-
-		@Override
-		public int getTankCapacity(int tank) {
-			if (from.ordinal() < Direction.values().length) {
-				return sideTanks[from.ordinal()].getCapacity();
-			}
-			return 0;
-		}
-
-		@Override
-		public boolean isFluidValid(int tank, FluidStack stack) {
-			return true;
-		}
-
-		@Override
-		public int fill(FluidStack resource, FluidAction action) {
-			if (from.ordinal() < Direction.values().length && getFluidPipe().canReceiveFluid()) {
-				return sideTanks[from.ordinal()].fill(resource, action);
-			} else {
-				return 0;
-			}
-		}
-
-		@Override
-		public FluidStack drain(int maxDrain, FluidAction action) {
-			if (from.ordinal() < Direction.values().length) {
-				return sideTanks[from.ordinal()].drain(maxDrain, action);
-			} else {
-				return FluidStack.EMPTY;
-			}
-		}
-
-		@Override
-		public FluidStack drain(FluidStack resource, FluidAction action) {
-			if (sideTanks[from.ordinal()].getFluid() == null || !(sideTanks[from.ordinal()].getFluid().isFluidEqual(resource))) {
-				return new FluidStack(resource.getFluid(), 0);
-			}
-			return drain(resource.getAmount(), action);
-		}
+	public FluidIdentifierStack drain(Direction from, FluidIdentifierStack resource, boolean doDrain) {
+		return sideTanks[from.ordinal()].drain(resource, doDrain);
 	}
 
 	@Override
@@ -174,10 +103,10 @@ public class PipeFluidTransportLogistics extends PipeTransportLogistics {
 		for (Direction direction : Direction.values()) {
 			if (!MainProxy.checkPipesConnections(container, container.getTile(PipeFluidTransportLogistics.orientations[direction.ordinal()]), PipeFluidTransportLogistics.orientations[direction.ordinal()])) {
 				if (MainProxy.isServer(getWorld())) {
-					FluidStack stack = sideTanks[direction.ordinal()].getFluid();
+					FluidIdentifierStack stack = sideTanks[direction.ordinal()].getFluid();
 					if (stack != null && !stack.isEmpty()) {
-						sideTanks[direction.ordinal()].setFluid(FluidStack.EMPTY);
-						internalTank.fill(stack, IFluidHandler.FluidAction.EXECUTE);
+						sideTanks[direction.ordinal()].setFluid(null);
+						internalTank.fill(stack, true);
 					}
 				}
 				if (renderCache[direction.ordinal()] != null) {
@@ -241,16 +170,16 @@ public class PipeFluidTransportLogistics extends PipeTransportLogistics {
 			}
 		}
 
-		FluidStack[] renderCache = this.renderCache.clone();
+		FluidIdentifierStack[] renderCache = this.renderCache.clone();
 
 		for (Direction dir : PipeFluidTransportLogistics.orientations) {
-			FluidStack current;
+			FluidIdentifierStack current;
 			if (dir != null) {
 				current = sideTanks[dir.ordinal()].getFluid();
 			} else {
 				current = internalTank.getFluid();
 			}
-			FluidStack prev = renderCache[dir.ordinal()];
+			FluidIdentifierStack prev = renderCache[dir.ordinal()];
 
 			if (prev == null && (current == null || current.isEmpty())) {
 				continue;
@@ -264,9 +193,10 @@ public class PipeFluidTransportLogistics extends PipeTransportLogistics {
 				continue;
 			}
 
-			if (prev.getFluid() != current.getFluid() || initPacket) {
+			// compares and keeps the bare fluid, components dropped, as the FluidStack version did
+			if (prev.getFluid().getFluid() != current.getFluid().getFluid() || initPacket) {
 				changed = true;
-				renderCache[dir.ordinal()] = new FluidStack(current.getFluid(), renderCache[dir.ordinal()].getAmount());
+				renderCache[dir.ordinal()] = new FluidIdentifierStack(FluidIdentifier.get(current.getFluid().getFluid(), null, null), renderCache[dir.ordinal()].getAmount());
 			}
 
 			if (prev.getAmount() != current.getAmount() || initPacket) {

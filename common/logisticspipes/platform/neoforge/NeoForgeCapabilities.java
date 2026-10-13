@@ -20,7 +20,7 @@ public final class NeoForgeCapabilities {
 			return handler == null ? null : new NeoForgePipeItemHandler(handler);
 		});
 		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, LPRegistries.BE_PIPE.get(),
-				(be, side) -> be.getFluidHandlerForSide(side));
+				(be, side) -> NeoForgePipeFluidHandler.forPipe(be, side));
 		event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, LPRegistries.BE_POWER_PROVIDER_RF.get(),
 				(be, side) -> new NeoForgeEnergyStorage(be.getEnergyInterface()));
 		event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, LPRegistries.BE_POWER_JUNCTION.get(),

@@ -10,7 +10,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.nbt.CompoundTag;
 
-import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 import lombok.Getter;
 
@@ -132,23 +131,21 @@ public class PipeFluidSupplierMk2 extends FluidRoutedPipe implements IRequestFlu
 
 			//Check what is inside the connected tank
 			fluidHandlerDirectionPair.getValue2().tanks()
-					.map(tank -> FluidIdentifierStack.getFromStack(tank))
-					.filter(Objects::nonNull)
 					.forEach(fluid -> haveFluids.merge(fluid.getFluid(), fluid.getAmount(), Integer::sum));
 
 			//What does our sided internal tank have
 			int directionOrdinal = fluidHandlerDirectionPair.getValue1().getDirection().ordinal();
 			if (directionOrdinal < ((PipeFluidTransportLogistics) transport).sideTanks.length) {
-				FluidTank sideTank = ((PipeFluidTransportLogistics) transport).sideTanks[directionOrdinal];
-				if (sideTank != null && sideTank.getFluid() != null && wantFluids.containsKey(FluidIdentifier.get(sideTank.getFluid()))) {
-					haveFluids.merge(FluidIdentifier.get(sideTank.getFluid()), sideTank.getFluid().getAmount(), Integer::sum);
+				FluidIdentifierStack sideFluid = ((PipeFluidTransportLogistics) transport).sideTanks[directionOrdinal].getFluid();
+				if (sideFluid != null && wantFluids.containsKey(sideFluid.getFluid())) {
+					haveFluids.merge(sideFluid.getFluid(), sideFluid.getAmount(), Integer::sum);
 				}
 			}
 
 			//What does our center internal tank have
-			FluidTank centerTank = ((PipeFluidTransportLogistics) transport).internalTank;
-			if (centerTank != null && centerTank.getFluid() != null && wantFluids.containsKey(FluidIdentifier.get(centerTank.getFluid()))) {
-				haveFluids.merge(FluidIdentifier.get(centerTank.getFluid()), centerTank.getFluid().getAmount(), Integer::sum);
+			FluidIdentifierStack centerFluid = ((PipeFluidTransportLogistics) transport).internalTank.getFluid();
+			if (centerFluid != null && wantFluids.containsKey(centerFluid.getFluid())) {
+				haveFluids.merge(centerFluid.getFluid(), centerFluid.getAmount(), Integer::sum);
 			}
 
 			//HashMap<Integer, Integer> needFluids = new HashMap<Integer, Integer>();

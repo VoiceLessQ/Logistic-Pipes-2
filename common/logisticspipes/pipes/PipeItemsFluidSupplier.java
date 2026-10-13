@@ -14,8 +14,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 
 import logisticspipes.LogisticsPipes;
 import logisticspipes.interfaces.ITankUtil;
@@ -25,6 +23,7 @@ import logisticspipes.interfaces.routing.IRequireReliableTransport;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.network.GuiIDs;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
+import logisticspipes.platform.FluidPlatform;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.request.RequestTree;
@@ -113,7 +112,7 @@ public class PipeItemsFluidSupplier extends CoreRoutedPipe implements IRequestIt
 		if (idStack == null) {
 			return;
 		}
-		FluidIdentifierStack liquidId = FluidUtil.getFluidContained(idStack.makeNormalStack()).map(FluidIdentifierStack::getFromStack).orElse(null);
+		FluidIdentifierStack liquidId = FluidPlatform.INSTANCE.fluidContained(idStack.makeNormalStack());
 		if (liquidId == null) {
 			return;
 		}
@@ -155,19 +154,17 @@ public class PipeItemsFluidSupplier extends CoreRoutedPipe implements IRequestIt
 			HashMap<FluidIdentifier, Integer> wantFluids = new HashMap<>();
 			for (Entry<ItemIdentifier, Integer> item : wantContainers.entrySet()) {
 				ItemStack wantItem = item.getKey().unsafeMakeNormalStack(1);
-				FluidStack liquidStack = FluidUtil.getFluidContained(wantItem).orElse(null);
+				FluidIdentifierStack liquidStack = FluidPlatform.INSTANCE.fluidContained(wantItem);
 				if (liquidStack == null) {
 					continue;
 				}
-				wantFluids.put(FluidIdentifier.get(liquidStack), item.getValue() * liquidStack.getAmount());
+				wantFluids.put(liquidStack.getFluid(), item.getValue() * liquidStack.getAmount());
 			}
 
 			//How much do I have?
 			HashMap<FluidIdentifier, Integer> haveFluids = new HashMap<>();
 
 			tankUtil.tanks()
-					.map(tank -> FluidIdentifierStack.getFromStack(tank))
-					.filter(Objects::nonNull)
 					.forEach(fluid -> {
 						if (wantFluids.containsKey(fluid.getFluid())) {
 							haveFluids.merge(fluid.getFluid(), fluid.getAmount(), Integer::sum);
@@ -184,11 +181,11 @@ public class PipeItemsFluidSupplier extends CoreRoutedPipe implements IRequestIt
 			}
 			for (Entry<ItemIdentifier, Integer> requestedItem : _requestedItems.entrySet()) {
 				ItemStack wantItem = requestedItem.getKey().unsafeMakeNormalStack(1);
-				FluidStack requestedFluidId = FluidUtil.getFluidContained(wantItem).orElse(null);
+				FluidIdentifierStack requestedFluidId = FluidPlatform.INSTANCE.fluidContained(wantItem);
 				if (requestedFluidId == null) {
 					continue;
 				}
-				FluidIdentifier requestedFluid = FluidIdentifier.get(requestedFluidId);
+				FluidIdentifier requestedFluid = requestedFluidId.getFluid();
 				Integer want = wantFluids.get(requestedFluid);
 				if (want != null) {
 					wantFluids.put(requestedFluid, want - requestedItem.getValue() * requestedFluidId.getAmount());
@@ -200,14 +197,14 @@ public class PipeItemsFluidSupplier extends CoreRoutedPipe implements IRequestIt
 			//Make request
 
 			for (ItemIdentifier need : wantContainers.keySet()) {
-				FluidStack requestedFluidId = FluidUtil.getFluidContained(need.unsafeMakeNormalStack(1)).orElse(null);
+				FluidIdentifierStack requestedFluidId = FluidPlatform.INSTANCE.fluidContained(need.unsafeMakeNormalStack(1));
 				if (requestedFluidId == null) {
 					continue;
 				}
-				if (!wantFluids.containsKey(FluidIdentifier.get(requestedFluidId))) {
+				if (!wantFluids.containsKey(requestedFluidId.getFluid())) {
 					continue;
 				}
-				int countToRequest = wantFluids.get(FluidIdentifier.get(requestedFluidId)) / requestedFluidId.getAmount();
+				int countToRequest = wantFluids.get(requestedFluidId.getFluid()) / requestedFluidId.getAmount();
 				if (countToRequest < 1) {
 					continue;
 				}

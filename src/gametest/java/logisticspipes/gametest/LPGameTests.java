@@ -35,6 +35,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -42,17 +44,20 @@ import logisticspipes.LPBlocks;
 import logisticspipes.LPConstants;
 import logisticspipes.LPItems;
 import logisticspipes.config.Configs;
+import logisticspipes.network.packets.pipe.PipeFluidUpdate;
 import logisticspipes.routing.IRouter;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.pipes.basic.CoreUnroutedPipe;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.pipes.basic.LogisticsBlockGenericPipe;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
+import logisticspipes.platform.neoforge.NeoForgeFluids;
 import logisticspipes.routing.channels.ChannelInformation;
 import logisticspipes.routing.channels.ChannelManager;
 import logisticspipes.utils.CraftingUtil;
 import logisticspipes.utils.FluidIdentifier;
 import logisticspipes.utils.FluidIdentifierStack;
+import logisticspipes.utils.LPFluidTank;
 import logisticspipes.utils.PlayerIdentifier;
 import logisticspipes.utils.item.ItemIdentifier;
 import network.rs485.logisticspipes.util.LPDataIOWrapper;
@@ -362,14 +367,88 @@ public class LPGameTests {
 	public static void fluidIdentifierKeepsComponents(GameTestHelper helper) {
 		FluidStack potion = new FluidStack(Fluids.WATER, 250);
 		potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.SWIFTNESS));
-		FluidIdentifier ident = FluidIdentifier.get(potion);
-		helper.assertTrue(ident != FluidIdentifier.get(new FluidStack(Fluids.WATER, 250)), "potion fluid identifies as plain water");
-		helper.assertTrue(ident == FluidIdentifier.get(potion.copy()), "potion fluid copy gets a different identifier");
-		FluidStack rebuilt = ident.makeFluidStack(250);
+		FluidIdentifier ident = NeoForgeFluids.identify(potion);
+		helper.assertTrue(ident != NeoForgeFluids.identify(new FluidStack(Fluids.WATER, 250)), "potion fluid identifies as plain water");
+		helper.assertTrue(ident == NeoForgeFluids.identify(potion.copy()), "potion fluid copy gets a different identifier");
+		FluidStack rebuilt = NeoForgeFluids.toStack(ident, 250);
 		helper.assertTrue(FluidStack.isSameFluidSameComponents(potion, rebuilt), "rebuilt " + rebuilt.getComponentsPatch() + " != " + potion.getComponentsPatch());
 		FluidIdentifierStack container = SimpleServiceLocator.logisticsFluidManager
 				.getFluidFromContainer(SimpleServiceLocator.logisticsFluidManager.getFluidContainer(new FluidIdentifierStack(ident, 250)));
 		helper.assertTrue(container != null && container.getFluid() == ident, "fluid container changed the identifier");
+		helper.succeed();
+	}
+
+	/** Tank NBT, container data and PipeFluidUpdate bytes match the old FluidTank/FluidStack path both ways. */
+	@GameTest(template = "empty")
+	public static void fluidSaveFormatUnchanged(GameTestHelper helper) {
+		net.minecraft.core.HolderLookup.Provider registries = helper.getLevel().registryAccess();
+		FluidStack fluid = new FluidStack(Fluids.WATER, 1234);
+		fluid.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.SWIFTNESS));
+		CompoundTag custom = new CompoundTag();
+		custom.putString("lp", "gametest");
+		fluid.set(DataComponents.CUSTOM_DATA, CustomData.of(custom));
+		FluidIdentifierStack lpFluid = NeoForgeFluids.fromStack(fluid);
+
+		FluidTank oldTank = new FluidTank(5000);
+		oldTank.fill(fluid.copy(), IFluidHandler.FluidAction.EXECUTE);
+		CompoundTag oldTag = oldTank.writeToNBT(registries, new CompoundTag());
+		CompoundTag rewritten = new LPFluidTank(5000).readFromNBT(registries, oldTag).writeToNBT(registries, new CompoundTag());
+		helper.assertTrue(oldTag.equals(rewritten), "LP tank rewrote " + oldTag + " as " + rewritten);
+
+		LPFluidTank lpTank = new LPFluidTank(5000);
+		lpTank.fill(lpFluid, true);
+		CompoundTag lpTag = lpTank.writeToNBT(registries, new CompoundTag());
+		helper.assertTrue(oldTag.equals(lpTag), "LP tank wrote " + lpTag + ", FluidTank " + oldTag);
+		FluidStack readBack = new FluidTank(5000).readFromNBT(registries, lpTag).getFluid();
+		helper.assertTrue(FluidStack.matches(fluid, readBack), "FluidTank read " + readBack + " from " + lpTag);
+		helper.assertTrue(new LPFluidTank(5000).writeToNBT(registries, new CompoundTag())
+				.equals(new FluidTank(5000).writeToNBT(registries, new CompoundTag())), "empty tank NBT differs");
+
+		CompoundTag oldContainer = (CompoundTag) fluid.save(registries, new CompoundTag());
+		CompoundTag lpContainer = SimpleServiceLocator.logisticsFluidManager.getFluidContainer(lpFluid).getItem().tag;
+		helper.assertTrue(oldContainer.equals(lpContainer), "container data " + lpContainer + " != " + oldContainer);
+		ItemStack oldItem = new ItemStack(LPItems.fluidContainer.get());
+		oldItem.set(DataComponents.CUSTOM_DATA, CustomData.of(oldContainer));
+		FluidIdentifierStack fromOldItem = SimpleServiceLocator.logisticsFluidManager
+				.getFluidFromContainer(logisticspipes.utils.item.ItemIdentifierStack.getFromStack(oldItem));
+		helper.assertTrue(fromOldItem != null && fromOldItem.getFluid() == lpFluid.getFluid() && fromOldItem.getAmount() == 1234,
+				"old container read as " + (fromOldItem == null ? null : fromOldItem.getFluid() + " x" + fromOldItem.getAmount()));
+
+		// the removed FluidStack encoding, kept here as the reference
+		// side tanks only: the reader sizes its cache to the 6 directions and never decodes slot 6
+		FluidStack[] oldCache = { null, null, fluid.copy(), null, new FluidStack(Fluids.LAVA, 77), null, null };
+		byte[] oldFluidBytes = LPDataIOWrapper.collectData(out -> {
+			java.util.BitSet bits = new java.util.BitSet();
+			for (int i = 0; i < oldCache.length; i++) {
+				bits.set(i, oldCache[i] != null && !oldCache[i].isEmpty());
+			}
+			out.writeBitSet(bits);
+			for (FluidStack fs : oldCache) {
+				if (fs != null && !fs.isEmpty()) {
+					out.writeUTF(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fs.getFluid()).toString());
+					out.writeInt(fs.getAmount());
+					CustomData data = fs.get(DataComponents.CUSTOM_DATA);
+					out.writeCompoundTag(data == null ? null : data.copyTag());
+				}
+			}
+		});
+		FluidIdentifierStack[] lpCache = new FluidIdentifierStack[7];
+		lpCache[2] = lpFluid.copy();
+		lpCache[4] = NeoForgeFluids.fromStack(new FluidStack(Fluids.LAVA, 77));
+		PipeFluidUpdate packet = new PipeFluidUpdate(0).setRenderCache(lpCache);
+		packet.setPosX(3).setPosY(4).setPosZ(5);
+		PipeFluidUpdate noFluid = new PipeFluidUpdate(0);
+		noFluid.setPosX(3).setPosY(4).setPosZ(5);
+		byte[] headerAndEmptyBits = LPDataIOWrapper.collectData(noFluid::writeData);
+		int emptyBits = LPDataIOWrapper.collectData(out -> out.writeBitSet(new java.util.BitSet())).length;
+		byte[] expected = java.util.Arrays.copyOf(headerAndEmptyBits, headerAndEmptyBits.length - emptyBits + oldFluidBytes.length);
+		System.arraycopy(oldFluidBytes, 0, expected, headerAndEmptyBits.length - emptyBits, oldFluidBytes.length);
+		helper.assertTrue(java.util.Arrays.equals(expected, LPDataIOWrapper.collectData(packet::writeData)), "PipeFluidUpdate bytes changed");
+		PipeFluidUpdate decoded = new PipeFluidUpdate(0);
+		LPDataIOWrapper.provideData(expected, decoded::readData);
+		byte[] rewrittenPacket = LPDataIOWrapper.collectData(decoded::writeData);
+		helper.assertTrue(java.util.Arrays.equals(expected, rewrittenPacket), "PipeFluidUpdate did not read the old bytes back, first difference at "
+				+ java.util.Arrays.mismatch(expected, rewrittenPacket));
 		helper.succeed();
 	}
 
@@ -483,7 +562,7 @@ public class LPGameTests {
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.appliedenergisticsModID, "fluid_storage_cell_1k")));
 		helper.assertTrue(driveInv.insertItem(0, storageCell, false).isEmpty(), "drive refused the fluid cell");
 
-		logisticspipes.utils.FluidIdentifier water = logisticspipes.utils.FluidIdentifier.get(
+		logisticspipes.utils.FluidIdentifier water = NeoForgeFluids.identify(
 				new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1));
 		helper.startSequence()
 				.thenWaitUntil(() -> helper.assertTrue(AE2Fluids.insertWater(helper.getBlockEntity(iface), 5000) == 5000, "network not ready"))
@@ -493,13 +572,13 @@ public class LPGameTests {
 					helper.assertTrue(util instanceof logisticspipes.interfaces.ISpecialTankUtil, "tank util " + util);
 					logisticspipes.interfaces.ISpecialTankAccessHandler handler = ((logisticspipes.interfaces.ISpecialTankUtil) util).getSpecialHandler();
 					helper.assertTrue(Long.valueOf(5000).equals(handler.getAvailableLiquid(tile).get(water)), "available " + handler.getAvailableLiquid(tile));
-					net.neoforged.neoforge.fluids.FluidStack simulated = handler.drainFrom(tile, water, 2000, false);
+					FluidIdentifierStack simulated = handler.drainFrom(tile, water, 2000, false);
 					helper.assertTrue(simulated != null && simulated.getAmount() == 2000, "simulated drain " + simulated);
 					helper.assertTrue(Long.valueOf(5000).equals(handler.getAvailableLiquid(tile).get(water)), "simulated drain removed fluid");
-					net.neoforged.neoforge.fluids.FluidStack drained = handler.drainFrom(tile, water, 2000, true);
-					helper.assertTrue(drained != null && drained.getFluid() == net.minecraft.world.level.material.Fluids.WATER && drained.getAmount() == 2000, "drain " + drained);
+					FluidIdentifierStack drained = handler.drainFrom(tile, water, 2000, true);
+					helper.assertTrue(drained != null && drained.getFluid() == water && drained.getAmount() == 2000, "drain " + drained);
 					helper.assertTrue(Long.valueOf(3000).equals(handler.getAvailableLiquid(tile).get(water)), "after drain " + handler.getAvailableLiquid(tile));
-					net.neoforged.neoforge.fluids.FluidStack tooMuch = handler.drainFrom(tile, water, 4000, true);
+					FluidIdentifierStack tooMuch = handler.drainFrom(tile, water, 4000, true);
 					helper.assertTrue(tooMuch != null && tooMuch.getAmount() == 3000, "over-drain " + tooMuch);
 				})
 				.thenSucceed();

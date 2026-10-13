@@ -8,8 +8,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-
 import logisticspipes.logisticspipes.IRoutedItem;
 import logisticspipes.logisticspipes.IRoutedItem.TransportMode;
 import logisticspipes.pipes.basic.fluid.FluidRoutedPipe;
@@ -52,13 +50,11 @@ public class PipeFluidInsertion extends FluidRoutedPipe {
 		}
 		PipeFluidTransportLogistics transport = (PipeFluidTransportLogistics) this.transport;
 		for (Direction dir : Direction.values()) {
-			FluidStack stack = transport.sideTanks[dir.ordinal()].getFluid();
-			if (stack == null) {
-				continue;
-			}
-			stack = stack.copy();
+			// an empty tank still runs the timers and asks for a reply with null, as before
+			FluidIdentifierStack stack = transport.sideTanks[dir.ordinal()].getFluid();
+			stack = stack == null ? null : stack.copy();
 
-			if (nextSendMax[dir.ordinal()] > 0 && stack.getAmount() < transport.sideTanks[dir.ordinal()].getCapacity()) {
+			if (nextSendMax[dir.ordinal()] > 0 && (stack == null ? 0 : stack.getAmount()) < transport.sideTanks[dir.ordinal()].getCapacity()) {
 				nextSendMax[dir.ordinal()]--;
 				continue;
 			}
@@ -67,7 +63,7 @@ public class PipeFluidInsertion extends FluidRoutedPipe {
 				continue;
 			}
 
-			Pair<Integer, FluidSinkReply> result = SimpleServiceLocator.logisticsFluidManager.getBestReply(FluidIdentifierStack.getFromStack(stack), getRouter(), tempJamList);
+			Pair<Integer, FluidSinkReply> result = SimpleServiceLocator.logisticsFluidManager.getBestReply(stack, getRouter(), tempJamList);
 			if (result == null || result.getValue2().sinkAmount <= 0) {
 				nextSendMax[dir.ordinal()] = 100;
 				nextSendMin[dir.ordinal()] = 10;
@@ -80,8 +76,8 @@ public class PipeFluidInsertion extends FluidRoutedPipe {
 				continue;
 			}
 
-			FluidStack toSend = transport.sideTanks[dir.ordinal()].drain(result.getValue2().getSinkAmountInt(), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-			ItemIdentifierStack liquidContainer = SimpleServiceLocator.logisticsFluidManager.getFluidContainer(FluidIdentifierStack.getFromStack(toSend));
+			FluidIdentifierStack toSend = transport.sideTanks[dir.ordinal()].drain(result.getValue2().getSinkAmountInt(), true);
+			ItemIdentifierStack liquidContainer = SimpleServiceLocator.logisticsFluidManager.getFluidContainer(toSend);
 			IRoutedItem routed = SimpleServiceLocator.routedItemHelper.createNewTravelItem(liquidContainer);
 			routed.setDestination(result.getValue1());
 			routed.setTransportMode(TransportMode.Passive);

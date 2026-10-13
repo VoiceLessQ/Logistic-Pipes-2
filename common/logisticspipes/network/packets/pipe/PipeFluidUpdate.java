@@ -6,8 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,6 +14,8 @@ import logisticspipes.network.abstractpackets.CoordinatesPacket;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.pipes.basic.LogisticsTileGenericPipe;
 import logisticspipes.transport.PipeFluidTransportLogistics;
+import logisticspipes.utils.FluidIdentifier;
+import logisticspipes.utils.FluidIdentifierStack;
 import logisticspipes.utils.StaticResolve;
 import network.rs485.logisticspipes.util.LPDataInput;
 import network.rs485.logisticspipes.util.LPDataOutput;
@@ -25,7 +25,7 @@ public class PipeFluidUpdate extends CoordinatesPacket {
 
 	@Getter(value = AccessLevel.PRIVATE)
 	@Setter
-	private FluidStack[] renderCache = new FluidStack[Direction.values().length];
+	private FluidIdentifierStack[] renderCache = new FluidIdentifierStack[Direction.values().length];
 	private BitSet bits = new BitSet();
 
 	public PipeFluidUpdate(int id) {
@@ -39,10 +39,9 @@ public class PipeFluidUpdate extends CoordinatesPacket {
 		for (int i = 0; i < renderCache.length; i++) {
 			if (bits.get(i)) {
 				net.minecraft.world.level.material.Fluid fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(ResourceLocation.tryParse(input.readUTF()));
-				FluidStack fs = new FluidStack(fluid, input.readInt());
-				net.minecraft.nbt.CompoundTag fluidTag = input.readCompoundTag();
-				if (fluidTag != null) logisticspipes.utils.item.StackTag.setTag(fs, fluidTag);
-				renderCache[i] = fs;
+				int amount = input.readInt();
+				// wire shape: id, amount, custom data only; other components never went over
+				renderCache[i] = new FluidIdentifierStack(FluidIdentifier.get(fluid, input.readCompoundTag(), null), amount);
 			}
 		}
 	}
@@ -54,11 +53,12 @@ public class PipeFluidUpdate extends CoordinatesPacket {
 			bits.set(i, renderCache[i] != null && !renderCache[i].isEmpty());
 		}
 		output.writeBitSet(bits);
-		for (FluidStack aRenderCache : renderCache) {
+		for (FluidIdentifierStack aRenderCache : renderCache) {
 			if (aRenderCache != null && !aRenderCache.isEmpty()) {
-				output.writeUTF(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(aRenderCache.getFluid()).toString());
+				FluidIdentifier fluid = aRenderCache.getFluid();
+				output.writeUTF(net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString());
 				output.writeInt(aRenderCache.getAmount());
-				output.writeCompoundTag(logisticspipes.utils.item.StackTag.getTag(aRenderCache));
+				output.writeCompoundTag(fluid.tag == null ? null : fluid.tag.copy());
 			}
 		}
 	}

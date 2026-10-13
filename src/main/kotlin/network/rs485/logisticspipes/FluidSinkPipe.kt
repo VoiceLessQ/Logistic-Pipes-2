@@ -78,7 +78,7 @@ abstract class FluidSinkPipe(
             var freeSpace = -onTheWay.toLong()
             for (pair in getAdjacentTanks(true)) {
                 val dir = pair.component1().direction
-                val tank = (transport as PipeFluidTransportLogistics).getIFluidHandler(dir)
+                val tank = (transport as PipeFluidTransportLogistics).sideTanks[dir.ordinal]
                 freeSpace += pair.component2().getFreeSpaceInsideTank(stack.fluid).toLong()
                 freeSpace += stack.fluid.getFreeSpaceInsideTank(tank).toLong()
                 if (freeSpace >= stack.amount) {

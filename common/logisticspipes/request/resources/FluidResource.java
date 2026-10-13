@@ -4,6 +4,7 @@ import java.util.Objects;
 import javax.annotation.Nonnull;
 
 import logisticspipes.interfaces.routing.IRequestFluid;
+import logisticspipes.platform.FluidPlatform;
 import logisticspipes.routing.IRouter;
 import logisticspipes.utils.FluidIdentifier;
 import logisticspipes.utils.item.ItemIdentifier;
@@ -104,7 +105,8 @@ public class FluidResource implements IResource {
 		}
 		builder.append(amount);
 		builder.append("mB ");
-		builder.append(liquid.makeFluidStack(0).getDisplayName().getString());
+		// amount 0 is an empty stack on NeoForge, so this has always shown the empty fluid's name
+		builder.append(FluidPlatform.INSTANCE.displayName(liquid.makeFluidIdentifierStack(0)).getString());
 		if (code != ColorCode.NONE) {
 			builder.append(ChatColor.WHITE);
 		}

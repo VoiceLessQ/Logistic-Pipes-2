@@ -989,10 +989,11 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		return this.subMultiBlock.stream().map(pos -> pos.getTileEntity(level));
 	}
 
+	/** The fluid transport whose side tank backs the fluid capability on that side, or null. */
 	@Nullable
-	public net.neoforged.neoforge.fluids.capability.IFluidHandler getFluidHandlerForSide(@Nullable Direction side) {
+	public logisticspipes.transport.PipeFluidTransportLogistics getFluidTransportForSide(@Nullable Direction side) {
 		if (side != null && pipe != null && pipe.transport instanceof logisticspipes.transport.PipeFluidTransportLogistics fluidTransport) {
-			return fluidTransport.getIFluidHandler(side);
+			return fluidTransport;
 		}
 		return null;
 	}

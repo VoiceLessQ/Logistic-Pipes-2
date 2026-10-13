@@ -254,7 +254,7 @@ public final class LPClientChecks {
 
 	/** Filled fluid container bakes the fluid's still sprite through the stencil, like LP1. */
 	private static void checkFluidContainerModel(Minecraft mc) {
-		var water = logisticspipes.utils.FluidIdentifierStack.getFromStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000));
+		var water = logisticspipes.platform.neoforge.NeoForgeFluids.fromStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000));
 		net.minecraft.world.item.ItemStack filled = logisticspipes.proxy.SimpleServiceLocator.logisticsFluidManager.getFluidContainer(water).makeNormalStack();
 		net.minecraft.world.item.ItemStack empty = new net.minecraft.world.item.ItemStack(logisticspipes.LPItems.fluidContainer.get());
 		String filledTex = mc.getItemRenderer().getModel(filled, mc.level, mc.player, 0).getParticleIcon().contents().name().getPath();
@@ -1110,7 +1110,7 @@ public final class LPClientChecks {
 			candidate.setAccessible(true);
 			List<?> list = (List<?>) candidate.get(popupHost.getSubGui());
 			size = list.size();
-			var waterId = logisticspipes.utils.FluidIdentifier.get(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000)).getItemIdentifier();
+			var waterId = logisticspipes.platform.neoforge.NeoForgeFluids.identify(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000)).getItemIdentifier();
 			water = list.stream().anyMatch(o -> ((logisticspipes.utils.item.ItemIdentifierStack) o).getItem().equals(waterId));
 		}
 		result("fluidPicker.opens", open && water, "open=" + open + " fluids=" + size + " water=" + water);

@@ -12,14 +12,13 @@ import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-
 import logisticspipes.LPItems;
 import logisticspipes.interfaces.routing.IFluidSink;
 import logisticspipes.interfaces.routing.IProvideFluids;
 import logisticspipes.items.LogisticsFluidContainer;
 import logisticspipes.pipefxhandlers.Particles;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
+import logisticspipes.platform.FluidPlatform;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.routing.ExitRoute;
 import logisticspipes.routing.IRouter;
@@ -60,9 +59,8 @@ public class LogisticsFluidManager implements ILogisticsFluidManager {
 	@Override
 	public ItemIdentifierStack getFluidContainer(FluidIdentifierStack stack) {
 		ItemStack item = new ItemStack(LPItems.fluidContainer.get(), 1);
-		FluidStack fluid = stack.makeFluidStack();
-		if (fluid.isEmpty()) return ItemIdentifierStack.getFromStack(item);
-		CompoundTag nbt = (CompoundTag) fluid.save(logisticspipes.utils.RegistryAccessUtil.registries(), new CompoundTag());
+		if (stack.isEmpty()) return ItemIdentifierStack.getFromStack(item);
+		CompoundTag nbt = FluidPlatform.INSTANCE.saveFluid(logisticspipes.utils.RegistryAccessUtil.registries(), stack);
 		logisticspipes.utils.item.StackTag.setTag(item, nbt);
 		return ItemIdentifierStack.getFromStack(item);
 	}
@@ -71,7 +69,7 @@ public class LogisticsFluidManager implements ILogisticsFluidManager {
 	public FluidIdentifierStack getFluidFromContainer(ItemIdentifierStack stack) {
 		ItemStack itemStack = stack.makeNormalStack();
 		if (itemStack.getItem() instanceof LogisticsFluidContainer && stack.getItem().tag != null) {
-			return FluidIdentifierStack.getFromStack(FluidStack.parseOptional(logisticspipes.utils.RegistryAccessUtil.registries(), stack.getItem().tag));
+			return FluidPlatform.INSTANCE.loadFluid(logisticspipes.utils.RegistryAccessUtil.registries(), stack.getItem().tag);
 		}
 		return null;
 	}

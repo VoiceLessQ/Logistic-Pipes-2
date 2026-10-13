@@ -59,7 +59,7 @@ public final class NeoForgeFluidContainerModel {
 	private static int getFluidColor(@Nonnull ItemStack stack) {
 		FluidIdentifier ident = FluidIdentifier.get(stack);
 		if (ident == null) return 0xFFFFFFFF;
-		return IClientFluidTypeExtensions.of(ident.getFluid()).getTintColor(ident.makeFluidStack(1000));
+		return IClientFluidTypeExtensions.of(ident.getFluid()).getTintColor(logisticspipes.platform.neoforge.NeoForgeFluids.toStack(ident, 1000));
 	}
 
 	private static class Loader implements IGeometryLoader<Geometry> {

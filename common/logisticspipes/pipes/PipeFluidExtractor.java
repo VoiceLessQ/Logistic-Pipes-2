@@ -4,8 +4,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-
 import logisticspipes.interfaces.ITankUtil;
 import logisticspipes.textures.Textures;
 import logisticspipes.textures.Textures.TextureType;
@@ -35,7 +33,7 @@ public class PipeFluidExtractor extends PipeFluidInsertion {
 
 	private void extractFrom(ITankUtil container, Direction side) {
 		int sideID = side.ordinal();
-		FluidStack contained = ((PipeFluidTransportLogistics) transport).getFluidInSideTank(side);
+		FluidIdentifierStack contained = ((PipeFluidTransportLogistics) transport).getFluidInSideTank(side);
 		int amountMissing = ((PipeFluidTransportLogistics) transport).getSideCapacity() - (contained != null && !contained.isEmpty() ? contained.getAmount() : 0);
 		if (liquidToExtract[sideID] < Math.min(PipeFluidExtractor.flowRate, amountMissing)) {
 			if (this.useEnergy(PipeFluidExtractor.energyPerFlow)) {
@@ -46,7 +44,7 @@ public class PipeFluidExtractor extends PipeFluidInsertion {
 
 		int inserted = 0;
 		if (extracted != null) {
-			inserted = ((PipeFluidTransportLogistics) transport).fill(side, extracted.makeFluidStack(), true);
+			inserted = ((PipeFluidTransportLogistics) transport).fill(side, extracted, true);
 			container.drain(inserted, true);
 		}
 		liquidToExtract[sideID] -= inserted;

@@ -23,7 +23,9 @@ import appeng.api.storage.MEStorage;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 
 import logisticspipes.interfaces.ISpecialTankAccessHandler;
+import logisticspipes.platform.neoforge.NeoForgeFluids;
 import logisticspipes.utils.FluidIdentifier;
+import logisticspipes.utils.FluidIdentifierStack;
 
 public class AETankHandler implements ISpecialTankAccessHandler {
 
@@ -64,16 +66,16 @@ public class AETankHandler implements ISpecialTankAccessHandler {
 		}
 		for (Object2LongMap.Entry<AEKey> entry : storage.getAvailableStacks()) {
 			if (entry.getKey() instanceof AEFluidKey key) {
-				map.merge(FluidIdentifier.get(key.toStack(1)), entry.getLongValue(), Long::sum);
+				map.merge(NeoForgeFluids.identify(key.toStack(1)), entry.getLongValue(), Long::sum);
 			}
 		}
 		return map;
 	}
 
 	@Override
-	public FluidStack drainFrom(BlockEntity tile, FluidIdentifier ident, Integer amount, boolean drain) {
+	public FluidIdentifierStack drainFrom(BlockEntity tile, FluidIdentifier ident, Integer amount, boolean drain) {
 		MEStorage storage = getStorage(tile);
-		FluidStack wanted = ident.makeFluidStack(amount);
+		FluidStack wanted = NeoForgeFluids.toStack(ident, amount);
 		if (storage == null || wanted == null || wanted.isEmpty()) {
 			return null;
 		}
@@ -82,7 +84,7 @@ public class AETankHandler implements ISpecialTankAccessHandler {
 		if (extracted <= 0) {
 			return null;
 		}
-		return key.toStack((int) Math.min(extracted, Integer.MAX_VALUE));
+		return NeoForgeFluids.fromStack(key.toStack((int) Math.min(extracted, Integer.MAX_VALUE)));
 	}
 
 	// the grid pivot stands in for every interface on one network

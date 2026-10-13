@@ -1,7 +1,5 @@
 package logisticspipes.utils;
 
-import net.neoforged.neoforge.fluids.FluidStack;
-
 import logisticspipes.utils.item.ItemIdentifierStack;
 
 public class FluidIdentifierStack implements Comparable<FluidIdentifierStack> {
@@ -13,13 +11,6 @@ public class FluidIdentifierStack implements Comparable<FluidIdentifierStack> {
 	public FluidIdentifierStack(FluidIdentifier fluid, int milliBuckets) {
 		_fluid = fluid;
 		setAmount(milliBuckets);
-	}
-
-	public static FluidIdentifierStack getFromStack(FluidStack stack) {
-		if (stack == null || stack.isEmpty()) return null;
-		FluidIdentifier fluid = FluidIdentifier.get(stack);
-		if (fluid == null) return null;
-		return new FluidIdentifierStack(fluid, stack.getAmount());
 	}
 
 	public static FluidIdentifierStack getFromStack(ItemIdentifierStack stack) {
@@ -51,8 +42,17 @@ public class FluidIdentifierStack implements Comparable<FluidIdentifierStack> {
 		this.milliBuckets += milliBuckets;
 	}
 
-	public FluidStack makeFluidStack() {
-		return _fluid.makeFluidStack(milliBuckets);
+	/** Same rule as a loader fluid stack: no amount or the empty fluid. */
+	public boolean isEmpty() {
+		return milliBuckets <= 0 || _fluid.isEmptyFluid();
+	}
+
+	public FluidIdentifierStack copy() {
+		return new FluidIdentifierStack(_fluid, milliBuckets);
+	}
+
+	public FluidIdentifierStack copyWithAmount(int milliBuckets) {
+		return new FluidIdentifierStack(_fluid, milliBuckets);
 	}
 
 	@Override

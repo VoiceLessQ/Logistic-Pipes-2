@@ -10,28 +10,21 @@ import java.util.Random;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.stream.IntStream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.nbt.CompoundTag;
-
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
 import lombok.AllArgsConstructor;
 
 import logisticspipes.asm.addinfo.IAddInfo;
 import logisticspipes.asm.addinfo.IAddInfoProvider;
+import logisticspipes.platform.FluidPlatform;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.proxy.computers.interfaces.ILPCCTypeHolder;
 import logisticspipes.utils.item.ItemIdentifier;
@@ -193,15 +186,6 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 		return (unknownFluid);
 	}
 
-	public static FluidIdentifier get(FluidStack stack) {
-		if (stack == null) {
-			return null;
-		}
-		// FluidStack is final on NeoForge 1.21; the ASM add-info cache path is gone.
-		DataComponentPatch components = stack.getComponentsPatch().forget(type -> type == DataComponents.CUSTOM_DATA);
-		return FluidIdentifier.get(stack.getFluid(), logisticspipes.utils.item.StackTag.getTag(stack), components, null);
-	}
-
 	public static FluidIdentifier get(ItemIdentifier stack) {
 		return FluidIdentifier.get(stack.makeStack(1));
 	}
@@ -211,31 +195,11 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 	}
 
 	public static FluidIdentifier get(ItemIdentifierStack stack) {
-		FluidStack f = null;
 		FluidIdentifierStack fstack = SimpleServiceLocator.logisticsFluidManager.getFluidFromContainer(stack);
-		if (fstack != null) {
-			f = fstack.makeFluidStack();
+		if (fstack == null) {
+			fstack = FluidPlatform.INSTANCE.fluidInItem(stack.unsafeMakeNormalStack());
 		}
-		if (f == null) {
-			ItemStack itemStack = stack.unsafeMakeNormalStack();
-			IFluidHandlerItem capability = itemStack.getCapability(Capabilities.FluidHandler.ITEM);
-			if (capability != null) {
-				{
-					f = IntStream.range(0, capability.getTanks())
-							.mapToObj(capability::getFluidInTank)
-							.filter(s -> !s.isEmpty())
-							.findFirst()
-							.orElse(null);
-				}
-			}
-		}
-		if (f == null) {
-			f = FluidUtil.getFluidContained(stack.unsafeMakeNormalStack()).orElse(null);
-		}
-		if (f == null) {
-			return null;
-		}
-		return FluidIdentifier.get(f);
+		return fstack == null ? null : fstack.getFluid();
 	}
 
 	private static FluidIdentifier get(Fluid fluid) {
@@ -258,14 +222,6 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 		return name;
 	}
 
-	public FluidStack makeFluidStack(int amount) {
-		// In 1.20, FluidStack(Fluid, int, CompoundTag) was removed — use setTag()
-		FluidStack fs = new FluidStack(getFluid(), amount);
-		if (tag != null) logisticspipes.utils.item.StackTag.setTag(fs, tag.copy());
-		if (components != null) fs.applyComponents(components);
-		return fs;
-	}
-
 	public FluidIdentifierStack makeFluidIdentifierStack(int amount) {
 		//FluidStack constructor does the tag.copy(), so this is safe
 		return new FluidIdentifierStack(this, amount);
@@ -275,13 +231,15 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 		return net.minecraft.core.registries.BuiltInRegistries.FLUID.get(ResourceLocation.tryParse(fluidID));
 	}
 
-	public int getFreeSpaceInsideTank(IFluidHandler tank) {
-		FluidStack liquid = tank.getFluidInTank(0);
-		if (liquid == null || liquid.getFluid() == null) {
-			return tank.getTankCapacity(0);
-		}
-		if (FluidIdentifier.get(liquid).equals(this)) {
-			return tank.getTankCapacity(0) - liquid.getAmount();
+	public boolean isEmptyFluid() {
+		return getFluid() == Fluids.EMPTY;
+	}
+
+	// an empty tank never matched here: its fluid read as minecraft:empty
+	public int getFreeSpaceInsideTank(LPFluidTank tank) {
+		FluidIdentifierStack liquid = tank.getFluid();
+		if (liquid != null && liquid.getFluid().equals(this)) {
+			return tank.getCapacity() - liquid.getAmount();
 		}
 		return 0;
 	}

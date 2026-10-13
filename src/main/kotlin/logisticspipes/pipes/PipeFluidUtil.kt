@@ -40,16 +40,13 @@ package logisticspipes.pipes
 import logisticspipes.interfaces.ISpecialTankAccessHandler
 import logisticspipes.interfaces.ITankUtil
 import logisticspipes.pipes.basic.fluid.FluidRoutedPipe
+import logisticspipes.platform.FluidPlatform
 import logisticspipes.proxy.SimpleServiceLocator
 import logisticspipes.utils.FluidIdentifier
-import logisticspipes.utils.FluidIdentifierStack
-import logisticspipes.utils.SpecialTankUtil
-import logisticspipes.utils.TankUtil
 import logisticspipes.utils.item.ItemIdentifierStack
 import logisticspipes.utils.tuples.Pair
 import net.minecraft.core.Direction
 import net.minecraft.world.level.block.entity.BlockEntity
-import net.neoforged.neoforge.capabilities.Capabilities
 import network.rs485.logisticspipes.connection.getTankUtil
 
 object PipeFluidUtil {
@@ -58,17 +55,11 @@ object PipeFluidUtil {
         if (SimpleServiceLocator.specialTankHandler.hasHandlerFor(tile)) {
             val handler = SimpleServiceLocator.specialTankHandler.getTankHandlerFor(tile)
             if (handler is ISpecialTankAccessHandler && tile != null) {
-                val fluidHandler = tile.level?.getCapability(Capabilities.FluidHandler.BLOCK, tile.blockPos, dirOnEntity)
-                if (fluidHandler != null) {
-                    return SpecialTankUtil(fluidHandler, tile, handler)
-                }
+                FluidPlatform.INSTANCE.specialTankAt(tile, dirOnEntity, handler)?.let { return it }
             }
         }
         if (tile != null) {
-            val fluidHandler = tile.level?.getCapability(Capabilities.FluidHandler.BLOCK, tile.blockPos, dirOnEntity)
-            if (fluidHandler != null) {
-                return TankUtil(fluidHandler)
-            }
+            tile.level?.let { FluidPlatform.INSTANCE.tankAt(it, tile.blockPos, dirOnEntity) }?.let { return it }
         }
         return null
     }
@@ -88,7 +79,6 @@ object PipeFluidUtil {
         val fluidIdentStacks = getAdjacentTanks(false)
             .flatMap { (_, util) ->
                 util.tanks().toList()
-                    .mapNotNull { stack -> FluidIdentifierStack.getFromStack(stack) }
             }
         val distinctionSet = HashSet<FluidIdentifier>()
         val outputList = ArrayList<ItemIdentifierStack>()

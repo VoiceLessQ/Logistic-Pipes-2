@@ -35,22 +35,4 @@ public final class StackTag {
 			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		}
 	}
-
-	public static boolean hasTag(net.neoforged.neoforge.fluids.FluidStack stack) {
-		return !stack.isEmpty() && stack.has(DataComponents.CUSTOM_DATA);
-	}
-
-	@Nullable
-	public static CompoundTag getTag(net.neoforged.neoforge.fluids.FluidStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		return data == null ? null : data.copyTag();
-	}
-
-	public static void setTag(net.neoforged.neoforge.fluids.FluidStack stack, @Nullable CompoundTag tag) {
-		if (tag == null || tag.isEmpty()) {
-			stack.remove(DataComponents.CUSTOM_DATA);
-		} else {
-			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-		}
-	}
 }
