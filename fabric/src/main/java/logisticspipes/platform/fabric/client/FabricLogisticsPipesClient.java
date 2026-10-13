@@ -9,6 +9,7 @@ public final class FabricLogisticsPipesClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		FabricClientNetworking.register();
 		FabricClientEvents.registerModBus();
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> FabricCommonEvents.setup());
 	}

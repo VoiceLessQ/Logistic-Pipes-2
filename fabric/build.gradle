@@ -36,7 +36,6 @@ sourceSets {
 
 loom {
     accessWidenerPath = file('src/main/resources/logisticspipes.accesswidener')
-    mixin.defaultRefmapName = 'logisticspipes.refmap.json'
 
     mods {
         logisticspipes {

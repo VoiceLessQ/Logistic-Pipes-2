@@ -18,7 +18,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["logisticspipes.platform.fabric.FabricLogisticsPipes"],
-    "client": ["logisticspipes.platform.fabric.client.FabricLogisticsPipesClient"]
+    "client": ["logisticspipes.platform.fabric.client.FabricLogisticsPipesClient"],
+    "server": ["logisticspipes.platform.fabric.FabricLogisticsPipesServer"]
   },
   "mixins": ["logisticspipes.mixins.json", "logisticspipes.client.mixins.json"],
   "accessWidener": "logisticspipes.accesswidener",
