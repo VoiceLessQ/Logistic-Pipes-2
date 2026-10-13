@@ -388,6 +388,26 @@ public class LPGameTests {
 	}
 
 	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsOneItemWithoutUpgrades(GameTestHelper helper) {
+		SharedGameTests.craftingExtractsPerAction(helper, "", 64, 1);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsEightWithThreeItemUpgrades(GameTestHelper helper) {
+		SharedGameTests.craftingExtractsPerAction(helper, "{index:0,id:\"logisticspipes:upgrade_item_extraction\",count:3}", 64, 8);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsOneStackWithSevenItemUpgrades(GameTestHelper helper) {
+		SharedGameTests.craftingExtractsPerAction(helper, "{index:0,id:\"logisticspipes:upgrade_item_extraction\",count:7}", 128, 64);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsTwoStacksWithStackUpgrade(GameTestHelper helper) {
+		SharedGameTests.craftingExtractsPerAction(helper, "{index:0,id:\"logisticspipes:upgrade_item_extraction\",count:7},{index:1,id:\"logisticspipes:upgrade_item_stack_extraction\",count:1}", 128, 128);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
 	public static void craftingCleanupEmptiesMachine(GameTestHelper helper) {
 		SharedGameTests.craftingCleanupEmptiesMachine(helper);
 	}

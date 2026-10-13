@@ -773,6 +773,19 @@ public final class SharedGameTests {
 		return commands;
 	}
 
+	public static List<String> craftingExtraction(String upgrades, int planks) {
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:oak_log\",count:" + planks / 4 + "}"));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:oak_planks\",count:64},{Slot:1b,id:\"minecraft:oak_planks\",count:64}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",upgradeManager:{UpgradeInventory_items:[" + upgrades + "]},dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",count:1},{index:9,id:\"minecraft:oak_planks\",count:4}]}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~3 " + TRANSPORT,
+				"setblock ~7 ~ ~3 " + TRANSPORT,
+				"setblock ~8 ~ ~2 chest",
+				"setblock ~8 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:oak_planks\",count:64}" + (planks > 64 ? ",{index:1,id:\"minecraft:oak_planks\",count:" + (planks - 64) + "}" : "") + "]}"));
+		return commands;
+	}
+
 	public static List<String> fluidSupply(int amount) {
 		return List.of(
 				"setblock ~ ~ ~2 enchanting_table",
@@ -869,6 +882,22 @@ public final class SharedGameTests {
 			assertCount(helper, machine, Items.GRAVEL, 0);
 			assertCount(helper, LEFTOVERS, Items.COBBLESTONE, 5);
 			assertCount(helper, LEFTOVERS, Items.GRAVEL, 2);
+		});
+	}
+
+	public static void craftingExtractsPerAction(GameTestHelper helper, String upgrades, int planks, int expected) {
+		buildStation(helper, craftingExtraction(upgrades, planks));
+		BlockPos machine = new BlockPos(4, 1, 1);
+		int[] last = {128};
+		int[] firstAction = {0};
+		helper.onEachTick(() -> {
+			int now = countIn(helper, machine, Items.OAK_PLANKS);
+			if (firstAction[0] == 0 && now < last[0]) firstAction[0] = last[0] - now;
+			last[0] = now;
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(firstAction[0] > 0, "crafter has not extracted yet");
+			helper.assertTrue(firstAction[0] == expected, "first action took " + firstAction[0] + " planks, expected " + expected);
 		});
 	}
 
