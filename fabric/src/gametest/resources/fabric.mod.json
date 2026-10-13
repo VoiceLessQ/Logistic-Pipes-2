@@ -6,6 +6,9 @@
   "license": "MMPL-1.0.1",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "logisticspipes.gametest.FabricTestTanks"
+    ],
     "fabric-gametest": [
       "logisticspipes.gametest.FabricGameTests"
     ],

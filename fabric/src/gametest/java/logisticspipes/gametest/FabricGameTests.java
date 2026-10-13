@@ -115,6 +115,26 @@ public class FabricGameTests {
 		SharedGameTests.chassisCraftsTwoRecipesInOneMachine(helper);
 	}
 
+	@GameTest(template = STATION, timeoutTicks = 1200)
+	public void craftingSendsToSatellite(GameTestHelper helper) {
+		SharedGameTests.craftingSendsToSatellite(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void craftingCleanupEmptiesMachine(GameTestHelper helper) {
+		SharedGameTests.craftingCleanupEmptiesMachine(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 1200)
+	public void fluidSupplierFillsTank(GameTestHelper helper) {
+		SharedGameTests.fluidSupplierFillsTank(helper, FabricTestTanks.INSTANCE);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 400)
+	public void routedPipeNeededEveryFiftyBlocks(GameTestHelper helper) {
+		SharedGameTests.routedPipeNeededEveryFiftyBlocks(helper);
+	}
+
 	@GameTest(template = EMPTY)
 	public void computerFindsPipePeripheral(GameTestHelper helper) {
 		if (!FabricLoader.getInstance().isModLoaded(LPConstants.computerCraftModID)) {

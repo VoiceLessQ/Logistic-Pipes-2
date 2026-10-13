@@ -748,6 +748,43 @@ public final class SharedGameTests {
 		return commands;
 	}
 
+	public static final String SATELLITE_ID = "6c7a3f1e-2b4d-4e8a-9c1f-5d3b7a9e0f21";
+
+	public static List<String> satelliteCrafting(String satellite) {
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:oak_planks\",count:2},{Slot:1b,id:\"minecraft:stick\",count:1}"));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:1,id:\"minecraft:oak_planks\",count:1},{index:4,id:\"minecraft:oak_planks\",count:1},{index:7,id:\"minecraft:stick\",count:1}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",satelliteUUID:\"" + satellite + "\",dummyInvitemsCount:11,dummyInvitems:[{index:1,id:\"minecraft:oak_planks\",count:1},{index:4,id:\"minecraft:oak_planks\",count:1},{index:7,id:\"minecraft:stick\",count:1},{index:9,id:\"minecraft:wooden_sword\",count:1}]}",
+				"setblock ~5 ~ ~2 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_satellite\",routerId:\"" + SATELLITE_ID + "\",satellitePipeName:\"1\"}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~3 " + TRANSPORT,
+				"setblock ~7 ~ ~3 " + TRANSPORT,
+				"setblock ~8 ~ ~2 chest",
+				"setblock ~8 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:wooden_sword\",count:1}]}"));
+		return commands;
+	}
+
+	public static List<String> craftingCleanup(String upgrades) {
+		List<String> commands = new ArrayList<>(storageHead(""));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:5},{Slot:1b,id:\"minecraft:gravel\",count:2}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",upgradeManager:{UpgradeInventory_items:[" + upgrades + "]},dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",count:1},{index:9,id:\"minecraft:oak_planks\",count:4}]}",
+				"setblock ~4 ~ ~4 logisticspipes:power_junction"));
+		return commands;
+	}
+
+	public static List<String> fluidSupply(int amount) {
+		return List.of(
+				"setblock ~ ~ ~2 enchanting_table",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_provider\"}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + TRANSPORT,
+				"setblock ~3 ~ ~2 enchanting_table",
+				"setblock ~3 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_supplier_mk2\",amount:" + amount + ",items:[{index:0,id:\"minecraft:water_bucket\",count:1}]}");
+	}
+
 	public static void buildStation(GameTestHelper helper, List<String> commands) {
 		ServerLevel level = helper.getLevel();
 		CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPermission(4).withSuppressedOutput()
@@ -812,6 +849,74 @@ public final class SharedGameTests {
 			int rawGold = countIn(helper, STORAGE, Items.RAW_GOLD) + countIn(helper, LEFTOVERS, Items.RAW_GOLD);
 			helper.assertTrue(rawIron == 1 && rawGold == 1, "raw iron left " + rawIron + ", raw gold left " + rawGold + ", expected 1 each");
 		});
+	}
+
+	public static void craftingSendsToSatellite(GameTestHelper helper) {
+		buildStation(helper, satelliteCrafting(SATELLITE_ID));
+		BlockPos outbox = new BlockPos(8, 1, 1);
+		helper.succeedWhen(() -> {
+			assertCount(helper, outbox, Items.WOODEN_SWORD, 1);
+			assertCount(helper, STORAGE, Items.OAK_PLANKS, 0);
+			assertCount(helper, STORAGE, Items.STICK, 0);
+		});
+	}
+
+	public static void craftingCleanupEmptiesMachine(GameTestHelper helper) {
+		buildStation(helper, craftingCleanup("{index:0,id:\"logisticspipes:upgrade_crafting_cleanup\",count:1}"));
+		BlockPos machine = new BlockPos(4, 1, 1);
+		helper.succeedWhen(() -> {
+			assertCount(helper, machine, Items.COBBLESTONE, 0);
+			assertCount(helper, machine, Items.GRAVEL, 0);
+			assertCount(helper, LEFTOVERS, Items.COBBLESTONE, 5);
+			assertCount(helper, LEFTOVERS, Items.GRAVEL, 2);
+		});
+	}
+
+	public static void fluidSupplierFillsTank(GameTestHelper helper, TestTanks tanks) {
+		buildStation(helper, fluidSupply(1000));
+		BlockPos source = new BlockPos(0, 1, 1);
+		BlockPos target = new BlockPos(3, 1, 1);
+		tanks.fillWater(helper, source, 1500);
+		helper.succeedWhen(() -> {
+			int left = tanks.water(helper, source);
+			int stocked = tanks.water(helper, target);
+			helper.assertTrue(stocked == 1000 && left == 500, "target has " + stocked + " mB, source has " + left + " mB, expected 1000 and 500");
+		});
+	}
+
+	public static void routedPipeNeededEveryFiftyBlocks(GameTestHelper helper) {
+		CoreRoutedPipe shortStart = pipeLine(helper, 0, 41, -1);
+		CoreRoutedPipe shortEnd = routedAt(helper, new BlockPos(41, 1, 0));
+		CoreRoutedPipe longStart = pipeLine(helper, 2, 59, -1);
+		CoreRoutedPipe longEnd = routedAt(helper, new BlockPos(59, 1, 2));
+		CoreRoutedPipe relayStart = pipeLine(helper, 4, 59, 30);
+		CoreRoutedPipe relayEnd = routedAt(helper, new BlockPos(59, 1, 4));
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					helper.assertTrue(routes(shortStart, shortEnd), "41 blocks apart: no route");
+					helper.assertTrue(routes(relayStart, relayEnd), "59 blocks apart with a relay: no route");
+				})
+				.thenIdle(40)
+				.thenExecute(() -> helper.assertFalse(routes(longStart, longEnd), "59 blocks apart without a relay: routed"))
+				.thenSucceed();
+	}
+
+	private static CoreRoutedPipe pipeLine(GameTestHelper helper, int z, int end, int relay) {
+		for (int x = 1; x < end; x++) {
+			placePipeAt(helper, new BlockPos(x, 1, z), x == relay ? LPItems.pipeBasic.get() : logisticspipes.LPRegistries.PIPE_UNROUTED.get());
+		}
+		placePipeAt(helper, new BlockPos(end, 1, z), LPItems.pipeBasic.get());
+		return (CoreRoutedPipe) placePipeAt(helper, new BlockPos(0, 1, z), LPItems.pipeBasic.get()).pipe;
+	}
+
+	private static CoreRoutedPipe routedAt(GameTestHelper helper, BlockPos pos) {
+		return (CoreRoutedPipe) ((LogisticsTileGenericPipe) helper.getBlockEntity(pos)).pipe;
+	}
+
+	private static boolean routes(CoreRoutedPipe from, CoreRoutedPipe to) {
+		List<List<logisticspipes.routing.ExitRoute>> table = from.getRouter().getRouteTable();
+		int id = to.getRouter().getSimpleID();
+		return id < table.size() && table.get(id) != null && !table.get(id).isEmpty();
 	}
 
 	private static String tagDiff(CompoundTag a, CompoundTag b) {

@@ -382,6 +382,26 @@ public class LPGameTests {
 		SharedGameTests.chassisCraftsTwoRecipesInOneMachine(helper);
 	}
 
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void craftingSendsToSatellite(GameTestHelper helper) {
+		SharedGameTests.craftingSendsToSatellite(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingCleanupEmptiesMachine(GameTestHelper helper) {
+		SharedGameTests.craftingCleanupEmptiesMachine(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void fluidSupplierFillsTank(GameTestHelper helper) {
+		SharedGameTests.fluidSupplierFillsTank(helper, NeoForgeTestTanks.INSTANCE);
+	}
+
+	@GameTest(template = "long", timeoutTicks = 400)
+	public static void routedPipeNeededEveryFiftyBlocks(GameTestHelper helper) {
+		SharedGameTests.routedPipeNeededEveryFiftyBlocks(helper);
+	}
+
 	@GameTest(template = "empty")
 	public static void computerFindsPipePeripheral(GameTestHelper helper) {
 		if (!net.neoforged.fml.ModList.get().isLoaded(LPConstants.computerCraftModID)) {
