@@ -17,6 +17,7 @@ pluginManagement {
         id 'io.freefair.lombok'                        version "${props.lombok_plugin_version}"
         id 'com.gradleup.shadow'                       version "${props.shadow_version}"
         id 'fabric-loom'                               version "${props.loom_version}"
+        id 'io.github.pacifistmc.forgix'               version "${props.forgix_version}"
     }
 }
 

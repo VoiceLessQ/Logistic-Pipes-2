@@ -1,4 +1,64 @@
+plugins {
+    id 'io.github.pacifistmc.forgix'
+}
+
 tasks.named('wrapper') {
     gradleVersion    = '8.14.4'
     distributionType = Wrapper.DistributionType.ALL
+}
+
+evaluationDependsOn(':neoforge')
+evaluationDependsOn(':fabric')
+
+forgix {
+    silence = true
+    autoRun = false
+    archiveClassifier = 'universal'
+    archiveVersion = project(':neoforge').version.toString()
+    destinationDirectory = layout.projectDirectory.dir('build/libs')
+
+    fabric {
+        inputJar.set(project(':fabric').tasks.named('remapJar').flatMap { it.archiveFile })
+    }
+    neoforge {
+        inputJar.set(project(':neoforge').tasks.named('shadowJar').flatMap { it.archiveFile })
+    }
+}
+
+def forgixInputs = [
+    fabric  : project(':fabric').tasks.named('remapJar').flatMap { it.archiveFile },
+    neoforge: project(':neoforge').tasks.named('shadowJar').flatMap { it.archiveFile },
+]
+
+tasks.named('mergeJars') {
+    doLast {
+        def jar = archiveFile.get().asFile.toPath()
+        java.nio.file.FileSystems.newFileSystem(jar).withCloseable { fs ->
+            def servicesDir = fs.getPath('META-INF/services')
+            if (java.nio.file.Files.exists(servicesDir)) {
+                java.nio.file.Files.list(servicesDir).withCloseable { it.toList() }.each { java.nio.file.Files.delete(it) }
+            } else {
+                java.nio.file.Files.createDirectories(servicesDir)
+            }
+            forgixInputs.each { loader, input ->
+                def resolve = { String name ->
+                    def renamed = "${name}_${loader}"
+                    java.nio.file.Files.exists(fs.getPath(renamed.replace('.', '/') + '.class')) ? renamed : name
+                }
+                new java.util.zip.ZipFile(input.get().asFile).withCloseable { zip ->
+                    zip.entries().toList().findAll { !it.directory && it.name.startsWith('META-INF/services/') }.each { entry ->
+                        def service = entry.name.substring('META-INF/services/'.length())
+                        def target = servicesDir.resolve(resolve(service))
+                        if (java.nio.file.Files.exists(target)) {
+                            throw new GradleException("Service file ${target} produced by more than one loader")
+                        }
+                        def lines = zip.getInputStream(entry).getText('UTF-8').readLines()
+                            .collect { it.trim() }.findAll { it && !it.startsWith('#') }
+                            .collect { resolve(it) }
+                        java.nio.file.Files.write(target, (lines.join('\n') + '\n').getBytes('UTF-8'))
+                    }
+                }
+            }
+        }
+    }
 }
