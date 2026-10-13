@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -21,6 +23,7 @@ import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.proxy.object3d.interfaces.TextureTransformation;
 
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class LogisticsNewPipeModel {
 
 	private static final ResourceLocation BASE_TEXTURE = ResourceLocation.fromNamespaceAndPath("logisticspipes", "blocks/blank_pipe");

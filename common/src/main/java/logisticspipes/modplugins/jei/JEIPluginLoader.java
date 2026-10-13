@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -33,6 +35,7 @@ public class JEIPluginLoader {
     }
 
     @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void showRecipe(@Nonnull ItemStack stack) {
         if (jeiRuntime == null || stack.isEmpty()) return;
         IFocusFactory focusFactory = jeiRuntime.getJeiHelpers().getFocusFactory();
@@ -42,6 +45,7 @@ public class JEIPluginLoader {
 
     /** JEI's tooltip plus mod name for the HUD block info panel (LP1 asked NEI); empty without JEI. */
     @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static List<Component> getInfo(@Nonnull ItemStack stack) {
         if (jeiRuntime == null || stack.isEmpty()) return Collections.emptyList();
         IIngredientManager manager = jeiRuntime.getIngredientManager();

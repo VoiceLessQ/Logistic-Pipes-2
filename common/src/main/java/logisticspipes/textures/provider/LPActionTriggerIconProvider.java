@@ -4,6 +4,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas; // was TextureAtlas
 import net.minecraft.resources.ResourceLocation;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -21,6 +23,7 @@ public class LPActionTriggerIconProvider implements IIconProvider {
 	public static int actionRobotRoutingIconIndex = 6;
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	private TextureAtlasSprite[] icons;
 
 	public LPActionTriggerIconProvider() {
@@ -31,6 +34,7 @@ public class LPActionTriggerIconProvider implements IIconProvider {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public TextureAtlasSprite getIcon(int iconIndex) {
 		if (iconIndex > 6) {
 			return null;
@@ -40,6 +44,7 @@ public class LPActionTriggerIconProvider implements IIconProvider {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void registerIcons(Object icon) {
 		// TextureAtlas.registerSprite removed in 1.20.1 — BuildCraft integration not ported
 	}

@@ -58,6 +58,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -487,6 +489,7 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	// getSelectedBoundingBox removed in 1.20.1 — replaced by getShape(state, level, pos, context)
 	// Renamed to avoid @Override on non-existent method; logic preserved for reference
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public AABB getSelectedBoundingBox_DEAD(BlockState state, Level world, @Nonnull BlockPos pos) {
 		BlockEntity tile = world.getBlockEntity(pos);
 		if (tile instanceof LogisticsTileGenericPipe && ((LogisticsTileGenericPipe) tile).isPipeBlock()) {
@@ -731,6 +734,7 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	@Nonnull
 	public ItemStack getPickedResult(BlockState state, HitResult target, net.minecraft.world.level.LevelReader levelReader, BlockPos pos, Player player) {
 		ItemStack pick = getCloneItemStack(levelReader, pos, state);

@@ -56,6 +56,7 @@ public class MissingItems extends ModernPacket {
 	// are stripped before verification on the dedicated server, letting the packet class link and be
 	// sent server-side. processPacket stays free of client classes.
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private void handleClient(Player player) {
 		if (Configs.DISPLAY_POPUP && Minecraft.getInstance().screen instanceof GuiOrderer) {
 			((GuiOrderer) Minecraft.getInstance().screen)

@@ -31,6 +31,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -226,6 +228,7 @@ public class LogisticsEventListener {
 
 	// Handle GuiReopen — Opening event (screen becoming visible)
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void onGuiOpen(Screen currentScreen, Screen newScreen) {
 		// Guard: no server connection (e.g. main menu) — nothing to notify
 		if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) {
@@ -247,6 +250,7 @@ public class LogisticsEventListener {
 
 	// Handle GuiReopen — Closing event (screen being dismissed without a replacement)
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void onGuiClose() {
 		// Guard: no server connection (e.g. main menu) — nothing to notify
 		if (net.minecraft.client.Minecraft.getInstance().getConnection() == null) {
@@ -271,11 +275,13 @@ public class LogisticsEventListener {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public static void addGuiToReopen(int xCoord, int yCoord, int zCoord, int guiID) {
 		LogisticsEventListener.getGuiPos().add(new GuiEntry(xCoord, yCoord, zCoord, guiID, false));
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void clientLoggedIn() {
 		SimpleServiceLocator.clientBufferHandler.clear();
 
@@ -311,6 +317,7 @@ public class LogisticsEventListener {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void onItemStackToolTip(ItemStack itemStack, List<Component> list) {
 		if (logisticspipes.utils.item.StackTag.hasTag(itemStack)) {
 			for (String key : logisticspipes.utils.item.StackTag.getTag(itemStack).getAllKeys()) {

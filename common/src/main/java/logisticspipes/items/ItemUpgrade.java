@@ -14,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -99,6 +101,7 @@ public class ItemUpgrade extends LogisticsItem {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(@Nonnull ItemStack stack, net.minecraft.world.item.Item.TooltipContext worldIn, java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flagIn) {
 		super.appendHoverText(stack, worldIn, tooltip, flagIn);
 		IPipeUpgrade upgrade = getUpgradeForItem(stack, null);
@@ -133,6 +136,7 @@ public class ItemUpgrade extends LogisticsItem {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	private String join(List<String> join) {
 		StringBuilder builder = new StringBuilder();
 		for (int i = 0; i < join.size() - 2; i++) {

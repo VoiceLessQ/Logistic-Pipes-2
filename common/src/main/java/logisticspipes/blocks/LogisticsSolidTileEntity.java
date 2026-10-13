@@ -10,6 +10,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -146,6 +148,7 @@ public class LogisticsSolidTileEntity extends BlockEntity implements ITickable, 
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	@ModDependentMethod(modId = LPConstants.openComputersModID)
 	public boolean canConnect(Direction side) {
 		final NeighborTileEntity<BlockEntity> neighbor = new WorldCoordinatesWrapper(this).getNeighbor(side);

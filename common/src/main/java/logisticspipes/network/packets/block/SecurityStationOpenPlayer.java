@@ -3,6 +3,8 @@ package logisticspipes.network.packets.block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -35,6 +37,7 @@ public class SecurityStationOpenPlayer extends NBTCoordinatesPacket {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	private void handleClientSide(Player player) {
 		if (Minecraft.getInstance().screen instanceof GuiSecurityStation) {
 			SecuritySettings setting = new SecuritySettings(null);

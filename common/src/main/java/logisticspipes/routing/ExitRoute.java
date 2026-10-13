@@ -18,6 +18,8 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -72,6 +74,7 @@ public class ExitRoute implements Comparable<ExitRoute>, LPFinalSerializable {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public ExitRoute(LPDataInput input) {
 		if (!input.readBoolean()) {
 			throw new RuntimeException("Cannot read an ExitRoute without destination");
@@ -120,6 +123,7 @@ public class ExitRoute implements Comparable<ExitRoute>, LPFinalSerializable {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	private IRouter readRouter(LPDataInput input) {
 		DoubleCoordinates pos = new DoubleCoordinates(input);
 		BlockEntity tile = pos.getTileEntity(MainProxy.getClientMainWorld());

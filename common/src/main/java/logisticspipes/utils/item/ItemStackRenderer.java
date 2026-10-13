@@ -24,6 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -40,6 +42,7 @@ import network.rs485.logisticspipes.util.TextUtil;
 @Data
 @Accessors(chain = true)
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class ItemStackRenderer {
 
 	private TextureManager texManager;

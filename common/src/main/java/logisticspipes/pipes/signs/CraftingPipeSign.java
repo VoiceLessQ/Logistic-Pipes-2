@@ -15,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -81,12 +83,14 @@ public class CraftingPipeSign implements IPipeSign {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void render(CoreRoutedPipe pipe, LogisticsRenderPipe renderer) {
 		// Legacy no-arg entrypoint — handled via the PoseStack overload below.
 	}
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void render(CoreRoutedPipe pipe, LogisticsRenderPipe renderer, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
 		PipeItemsCraftingLogistics cpipe = (PipeItemsCraftingLogistics) pipe;
 		Font var17 = net.minecraft.client.Minecraft.getInstance().font;
@@ -144,6 +148,7 @@ public class CraftingPipeSign implements IPipeSign {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public RenderTarget getMCFrameBufferForSign() {
 		// OpenGlHelper.isFramebufferEnabled() removed in 1.20.1 — FBOs are always available
 		if(fbo == null) {
@@ -154,6 +159,7 @@ public class CraftingPipeSign implements IPipeSign {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public boolean doesFrameBufferNeedUpdating(CoreRoutedPipe pipe, LogisticsRenderPipe renderer) {
 		ItemIdentifierStack itemstack = getItemIdentifierStack((PipeItemsCraftingLogistics) pipe);
 		if (itemstack != null && oldRenderedStack != null) {

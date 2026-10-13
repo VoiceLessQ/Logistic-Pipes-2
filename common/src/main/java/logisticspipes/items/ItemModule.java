@@ -20,6 +20,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.network.chat.Component;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -185,6 +187,7 @@ public class ItemModule extends LogisticsItem {
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void appendHoverText(@Nonnull ItemStack stack, net.minecraft.world.item.Item.TooltipContext worldIn, java.util.List<Component> tooltip,
 			TooltipFlag flagIn) {
 		if (logisticspipes.utils.item.StackTag.hasTag(stack)) {

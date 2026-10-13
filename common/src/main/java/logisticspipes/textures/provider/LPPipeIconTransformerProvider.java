@@ -4,6 +4,8 @@ import java.util.ArrayList;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -14,6 +16,7 @@ import logisticspipes.proxy.object3d.interfaces.TextureTransformation;
 public class LPPipeIconTransformerProvider {
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	private ArrayList<TextureTransformation> icons;
 
 	public LPPipeIconTransformerProvider() {
@@ -23,12 +26,14 @@ public class LPPipeIconTransformerProvider {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public TextureTransformation getIcon(int iconIndex) {
 		if (iconIndex < 0 || iconIndex >= icons.size()) return null;
 		return icons.get(iconIndex);
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void setIcon(int index, TextureAtlasSprite icon) {
 		while (icons.size() < index + 1) {
 			icons.add(null);

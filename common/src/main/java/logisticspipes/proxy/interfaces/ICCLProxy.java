@@ -8,6 +8,8 @@ import java.util.Map;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 // TODO: IModelState removed — rendering deferred
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -22,6 +24,7 @@ import logisticspipes.proxy.object3d.operation.LPScale;
 public interface ICCLProxy {
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	TextureTransformation createIconTransformer(TextureAtlasSprite registerIcon);
 
 	IRenderState getRenderState();

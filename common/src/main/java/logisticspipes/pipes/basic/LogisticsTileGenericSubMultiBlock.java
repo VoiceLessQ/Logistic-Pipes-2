@@ -19,6 +19,8 @@ import net.minecraft.core.Direction;
 
 import net.minecraft.core.BlockPos;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -183,6 +185,7 @@ public class LogisticsTileGenericSubMultiBlock extends BlockEntity implements IS
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void handleUpdateTag(@Nonnull CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
 		PacketHandler.queueAndRemovePacketFromNBT(tag);
 		loadWithComponents(tag, registries);

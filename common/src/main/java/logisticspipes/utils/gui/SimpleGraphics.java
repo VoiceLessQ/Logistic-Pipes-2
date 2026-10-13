@@ -10,6 +10,8 @@ package logisticspipes.utils.gui;
 
 import net.minecraft.client.gui.Font;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -22,6 +24,7 @@ import logisticspipes.utils.Color;
  */
 @SuppressWarnings("JavadocReference")
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public final class SimpleGraphics {
 
 	public static net.minecraft.client.gui.GuiGraphics guiGraphics = null;

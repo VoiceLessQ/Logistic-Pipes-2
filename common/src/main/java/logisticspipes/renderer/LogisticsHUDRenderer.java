@@ -30,6 +30,8 @@ import net.minecraft.world.phys.HitResult;
 
 
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -205,6 +207,7 @@ public class LogisticsHUDRenderer {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void renderWorldRelative(long renderTicks, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
 		if (!displayRenderer()) {
 			return;

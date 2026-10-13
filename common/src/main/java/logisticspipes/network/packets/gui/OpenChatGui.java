@@ -32,6 +32,7 @@ public class OpenChatGui extends ModernPacket {
 	// packet (so it can SEND it) only when no client class appears in a non-@OnlyIn method; the
 	// RuntimeDistCleaner strips this @OnlyIn helper before verification on the server.
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private void openChatScreen() {
 		net.minecraft.client.Minecraft.getInstance().setScreen(new ChatScreen(""));
 	}

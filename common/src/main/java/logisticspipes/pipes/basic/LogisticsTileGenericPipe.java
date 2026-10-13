@@ -26,6 +26,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -138,6 +140,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	private boolean refreshRenderState = false;
 	private boolean pipeBound = false;
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	private AABB renderBox;
 	private EnumMap<Direction, ItemInsertionHandler> itemInsertionHandlers;
 
@@ -305,6 +308,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void handleUpdateTag(@Nonnull CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
 		PacketHandler.queueAndRemovePacketFromNBT(tag);
 		loadWithComponents(tag, registries);
@@ -696,6 +700,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	@ModDependentMethod(modId = LPConstants.openComputersModID)
 	public boolean canConnect(Direction side) {
 		return !(this.getTile(side) instanceof LogisticsTileGenericPipe) && !(this.getTile(side) instanceof LogisticsSolidTileEntity);
@@ -876,6 +881,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public IIconProvider getPipeIcons() {
 		if (pipe == null) {
 			return null;
@@ -884,6 +890,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public double getViewDistance() {
 		return 64 * 4;
 	}
@@ -917,6 +924,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	// Not a BlockEntity override in 1.21 (render bounds moved to the BER); kept for LP render code.
 	@Nonnull
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public AABB getRenderBoundingBox() {
 		if (renderBox != null) {
 			return renderBox;

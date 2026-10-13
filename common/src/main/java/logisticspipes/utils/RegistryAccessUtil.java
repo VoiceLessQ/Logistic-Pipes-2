@@ -30,6 +30,7 @@ public final class RegistryAccessUtil {
 	}
 
 	@net.neoforged.api.distmarker.OnlyIn(Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private static final class Client {
 
 		static HolderLookup.Provider registries() {

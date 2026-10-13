@@ -57,6 +57,7 @@ public class OpenGUIPacket extends ModernPacket {
 	// See OpenChatGui: NewGuiHandler.openGui(OpenGUIPacket, ...) walks the client's open screens,
 	// so the call lives in this @OnlyIn helper, stripped before verification on the dedicated server.
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private void handleClient(Player player) {
 		NewGuiHandler.openGui(this, player);
 	}

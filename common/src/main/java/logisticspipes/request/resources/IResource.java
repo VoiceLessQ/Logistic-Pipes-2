@@ -2,6 +2,8 @@ package logisticspipes.request.resources;
 
 import javax.annotation.Nonnull;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -37,6 +39,7 @@ public interface IResource extends ILPCCTypeHolder, LPFinalSerializable {
 	IResource copyForDisplayWith(int amount);
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	String getDisplayText(ColorCode missing);
 
 	ItemIdentifierStack getDisplayItem();

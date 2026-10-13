@@ -39,6 +39,8 @@ import net.minecraft.world.phys.Vec3;
 
 
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -59,6 +61,7 @@ import network.rs485.logisticspipes.world.DoubleCoordinates;
 
 //Based on: https://github.com/SleepyTrousers/EnderIO/blob/master/src/main/java/crazypants/enderio/machine/gui/GuiOverlayIoConfig.java
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public abstract class SideConfigDisplay {
 
 	private boolean draggingRotate = false;

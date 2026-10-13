@@ -16,6 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -121,6 +123,7 @@ public class PacketHandler {
     }
 
     @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void queueAndRemovePacketFromNBT(CompoundTag nbt) {
         byte[] data = nbt.getByteArray("LogisticsPipes:PacketData");
         if (data.length > 0) {
@@ -149,6 +152,7 @@ public class PacketHandler {
 
     /** Sends a packet from the client to the server. Must only be called client-side. */
     @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void sendToServer(@Nonnull ModernPacket msg) {
         NetworkPlatform.INSTANCE.sendToServer(buildPayload(msg));
     }

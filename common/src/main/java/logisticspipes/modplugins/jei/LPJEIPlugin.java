@@ -2,6 +2,8 @@ package logisticspipes.modplugins.jei;
 
 import net.minecraft.resources.ResourceLocation;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -17,6 +19,7 @@ import network.rs485.logisticspipes.gui.BaseGuiContainer;
 
 @JeiPlugin
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class LPJEIPlugin implements IModPlugin {
 
     private static final ResourceLocation PLUGIN_ID =

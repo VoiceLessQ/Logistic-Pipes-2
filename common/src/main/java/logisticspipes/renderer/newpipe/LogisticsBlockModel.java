@@ -4,10 +4,13 @@ package logisticspipes.renderer.newpipe;
 // Removed: IModel, IModelState, ICustomModelLoader, ItemOverrideList, ItemCameraTransforms,
 //          VertexFormat (old), IResourceManager, javax.vecmath, ModelResourceLocation (old path)
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class LogisticsBlockModel {
 	// TODO: rendering deferred
 

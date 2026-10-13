@@ -69,6 +69,7 @@ public class LPChatListener {
 
 	/** @return true to hide the message */
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	public boolean clientChat(Component message) {
 		boolean cancel = false;
 		if (message != null) {
@@ -107,16 +108,19 @@ public class LPChatListener {
 	}
 
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private void clearChat() {
 		net.minecraft.client.Minecraft.getInstance().gui.getChat().clearMessages(true);
 	}
 
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private void storeSendMessages() {
 		sendChatMessages = new ArrayList<>(net.minecraft.client.Minecraft.getInstance().gui.getChat().getRecentChat());
 	}
 
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private void restoreSendMessages() {
 		if (sendChatMessages != null) {
 			net.minecraft.client.gui.components.ChatComponent chat = net.minecraft.client.Minecraft.getInstance().gui.getChat();
@@ -128,6 +132,7 @@ public class LPChatListener {
 	}
 
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	private void addSendMessages(String substring) {
 		net.minecraft.client.Minecraft.getInstance().gui.getChat().addRecentChat(substring);
 	}

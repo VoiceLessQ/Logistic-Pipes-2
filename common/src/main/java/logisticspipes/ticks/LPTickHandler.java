@@ -24,6 +24,7 @@ public class LPTickHandler {
 	public static int adjChecksDone = 0;
 
 	@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+	@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 	public void clientTick() {
 		{
 			FluidIdentifier.initFromForge(true);

@@ -6,6 +6,8 @@ import java.util.stream.Collectors;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -19,6 +21,7 @@ import network.rs485.logisticspipes.util.IRectangle;
  * so it knows to move its ingredient panel out of the way.
  */
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class AdvancedGuiHandler implements IGuiContainerHandler<AbstractContainerScreen<?>> {
 
     @Override

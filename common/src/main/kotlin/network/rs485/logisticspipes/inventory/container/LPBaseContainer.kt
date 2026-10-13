@@ -45,6 +45,8 @@ import logisticspipes.LogisticsPipes
 import logisticspipes.modules.LogisticsModule
 import logisticspipes.utils.gui.ModuleSlot
 import net.minecraft.world.Container
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.api.distmarker.OnlyIn
 import net.minecraft.world.entity.player.Player
@@ -347,6 +349,7 @@ abstract class LPBaseContainer<out M : LogisticsModule>(val module: M) : Abstrac
     }
 
     @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     fun setAll(slotStacks: MutableList<ItemStack>) {
         for (slotIdx in slotStacks.indices) {
             putStackInSlot(slotIdx, slotStacks[slotIdx])

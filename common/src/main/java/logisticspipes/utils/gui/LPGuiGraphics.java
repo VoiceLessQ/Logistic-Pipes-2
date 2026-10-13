@@ -22,6 +22,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.ChatFormatting;
 
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -35,6 +37,7 @@ import logisticspipes.utils.Color;
  * Utils class for GUI-related drawing methods.
  */
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public final class LPGuiGraphics {
 
 	public static final ResourceLocation WIDGETS_TEXTURE = ResourceLocation.parse("textures/gui/widgets.png");

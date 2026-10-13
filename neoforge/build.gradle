@@ -160,6 +160,10 @@ repositories {
     maven { url = 'https://maven.removeco.de/' }
     maven { url = 'https://thedarkcolour.github.io/KotlinForForge/' }
     maven { url = 'https://maven.blamejared.com' }
+    maven {
+        url = 'https://maven.fabricmc.net/'
+        content { includeGroup 'net.fabricmc' }
+    }
     // Storage Drawers publishes no maven of its own
     maven {
         url = 'https://api.modrinth.com/maven'
@@ -190,6 +194,7 @@ dependencies {
     compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
     compileOnly "org.jetbrains.kotlin:kotlin-stdlib-jdk8:${kotlin_version}"
     compileOnly "org.jetbrains:annotations:${kannotations_version}"
+    compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
     compileOnly "org.jetbrains.kotlinx:kotlinx-coroutines-core:${kcoroutines_version}"
     compileOnly "org.jetbrains.kotlinx:kotlinx-serialization-json:${kserialization_version}"
     apiCompileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"

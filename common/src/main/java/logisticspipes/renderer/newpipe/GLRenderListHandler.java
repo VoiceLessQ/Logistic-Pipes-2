@@ -5,6 +5,8 @@ import java.util.List;
 
 // import net.minecraft.client.renderer.GLAllocation; // removed — display lists not available
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -22,6 +24,7 @@ public class GLRenderListHandler {
 	}
 
 	@OnlyIn(Dist.CLIENT)
+	@Environment(EnvType.CLIENT)
 	public void tick() {
 		synchronized (lockCollection) {
 			List<GLRenderList> newCollection = new ArrayList<>(collection);

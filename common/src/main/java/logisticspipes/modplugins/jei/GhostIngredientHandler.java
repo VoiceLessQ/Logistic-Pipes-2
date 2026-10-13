@@ -14,6 +14,8 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -28,6 +30,7 @@ import network.rs485.logisticspipes.gui.widget.Unmodifiable;
  * Enables dragging items from the JEI ingredient panel into LP ghost/filter slots.
  */
 @OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class GhostIngredientHandler implements IGhostIngredientHandler<AbstractContainerScreen<?>> {
 
     @Override
