@@ -6,6 +6,9 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ## [Unreleased]
 
+### Added
+- Crafting Logistics Pipe Mk2 and Mk3 are back as an option: turn on `craftingPipeMk2Mk3` to craft them. Mk2 pulls up to 64 items per action, Mk3 up to 128 and holds ingredients while the machine is full. Extraction upgrades still add on top.
+
 ## [0.0.4] - 2026-10-13
 
 Last feature release for Minecraft 1.20.1 (Forge 47, runs on Forge and

@@ -857,4 +857,139 @@ public class LPGameTests {
 		helper.assertTrue(util != null, "no inventory util for the interface");
 		return util;
 	}
+
+	private static final String TRANSPORT = "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_transport_basic\"}";
+	private static final BlockPos STATION_MACHINE = new BlockPos(4, 1, 1);
+
+	private static List<String> storageHead(String storage) {
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[" + storage + "]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"provider\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~2 chest",
+				"setblock ~2 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_basic\",defaultdestination:1b}",
+				"setblock ~3 ~ ~3 " + TRANSPORT);
+	}
+
+	private static List<String> craftingTail(String machine, String pipe, String upgrades, String supplier) {
+		return List.of(
+				"setblock ~4 ~ ~2 chest{Items:[" + machine + "]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:" + pipe + "\",upgradeManager:{UpgradeInventory_items:[" + upgrades + "]},dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",Count:1b},{index:9,id:\"minecraft:oak_planks\",Count:4b}]}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~3 " + TRANSPORT,
+				"setblock ~7 ~ ~3 " + TRANSPORT,
+				"setblock ~8 ~ ~2 chest",
+				"setblock ~8 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[" + supplier + "]}");
+	}
+
+	private static void buildStation(GameTestHelper helper, List<String> commands) {
+		ServerLevel level = helper.getLevel();
+		CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPermission(4).withSuppressedOutput()
+				.withPosition(Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 1, -1))));
+		for (String command : commands) {
+			int result;
+			try {
+				result = level.getServer().getCommands().getDispatcher().execute(command, source);
+			} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+				throw new net.minecraft.gametest.framework.GameTestAssertException(command + ": " + e.getMessage());
+			}
+			helper.assertTrue(result > 0, "command failed: " + command);
+		}
+	}
+
+	private static int countIn(GameTestHelper helper, BlockPos pos, Item item) {
+		if (!(helper.getBlockEntity(pos) instanceof net.minecraft.world.Container container)) {
+			throw new net.minecraft.gametest.framework.GameTestAssertException("no container at " + pos);
+		}
+		int count = 0;
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			if (container.getItem(i).is(item)) count += container.getItem(i).getCount();
+		}
+		return count;
+	}
+
+	private static void craftingExtractsPerAction(GameTestHelper helper, String pipe, String upgrades, int planks, int expected) {
+		String supplier = "{index:0,id:\"minecraft:oak_planks\",Count:64b}" + (planks > 64 ? ",{index:1,id:\"minecraft:oak_planks\",Count:" + (planks - 64) + "b}" : "");
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:oak_log\",Count:" + planks / 4 + "b}"));
+		commands.addAll(craftingTail("{Slot:0b,id:\"minecraft:oak_planks\",Count:64b},{Slot:1b,id:\"minecraft:oak_planks\",Count:64b}", pipe, upgrades, supplier));
+		buildStation(helper, commands);
+		int[] last = {128};
+		int[] firstAction = {0};
+		helper.onEachTick(() -> {
+			int now = countIn(helper, STATION_MACHINE, Items.OAK_PLANKS);
+			if (firstAction[0] == 0 && now < last[0]) firstAction[0] = last[0] - now;
+			last[0] = now;
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(firstAction[0] > 0, "crafter has not extracted yet");
+			helper.assertTrue(firstAction[0] == expected, "first action took " + firstAction[0] + " planks, expected " + expected);
+		});
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsOneItemWithoutUpgrades(GameTestHelper helper) {
+		craftingExtractsPerAction(helper, "pipe_crafting", "", 64, 1);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsTwoStacksWithStackUpgrade(GameTestHelper helper) {
+		craftingExtractsPerAction(helper, "pipe_crafting", "{index:0,id:\"logisticspipes:upgrade_item_extraction\",Count:7b},{index:1,id:\"logisticspipes:upgrade_item_stack_extraction\",Count:1b}", 128, 128);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingMk2ExtractsOneStack(GameTestHelper helper) {
+		craftingExtractsPerAction(helper, "pipe_crafting_mk2", "", 64, 64);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingMk3ExtractsTwoStacks(GameTestHelper helper) {
+		craftingExtractsPerAction(helper, "pipe_crafting_mk3", "", 128, 128);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingMk3BuffersWhileMachineFull(GameTestHelper helper) {
+		StringBuilder full = new StringBuilder();
+		for (int slot = 0; slot < 27; slot++) {
+			if (slot > 0) full.append(',');
+			full.append("{Slot:").append(slot).append("b,id:\"minecraft:cobblestone\",Count:64b}");
+		}
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:oak_log\",Count:1b}"));
+		commands.addAll(craftingTail(full.toString(), "pipe_crafting_mk3", "", "{index:0,id:\"minecraft:oak_planks\",Count:4b}"));
+		buildStation(helper, commands);
+		BlockPos pipePos = new BlockPos(4, 1, 2);
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					int buffered = bufferedLogs(helper, pipePos);
+					helper.assertTrue(buffered == 1, "oak logs in the Mk3 buffer: " + buffered + ", expected 1");
+				})
+				.thenExecute(() -> {
+					helper.assertTrue(countIn(helper, STATION_MACHINE, Items.OAK_LOG) == 0, "log reached the full machine");
+					((net.minecraft.world.Container) helper.getBlockEntity(STATION_MACHINE)).setItem(0, ItemStack.EMPTY);
+				})
+				.thenWaitUntil(() -> {
+					int machine = countIn(helper, STATION_MACHINE, Items.OAK_LOG);
+					helper.assertTrue(machine == 1, "oak logs in the machine: " + machine + ", expected 1");
+					helper.assertTrue(bufferedLogs(helper, pipePos) == 0, "buffer not emptied");
+				})
+				.thenSucceed();
+	}
+
+	private static int bufferedLogs(GameTestHelper helper, BlockPos pos) {
+		if (!(helper.getBlockEntity(pos) instanceof LogisticsTileGenericPipe tile)
+				|| !(tile.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 mk3)) {
+			throw new net.minecraft.gametest.framework.GameTestAssertException("no Mk3 crafting pipe at " + pos);
+		}
+		return mk3.getMk3Module().inv.getItemsAndCount().getOrDefault(ItemIdentifier.get(new ItemStack(Items.OAK_LOG)), 0);
+	}
+
+	@GameTest(template = "empty")
+	public static void craftingMk2Mk3RecipesOffByDefault(GameTestHelper helper) {
+		var recipes = helper.getLevel().getRecipeManager();
+		for (String name : List.of("pipe/pipe_crafting_mk2", "pipe/pipe_crafting_mk3")) {
+			helper.assertTrue(recipes.byKey(new net.minecraft.resources.ResourceLocation("logisticspipes", name)).isEmpty(), name + " loaded with craftingPipeMk2Mk3 off");
+		}
+		helper.succeed();
+	}
 }

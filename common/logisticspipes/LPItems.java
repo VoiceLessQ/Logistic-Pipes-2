@@ -34,6 +34,8 @@ public class LPItems {
 	public static final RegistryObject<ItemLogisticsPipe> pipeRequestMk2           = LPRegistries.PIPE_REQUEST_MK2;
 	public static final RegistryObject<ItemLogisticsPipe> pipeProvider             = LPRegistries.PIPE_PROVIDER;
 	public static final RegistryObject<ItemLogisticsPipe> pipeCrafting             = LPRegistries.PIPE_CRAFTING;
+	public static final RegistryObject<ItemLogisticsPipe> pipeCraftingMk2          = LPRegistries.PIPE_CRAFTING_MK2;
+	public static final RegistryObject<ItemLogisticsPipe> pipeCraftingMk3          = LPRegistries.PIPE_CRAFTING_MK3;
 	public static final RegistryObject<ItemLogisticsPipe> pipeSatellite            = LPRegistries.PIPE_SATELLITE;
 	public static final RegistryObject<ItemLogisticsPipe> pipeSupplier             = LPRegistries.PIPE_SUPPLIER;
 	public static final RegistryObject<ItemLogisticsPipe> pipeChassisMk1           = LPRegistries.PIPE_CHASSIS_MK1;

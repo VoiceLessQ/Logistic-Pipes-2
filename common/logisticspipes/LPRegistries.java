@@ -90,6 +90,8 @@ import logisticspipes.pipes.PipeFluidSatellite;
 import logisticspipes.pipes.PipeFluidSupplierMk2;
 import logisticspipes.pipes.PipeItemsBasicLogistics;
 import logisticspipes.pipes.PipeItemsCraftingLogistics;
+import logisticspipes.pipes.PipeItemsCraftingLogisticsMk2;
+import logisticspipes.pipes.PipeItemsCraftingLogisticsMk3;
 import logisticspipes.pipes.PipeItemsFirewall;
 import logisticspipes.pipes.PipeItemsFluidSupplier;
 import logisticspipes.pipes.PipeItemsInvSysConnector;
@@ -231,6 +233,8 @@ public final class LPRegistries {
 	public static final RegistryObject<ItemLogisticsPipe> PIPE_REQUEST_MK2        = LogisticsBlockGenericPipe.registerPipe(ITEMS, "request_mk2",             PipeItemsRequestLogisticsMk2::new);
 	public static final RegistryObject<ItemLogisticsPipe> PIPE_PROVIDER           = LogisticsBlockGenericPipe.registerPipe(ITEMS, "provider",                PipeItemsProviderLogistics::new);
 	public static final RegistryObject<ItemLogisticsPipe> PIPE_CRAFTING           = LogisticsBlockGenericPipe.registerPipe(ITEMS, "crafting",                PipeItemsCraftingLogistics::new);
+	public static final RegistryObject<ItemLogisticsPipe> PIPE_CRAFTING_MK2       = LogisticsBlockGenericPipe.registerPipe(ITEMS, "crafting_mk2",            PipeItemsCraftingLogisticsMk2::new);
+	public static final RegistryObject<ItemLogisticsPipe> PIPE_CRAFTING_MK3       = LogisticsBlockGenericPipe.registerPipe(ITEMS, "crafting_mk3",            PipeItemsCraftingLogisticsMk3::new);
 	public static final RegistryObject<ItemLogisticsPipe> PIPE_SATELLITE          = LogisticsBlockGenericPipe.registerPipe(ITEMS, "satellite",               PipeItemsSatelliteLogistics::new);
 	public static final RegistryObject<ItemLogisticsPipe> PIPE_SUPPLIER           = LogisticsBlockGenericPipe.registerPipe(ITEMS, "supplier",                PipeItemsSupplierLogistics::new);
 	public static final RegistryObject<ItemLogisticsPipe> PIPE_CHASSIS_MK1        = LogisticsBlockGenericPipe.registerPipe(ITEMS, "chassis_mk1",             PipeLogisticsChassisMk1::new);
