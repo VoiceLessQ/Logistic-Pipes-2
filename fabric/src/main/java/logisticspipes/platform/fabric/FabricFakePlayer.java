@@ -25,7 +25,7 @@ public class FabricFakePlayer extends FakePlayer {
 	@Nonnull
 	@Override
 	public Component getDisplayName() {
-		return Component.literal(myName);
+		return Component.literal(myName == null ? LPPLAYER.getName() : myName);
 	}
 
 	@Override
