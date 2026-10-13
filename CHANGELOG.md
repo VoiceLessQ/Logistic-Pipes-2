@@ -27,6 +27,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - Request macros keep enchantments and custom names on saved items.
 - Fluids that differ only by data (such as mod potion fluids) stay separate in requests and tanks.
 - Computer requests report missing items as resources instead of nil.
+- Pipes touching more than one block (such as a machine and a power junction) find their inventory or tank again; before, fluid providers and crafters there sat idle.
 
 ## [0.0.3] - 2026-10-09
 
