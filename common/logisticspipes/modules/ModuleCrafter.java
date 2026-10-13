@@ -769,10 +769,10 @@ public class ModuleCrafter extends LogisticsModule
 	 */
 	public boolean openAttachedGui(Player player) {
 		if (MainProxy.isClient(player.level())) {
-			if (player instanceof ServerPlayer) {
-				player.closeContainer();
-			} else if (player instanceof LocalPlayer) {
-				player.closeContainer();
+			if (player instanceof ServerPlayer serverPlayer) {
+				serverPlayer.closeContainer();
+			} else if (player instanceof LocalPlayer localPlayer) {
+				localPlayer.closeContainer();
 			}
 			MainProxy.sendPacketToServer(
 					PacketHandler.getPacket(CraftingPipeOpenConnectedGuiPacket.class).setModulePos(this));

@@ -342,7 +342,7 @@ abstract class LPBaseContainer<out M : LogisticsModule>(val module: M) : Abstrac
         // external change, access underlying property directly
         val slot = slots.getOrNull(slotID)
         slot?.let { directSlotPropertyMap[slot] }?.also { property ->
-            property.setItem(slot.slotIndex, stack)
+            property.setItem(slot.containerSlot, stack)
         } ?: slot?.set(stack)
     }
 

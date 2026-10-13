@@ -374,7 +374,7 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier>, ILPCCTy
 	/** The stack's component patch without damage and custom data (those have their own fields), or null. */
 	@Nullable
 	public static DataComponentPatch extraComponents(@Nonnull ItemStack stack) {
-		if (stack.isComponentsPatchEmpty()) {
+		if (stack.getComponentsPatch().isEmpty()) {
 			return null;
 		}
 		DataComponentPatch patch = stack.getComponentsPatch().forget(type -> type == DataComponents.DAMAGE || type == DataComponents.CUSTOM_DATA);

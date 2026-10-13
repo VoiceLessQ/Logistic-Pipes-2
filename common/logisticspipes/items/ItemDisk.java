@@ -12,7 +12,6 @@ import net.minecraft.world.level.Level;
 
 public class ItemDisk extends LogisticsItem {
 
-	@Override
 	public int getMaxStackSize(@Nonnull ItemStack stack) {
 		return 1;
 	}

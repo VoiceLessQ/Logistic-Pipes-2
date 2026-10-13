@@ -76,9 +76,7 @@ public class LogisticsSecurityTileEntity extends LogisticsSolidTileEntity implem
 		}
 	}
 
-	@Override
 	public void onLoad() {
-		super.onLoad();
 		if (MainProxy.isServer(getWorld())) {
 			SimpleServiceLocator.securityStationManager.add(this);
 		}

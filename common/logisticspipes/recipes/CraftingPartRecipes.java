@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.nbt.CompoundTag;
 
+import logisticspipes.platform.RecipePlatform;
 import logisticspipes.LPItems;
 import logisticspipes.items.ItemLogisticsProgrammer;
 
@@ -53,7 +54,7 @@ public abstract class CraftingPartRecipes implements IRecipeProvider {
 		final CompoundTag tag = new CompoundTag();
 		tag.putString(ItemLogisticsProgrammer.RECIPE_TARGET, recipeTarget);
 		logisticspipes.utils.item.StackTag.setTag(programmerStack, tag);
-		return NBTIngredient.fromStacks(programmerStack);
+		return RecipePlatform.INSTANCE.nbtIngredient(programmerStack);
 	}
 
 	protected abstract void loadRecipes(CraftingParts parts);

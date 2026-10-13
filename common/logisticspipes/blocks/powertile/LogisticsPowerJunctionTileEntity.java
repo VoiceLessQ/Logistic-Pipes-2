@@ -232,9 +232,7 @@ public class LogisticsPowerJunctionTileEntity extends LogisticsSolidTileEntity i
 		}
 	}
 
-	@Override
 	public void onLoad() {
-		super.onLoad();
 		if (MainProxy.isClient(getWorld())) {
 			init = false;
 		}

@@ -313,14 +313,14 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 								((LogisticsTileGenericSubMultiBlock) subTile).addSubTypeTo(pos.getType());
 							}
 						}
-						world.markAndNotifyBlock(pos.getBlockPos(), world.getChunkAt(pos.getBlockPos()), oldSubBlockState, world.getBlockState(pos.getBlockPos()), 3, 512);
+						PlatformHelper.INSTANCE.markAndNotifyBlock(world, pos.getBlockPos(), world.getChunkAt(pos.getBlockPos()), oldSubBlockState, world.getBlockState(pos.getBlockPos()), 3, 512);
 					}
 					LogisticsBlockGenericSubMultiBlock.currentCreatedMultiBlock = null;
 				}
 				tilePipe.initialize(pipe);
 				//				tilePipe.sendUpdateToClient();
 			}
-			world.markAndNotifyBlock(blockPos, world.getChunkAt(blockPos), oldBlockState, world.getBlockState(blockPos), 3, 512);
+			PlatformHelper.INSTANCE.markAndNotifyBlock(world, blockPos, world.getChunkAt(blockPos), oldBlockState, world.getBlockState(blockPos), 3, 512);
 		}
 
 		return placed;
@@ -364,7 +364,7 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 				changed = true;
 			}
 			if (changed) {
-				worldCache.markAndNotifyBlock(posCache, worldCache.getChunkAt(posCache), worldCache.getBlockState(posCache), worldCache.getBlockState(posCache), 3, 512);
+				PlatformHelper.INSTANCE.markAndNotifyBlock(worldCache, posCache, worldCache.getChunkAt(posCache), worldCache.getBlockState(posCache), worldCache.getBlockState(posCache), 3, 512);
 			}
 			fPipe.setPreventRemove(false);
 			return null;
@@ -753,14 +753,14 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	// (nonexistent) item and the client logs "Picking on: [BLOCK] logisticspipes:pipe gave
 	// null item"; the pipe's actual item lives on the pipe object, not the block.
 	@Override
-	public ItemStack getCloneItemStack(BlockState state, HitResult target, net.minecraft.world.level.LevelReader level, BlockPos pos, Player player) {
+	public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
 		BlockEntity tile = level.getBlockEntity(pos);
 		if (tile instanceof LogisticsTileGenericPipe
 				&& LogisticsBlockGenericPipe.isValid(((LogisticsTileGenericPipe) tile).pipe)
 				&& ((LogisticsTileGenericPipe) tile).pipe.item != null) {
 			return new ItemStack(((LogisticsTileGenericPipe) tile).pipe.item);
 		}
-		return super.getCloneItemStack(state, target, level, pos, player);
+		return super.getCloneItemStack(level, pos, state);
 	}
 
 	/* Wrappers ************************************************************ */

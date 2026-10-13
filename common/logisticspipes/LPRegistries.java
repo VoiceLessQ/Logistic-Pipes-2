@@ -158,7 +158,7 @@ public final class LPRegistries {
 	// ── Creative tab ─────────────────────────────────────────────────────────
 
 	public static final RegistryEntry<CreativeModeTab, CreativeModeTab> LP_TAB = CREATIVE_TABS.register("logistics_pipes", () ->
-			CreativeModeTab.builder()
+			CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
 					.icon(() -> new ItemStack(LPRegistries.PIPE_BASIC.get()))
 					.title(Component.translatable("itemGroup.logisticspipes"))
 					.displayItems((params, output) -> {

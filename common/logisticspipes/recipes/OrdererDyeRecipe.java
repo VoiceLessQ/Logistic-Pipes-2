@@ -12,6 +12,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 
+import logisticspipes.platform.RecipePlatform;
 import logisticspipes.items.RemoteOrderer;
 
 /**
@@ -47,7 +48,7 @@ public class OrdererDyeRecipe extends CustomRecipe {
 				if (!orderer.isEmpty()) return ItemStack.EMPTY;
 				orderer = stack;
 			} else {
-				DyeColor c = DyeColor.getColor(stack);
+				DyeColor c = RecipePlatform.INSTANCE.dyeColor(stack);
 				if (c == null || color != null) return ItemStack.EMPTY;
 				color = c;
 			}

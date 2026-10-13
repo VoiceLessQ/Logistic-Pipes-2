@@ -182,11 +182,10 @@ public class LogisticsTileGenericSubMultiBlock extends BlockEntity implements IS
 		return nbt;
 	}
 
-	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void handleUpdateTag(@Nonnull CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
 		PacketHandler.queueAndRemovePacketFromNBT(tag);
-		super.handleUpdateTag(tag, registries);
+		loadWithComponents(tag, registries);
 	}
 
 	@Override
@@ -194,7 +193,6 @@ public class LogisticsTileGenericSubMultiBlock extends BlockEntity implements IS
 		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
-	@Override
 	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) {
 		if (packet.getTag() != null) PacketHandler.queueAndRemovePacketFromNBT(packet.getTag());
 	}
@@ -257,9 +255,7 @@ public class LogisticsTileGenericSubMultiBlock extends BlockEntity implements IS
 	}
 
 	// validate() removed from BlockEntity in 1.20.1 — use onLoad()
-	@Override
 	public void onLoad() {
-		super.onLoad();
 		tileBuffer = null;
 	}
 

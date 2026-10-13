@@ -63,7 +63,10 @@ public class GuiEditChannelPopup extends GuiAddChannelPopup {
 
 	@Override
 	protected void drawTitle(GuiGraphics guiGraphics) {
-		guiGraphics.drawString(minecraft.font, TextUtil.translate(GUI_LANG_KEY + "title"), xCenter - (minecraft.font.width(TextUtil.translate(GUI_LANG_KEY + "title")) / 2f), guiTop + 6, 0xFFFFFF, true);
+		guiGraphics.pose().pushPose();
+		guiGraphics.pose().translate(xCenter - (minecraft.font.width(TextUtil.translate(GUI_LANG_KEY + "title")) / 2f), 0, 0);
+		guiGraphics.drawString(minecraft.font, TextUtil.translate(GUI_LANG_KEY + "title"), 0, guiTop + 6, 0xFFFFFF, true);
+		guiGraphics.pose().popPose();
 	}
 
 }

@@ -189,9 +189,7 @@ public abstract class LogisticsPowerProviderTileEntity extends LogisticsSolidTil
 		}
 	}
 
-	@Override
 	public void onLoad() {
-		super.onLoad();
 		if (MainProxy.isClient(getWorld())) {
 			init = false;
 		}

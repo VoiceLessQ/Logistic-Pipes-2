@@ -76,20 +76,20 @@ public class LogisticsBlockGenericSubMultiBlock extends Block implements EntityB
 
 	@Override
 	@Nonnull
-	public ItemStack getCloneItemStack(@Nonnull BlockState state, HitResult target, @Nonnull net.minecraft.world.level.LevelReader level, @Nonnull BlockPos pos, Player player) {
+	public ItemStack getCloneItemStack(@Nonnull net.minecraft.world.level.LevelReader level, @Nonnull BlockPos pos, @Nonnull BlockState state) {
 		BlockEntity tile = level.getBlockEntity(pos);
 		if (tile instanceof LogisticsTileGenericSubMultiBlock) {
 			for (LogisticsTileGenericPipe mainPipe : ((LogisticsTileGenericSubMultiBlock) tile).getConnectedMainPipes()) {
 				if (mainPipe.isMultiBlock()) {
 					BlockState mainState = level.getBlockState(mainPipe.getBlockPos());
-					ItemStack pick = LPBlocks.pipe.get().getCloneItemStack(mainState, target, level, mainPipe.getBlockPos(), player);
+					ItemStack pick = LPBlocks.pipe.get().getCloneItemStack(level, mainPipe.getBlockPos(), mainState);
 					if (!pick.isEmpty()) {
 						return pick;
 					}
 				}
 			}
 		}
-		return super.getCloneItemStack(state, target, level, pos, player);
+		return super.getCloneItemStack(level, pos, state);
 	}
 
 	@Nullable

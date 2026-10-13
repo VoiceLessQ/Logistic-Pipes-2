@@ -48,7 +48,7 @@ import network.rs485.logisticspipes.util.Rectangle
 import network.rs485.logisticspipes.util.math.MutableRectangle
 
 open class LPGuiButton(id: Int, x: Int, y: Int, width: Int, height: Int) :
-    Button(Button.builder(Component.empty()) { }.pos(x, y).size(width, height)) {
+    Button(x, y, width, height, Component.empty(), { }, { it.get() }) {
 
     val body = MutableRectangle(x, y, width, height)
 

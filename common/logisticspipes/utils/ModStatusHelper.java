@@ -26,11 +26,4 @@ public class ModStatusHelper {
 			return isModLoaded(modIds);
 		}
 	}
-
-	public static boolean isModVersionEqualsOrHigher(String modId, String version) {
-		// Numeric-aware maven version compare (lexicographic broke on e.g. 1.10 vs 1.9)
-		return ModPlatform.INSTANCE.modVersion(modId)
-				.map(v -> new org.apache.maven.artifact.versioning.DefaultArtifactVersion(v).compareTo(new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version)) >= 0)
-				.orElse(false);
-	}
 }

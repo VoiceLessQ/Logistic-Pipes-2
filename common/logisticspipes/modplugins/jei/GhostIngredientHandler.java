@@ -55,8 +55,8 @@ public class GhostIngredientHandler implements IGhostIngredientHandler<AbstractC
                 @Override
                 public Rect2i getArea() {
                     return new Rect2i(
-                            gui.getGuiLeft() + ghostSlot.x,
-                            gui.getGuiTop() + ghostSlot.y,
+                            gui.leftPos + ghostSlot.x,
+                            gui.topPos + ghostSlot.y,
                             16, 16);
                 }
 

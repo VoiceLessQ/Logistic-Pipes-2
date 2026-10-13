@@ -53,8 +53,8 @@ public class GuiOverlay {
 		if (!isOverlaySlotActive) return;
 		Slot slot = slotAt(gui, mouseX, mouseY);
 		if (slot == null) return;
-		int x = slot.x + gui.getGuiLeft();
-		int y = slot.y + gui.getGuiTop();
+		int x = slot.x + gui.leftPos;
+		int y = slot.y + gui.topPos;
 		graphics.pose().pushPose();
 		graphics.pose().translate(0, 0, 400);
 		graphics.fill(x, y, x + 16, y + 16, 0xa0ff0000);
@@ -95,8 +95,8 @@ public class GuiOverlay {
 	}
 
 	private boolean isPointInRegion(AbstractContainerScreen gui, int x, int y, int width, int height, int pointX, int pointY) {
-		int x0 = gui.getGuiLeft();
-		int y0 = gui.getGuiTop();
+		int x0 = gui.leftPos;
+		int y0 = gui.topPos;
 		pointX -= x0;
 		pointY -= y0;
 		return pointX >= x - 1 && pointX < x + width + 1 && pointY >= y - 1 && pointY < y + height + 1;

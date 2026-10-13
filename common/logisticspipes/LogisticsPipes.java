@@ -32,11 +32,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.NeoForge;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -120,11 +115,8 @@ import logisticspipes.pipes.tubes.HSTubeLine;
 import logisticspipes.pipes.tubes.HSTubeSCurve;
 import logisticspipes.pipes.tubes.HSTubeSpeedup;
 import logisticspipes.pipes.unrouted.PipeItemsBasicTransport;
+import logisticspipes.platform.ModPlatform;
 import logisticspipes.platform.PlatformHelper;
-import logisticspipes.platform.neoforge.NeoForgeCapabilities;
-import logisticspipes.platform.neoforge.NeoForgeCommonEvents;
-import logisticspipes.platform.neoforge.NeoForgeConfigPlatform;
-import logisticspipes.platform.neoforge.NeoForgeNetworkPlatform;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.ProxyManager;
 import logisticspipes.proxy.SimpleServiceLocator;
@@ -140,7 +132,6 @@ import logisticspipes.recipes.CraftingRecipes;
 import logisticspipes.recipes.LPChipRecipes;
 import logisticspipes.recipes.LPRecipePack;
 import logisticspipes.recipes.ModuleChippedCraftingRecipes;
-import logisticspipes.recipes.NBTIngredient;
 import logisticspipes.recipes.PipeChippedCraftingRecipes;
 import logisticspipes.recipes.RecipeManager;
 import logisticspipes.recipes.UpgradeChippedCraftingRecipes;
@@ -178,7 +169,6 @@ import network.rs485.util.SystemUtilKt;
 //@formatter:off
 //CHECKSTYLE:OFF
 
-@Mod(LPConstants.LP_MOD_ID)
 public class LogisticsPipes {
 	//@formatter:on
 	//CHECKSTYLE:ON
@@ -200,29 +190,14 @@ public class LogisticsPipes {
 	@Getter
 	private static String TARGET = UNKNOWN;
 
-	public LogisticsPipes(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
+	public LogisticsPipes() {
 		instance = this;
 		loadManifestValues(LogisticsPipes.class.getClassLoader());
 		if (UNKNOWN.equals(VERSION)) {
-			// Dev runs have no jar manifest; the mod file's neoforge.mods.toml still knows.
-			VERSION = modContainer.getModInfo().getVersion().toString();
+			VERSION = ModPlatform.INSTANCE.modVersion(LPConstants.LP_MOD_ID).orElse(UNKNOWN);
 		}
-		modContainer.registerConfig(ModConfig.Type.COMMON, NeoForgeConfigPlatform.SPEC);
-		modEventBus.addListener(NeoForgeConfigPlatform::onReload);
 		logisticspipes.items.ItemPipeSignCreator.registerPipeSignTypes();
 		LPRegistries.init();
-		logisticspipes.platform.neoforge.NeoForgeRegistryPlatform.registerAll(modEventBus);
-		modEventBus.addListener(NeoForgeCapabilities::register);
-
-		NeoForgeCommonEvents.register(modEventBus, this);
-		modEventBus.addListener(NeoForgeNetworkPlatform::onRegisterPayloads);
-		// The client glue links client-only classes; never load it on a dedicated server.
-		if (PlatformHelper.INSTANCE.isClient()) {
-			logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerModBus(modEventBus);
-		}
-		// Networking payloads register via NeoForgeNetworkPlatform.onRegisterPayloads (mod bus).
-		// Items/blocks/BEs/creative-tabs are registered via DeferredRegister in LPRegistries.
-		// Setup, lifecycle and game events are subscribed in NeoForgeCommonEvents / NeoForgeGameEvents.
 	}
 
 	private static void loadManifestValues(ClassLoader loader) {
@@ -338,7 +313,6 @@ public class LogisticsPipes {
 		// Client-side setup (runs on client only)
 		enqueueWork.accept(() -> {
 			if (PlatformHelper.INSTANCE.isClient()) {
-				logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerGameBus();
 				SimpleServiceLocator.setClientPacketBufferHandlerThread(new ClientPacketBufferHandlerThread());
 				LPFontRenderer.Factory.asyncPreload();
 

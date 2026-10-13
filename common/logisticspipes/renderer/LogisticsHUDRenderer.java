@@ -36,6 +36,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 
 
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.api.IHUDArmor;
 import logisticspipes.config.Configs;
 import logisticspipes.hud.HUDConfig;
@@ -479,7 +480,7 @@ public class LogisticsHUDRenderer {
 		// JEIPluginLoader links JEI types, so it must not load without JEI
 		if (!JEI_LOADED || mc.level == null || mc.player == null || !(bufferSource instanceof MultiBufferSource.BufferSource bs)) return;
 		BlockPos pos = box.getBlockPos();
-		ItemStack stack = mc.level.getBlockState(pos).getCloneItemStack(box, mc.level, pos, mc.player);
+		ItemStack stack = PlatformHelper.INSTANCE.cloneItemStack(mc.level.getBlockState(pos), box, mc.level, pos, mc.player);
 		List<Component> textData = JEIPluginLoader.getInfo(stack);
 		if (textData.isEmpty()) return;
 		net.minecraft.world.phys.Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();

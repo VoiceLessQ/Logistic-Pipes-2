@@ -22,6 +22,7 @@ import com.google.gson.JsonObject;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import logisticspipes.platform.RecipePlatform;
 import logisticspipes.LPConstants;
 
 public class RecipeManager {
@@ -156,12 +157,8 @@ public class RecipeManager {
 					key.addProperty("item", BuiltInRegistries.ITEM.getKey((Item) index.getValue()).toString());
 				} else if (index.getValue() instanceof Block) {
 					key.addProperty("item", BuiltInRegistries.ITEM.getKey(Item.BY_BLOCK.get((Block) index.getValue())).toString());
-				} else if (index.getValue() instanceof NBTIngredient) {
-					NBTIngredient nbtIng = (NBTIngredient) index.getValue();
-					key = nbtIng.toJson().getAsJsonObject();
-				} else if (index.getValue() instanceof Ingredient ing && ing.getCustomIngredient() instanceof NBTIngredient nbtIng) {
-					// NBTIngredient.fromStacks hands back the vanilla wrapper, not the custom ingredient
-					key = nbtIng.toJson().getAsJsonObject();
+				} else if (RecipePlatform.INSTANCE.nbtIngredientJson(index.getValue()) instanceof JsonObject nbtJson) {
+					key = nbtJson;
 				} else {
 					logisticspipes.LogisticsPipes.log.warn("Skipping recipe for {}: unhandled ingredient {} for key '{}'",
 							BuiltInRegistries.ITEM.getKey(result.getItem()), index.getValue(), index.getIndex());

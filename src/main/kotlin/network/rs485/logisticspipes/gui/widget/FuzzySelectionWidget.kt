@@ -138,7 +138,7 @@ class FuzzySelectionWidget(
         currentSlot?.let { currentSlot ->
             getHoveredFlag(mouseX, mouseY)?.let { clickedFlag ->
                 fuzzyFlagOverlay.write { p ->
-                    p.flip(currentSlot.slotIndex * 4 + clickedFlag.bit)
+                    p.flip(currentSlot.containerSlot * 4 + clickedFlag.bit)
                 }
                 return true
             }

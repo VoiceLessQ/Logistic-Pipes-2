@@ -75,7 +75,6 @@ public class LogisticsItemCard extends LogisticsItem implements IItemAdvancedExi
 		return true;
 	}
 
-	@Override
 	public int getMaxStackSize(@Nonnull ItemStack stack) {
 		return 64;
 	}

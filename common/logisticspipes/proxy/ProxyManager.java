@@ -1,10 +1,7 @@
 package logisticspipes.proxy;
 
-import logisticspipes.LPConstants;
-import logisticspipes.proxy.cc.CCProxy;
+import logisticspipes.platform.CompatPlatform;
 import logisticspipes.proxy.ccl.CCLProxy;
-import logisticspipes.proxy.enderchest.EnderStorageProxy;
-import logisticspipes.utils.ModStatusHelper;
 
 public class ProxyManager {
 
@@ -18,11 +15,6 @@ public class ProxyManager {
 
 		SimpleServiceLocator.setPowerProxy(new PowerProxy());
 
-		if (ModStatusHelper.isModLoaded(LPConstants.computerCraftModID)) {
-			SimpleServiceLocator.setCCProxy(new CCProxy());
-		}
-		if (ModStatusHelper.isModLoaded(LPConstants.enderStorageModID)) {
-			SimpleServiceLocator.setEnderStorageProxy(new EnderStorageProxy());
-		}
+		CompatPlatform.INSTANCE.loadProxies();
 	}
 }

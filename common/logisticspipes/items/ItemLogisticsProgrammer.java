@@ -25,13 +25,11 @@ public class ItemLogisticsProgrammer extends LogisticsItem {
 	}
 
 	// LP1 setContainerItem(this): the programmer stays in the grid, program included.
-	@Override
 	public boolean hasCraftingRemainingItem(@Nonnull ItemStack itemStack) {
 		return true;
 	}
 
 	@Nonnull
-	@Override
 	public ItemStack getCraftingRemainingItem(@Nonnull ItemStack itemStack) {
 		return itemStack.copyWithCount(1);
 	}

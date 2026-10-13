@@ -158,7 +158,10 @@ object TextUtil {
 
     @JvmStatic
     fun formatNumberWithCommas(number: Long): String =
-            NumberFormat.getNumberInstance(Minecraft.getInstance().languageManager.javaLocale).format(number)
+            NumberFormat.getNumberInstance(javaLocale(Minecraft.getInstance().languageManager.selected)).format(number)
+
+    private fun javaLocale(code: String): Locale =
+            code.split("_", limit = 2).let { if (it.size == 1) Locale.of(it[0]) else Locale.of(it[0], it[1]) }
 
     private fun getReplacementString(formatting: ChatFormatting): String {
         if (formatting == ChatFormatting.RESET) {

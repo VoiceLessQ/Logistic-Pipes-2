@@ -15,6 +15,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 
+import logisticspipes.platform.RecipePlatform;
 import logisticspipes.LPItems;
 import logisticspipes.blocks.LogisticsProgramCompilerTileEntity;
 import logisticspipes.items.ItemLogisticsProgrammer;
@@ -107,7 +108,7 @@ public class PipeChippedCraftingRecipes extends CraftingPartRecipes {
 		CompoundTag programmerTag = new CompoundTag();
 		programmerTag.putString(ItemLogisticsProgrammer.RECIPE_TARGET, BuiltInRegistries.ITEM.getKey(targetPipe).toString());
 		logisticspipes.utils.item.StackTag.setTag(programmerStack, programmerTag);
-		return NBTIngredient.fromStacks(programmerStack);
+		return RecipePlatform.INSTANCE.nbtIngredient(programmerStack);
 	}
 
 	@Override

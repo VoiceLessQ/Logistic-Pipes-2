@@ -386,9 +386,7 @@ public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
 		}
 	}
 
-	@Override
 	public void onLoad() {
-		super.onLoad();
 		cacheRecipe();
 	}
 

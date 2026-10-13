@@ -99,7 +99,7 @@ public class ItemLogisticsPipe extends LogisticsItem {
 							CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer) player, pos, itemstack);
 
 						BlockState newBlockState = world.getBlockState(pos);
-						SoundType soundtype = newBlockState.getBlock().getSoundType(newBlockState, world, pos, player);
+						SoundType soundtype = newBlockState.getSoundType();
 						world.playSound(player, pos, soundtype.getPlaceSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F,
 								soundtype.getPitch() * 0.8F);
 
@@ -160,7 +160,7 @@ public class ItemLogisticsPipe extends LogisticsItem {
 							CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer) player, placeAt.getBlockPos(), itemstack);
 
 						BlockState newBlockState = world.getBlockState(placeAt.getBlockPos());
-						SoundType soundtype = newBlockState.getBlock().getSoundType(newBlockState, world, placeAt.getBlockPos(), player);
+						SoundType soundtype = newBlockState.getSoundType();
 						world.playSound(player, placeAt.getBlockPos(), soundtype.getPlaceSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F,
 								soundtype.getPitch() * 0.8F);
 

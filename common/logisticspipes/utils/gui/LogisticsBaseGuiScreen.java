@@ -540,6 +540,26 @@ public abstract class LogisticsBaseGuiScreen extends AbstractContainerScreen imp
 	}
 
 	@Override
+	public int getGuiLeft() {
+		return leftPos;
+	}
+
+	@Override
+	public int getGuiTop() {
+		return topPos;
+	}
+
+	@Override
+	public int getXSize() {
+		return imageWidth;
+	}
+
+	@Override
+	public int getYSize() {
+		return imageHeight;
+	}
+
+	@Override
 	public Minecraft getMC() {
 		return minecraft;
 	}

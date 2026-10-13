@@ -42,6 +42,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import static logisticspipes.pipes.basic.LogisticsBlockGenericPipe.PIPE_CONN_BB;
 import lombok.Getter;
 
+import logisticspipes.platform.PlatformHelper;
 import logisticspipes.LPConstants;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.api.ILPPipe;
@@ -171,9 +172,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		}
 	}
 
-	@Override
 	public void onLoad() {
-		super.onLoad();
 		// client onLoad runs a tick after the state packet already initialized this fresh tile
 		if (level == null || !level.isClientSide) initialized = false;
 		tileBuffer = null;
@@ -186,9 +185,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 
 	private boolean unloading = false;
 
-	@Override
 	public void onChunkUnloaded() {
-		super.onChunkUnloaded();
 		unloading = true;
 		onChunkUnload();
 	}
@@ -307,11 +304,10 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		return nbt;
 	}
 
-	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void handleUpdateTag(@Nonnull CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
 		PacketHandler.queueAndRemovePacketFromNBT(tag);
-		super.handleUpdateTag(tag, registries);
+		loadWithComponents(tag, registries);
 	}
 
 	@Override
@@ -319,7 +315,6 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
-	@Override
 	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) {
 		CompoundTag nbt = packet.getTag();
 		if (nbt != null) {
@@ -738,7 +733,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		initialized = true;
 		// Fluid handler exists only once the pipe is set; drop neighbours' cached null.
 		if (level != null) {
-			level.invalidateCapabilities(getBlockPos());
+			PlatformHelper.INSTANCE.invalidateCapabilities(level, getBlockPos());
 		}
 	}
 

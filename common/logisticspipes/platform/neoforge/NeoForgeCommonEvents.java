@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import logisticspipes.LPConstants;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.datafixer.LPDataFixer;
+import logisticspipes.platform.PlatformHelper;
 import network.rs485.logisticspipes.compat.TheOneProbeIntegration;
 
 /** NeoForge mod-bus setup and server lifecycle subscriptions; the logic lives in {@link LogisticsPipes}. */
@@ -54,6 +55,9 @@ public final class NeoForgeCommonEvents {
 	}
 
 	private void commonSetup(FMLCommonSetupEvent event) {
+		if (PlatformHelper.INSTANCE.isClient()) {
+			event.enqueueWork(() -> logisticspipes.platform.neoforge.client.NeoForgeClientEvents.registerGameBus());
+		}
 		mod.commonSetup(event::enqueueWork);
 		NeoForgeGameEvents.register();
 		if (LogisticsPipes.isTesting()) {

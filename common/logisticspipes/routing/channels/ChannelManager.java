@@ -34,7 +34,7 @@ public class ChannelManager implements IChannelManager {
 		if (world instanceof ServerLevel) {
 			// overworld storage = LP1's global map storage; per-dimension storage split channels
 			savedData = ((ServerLevel) world).getServer().overworld().getDataStorage().computeIfAbsent(
-					new net.minecraft.world.level.saveddata.SavedData.Factory<>(ChannelSavedData::new, ChannelSavedData::load), DATA_NAME
+					new net.minecraft.world.level.saveddata.SavedData.Factory<>(ChannelSavedData::new, ChannelSavedData::load, null), DATA_NAME
 			);
 		} else {
 			savedData = new ChannelSavedData();

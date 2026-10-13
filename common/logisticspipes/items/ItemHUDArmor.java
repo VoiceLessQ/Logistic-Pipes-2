@@ -20,7 +20,6 @@ public class ItemHUDArmor extends ArmorItem implements IHUDArmor, ILogisticsItem
 		super(logisticspipes.LPRegistries.HUD_ARMOR_MATERIAL.holder(), ArmorItem.Type.HELMET, new Properties());
 	}
 
-	@Override
 	public net.minecraft.resources.ResourceLocation getArmorTexture(@Nonnull ItemStack stack, net.minecraft.world.entity.Entity entity, net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
 		return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(logisticspipes.LPConstants.LP_MOD_ID, "textures/armor/logisticshud_1.png");
 	}

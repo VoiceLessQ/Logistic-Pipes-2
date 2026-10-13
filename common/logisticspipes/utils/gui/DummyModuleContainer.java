@@ -41,7 +41,7 @@ public class DummyModuleContainer extends DummyContainer {
 	@Override
 	@Nonnull
 	protected Slot addSlot(@Nonnull Slot slotIn) {
-		if (slotIn.getSlotIndex() == slot && slotIn.container == _playerInventory) {
+		if (slotIn.getContainerSlot() == slot && slotIn.container == _playerInventory) {
 			return super.addSlot(new UnmodifiableSlot(slotIn));
 		}
 		return super.addSlot(slotIn);
