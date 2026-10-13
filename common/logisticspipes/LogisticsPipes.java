@@ -226,7 +226,8 @@ public class LogisticsPipes {
 		modContainer.registerConfig(ModConfig.Type.COMMON, Configs.SPEC);
 		modEventBus.addListener(Configs::onReload);
 		logisticspipes.items.ItemPipeSignCreator.registerPipeSignTypes();
-		LPRegistries.register(modEventBus);
+		LPRegistries.init();
+		logisticspipes.platform.neoforge.NeoForgeRegistryPlatform.registerAll(modEventBus);
 		modEventBus.addListener(LPCapabilities::register);
 
 		modEventBus.addListener(this::preInit);
@@ -562,7 +563,7 @@ public class LogisticsPipes {
 	}
 
 	private void registerRecipes() {
-		// NBT ingredient type is registered via LPRegistries.INGREDIENT_TYPES.
+		// NBT ingredient type is registered via NeoForgeRecipeRegistries.
 		RecipeManager.recipeProvider.add(new LPChipRecipes());
 		RecipeManager.recipeProvider.add(new UpgradeChippedCraftingRecipes());
 		RecipeManager.recipeProvider.add(new ModuleChippedCraftingRecipes());

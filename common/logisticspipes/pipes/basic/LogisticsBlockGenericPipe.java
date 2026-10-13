@@ -60,8 +60,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import static logisticspipes.LPConstants.PIPE_MAX_POS;
 import static logisticspipes.LPConstants.PIPE_MIN_POS;
@@ -237,15 +235,15 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	/* Registration ******************************************************** */
 
 	/**
-	 * Registers a pipe item via DeferredRegister and adds it to the {@code pipes} map.
+	 * Registers a pipe item and adds it to the {@code pipes} map.
 	 * The registry name will be {@code pipe_<name>}.
 	 *
 	 * <p>Icon/dummy-pipe setup (setPipeIconIndex, setIconProviderFromPipe, setDummyPipe)
 	 * is intentionally deferred — those methods belong to the 1.12.2 rendering system
 	 * and will be addressed when ItemLogisticsPipe is migrated to 1.20.1.</p>
 	 */
-	public static DeferredHolder<Item, ItemLogisticsPipe> registerPipe(
-			DeferredRegister<Item> registry,
+	public static logisticspipes.platform.RegistryEntry<Item, ItemLogisticsPipe> registerPipe(
+			logisticspipes.platform.Registrar<Item> registry,
 			String name,
 			Function<Item, ? extends CoreUnroutedPipe> constructor) {
 		return registry.register("pipe_" + name, () -> {

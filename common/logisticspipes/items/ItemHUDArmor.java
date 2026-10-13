@@ -17,7 +17,7 @@ import logisticspipes.proxy.MainProxy;
 public class ItemHUDArmor extends ArmorItem implements IHUDArmor, ILogisticsItem {
 
 	public ItemHUDArmor() {
-		super(logisticspipes.LPRegistries.HUD_ARMOR_MATERIAL, ArmorItem.Type.HELMET, new Properties());
+		super(logisticspipes.LPRegistries.HUD_ARMOR_MATERIAL.holder(), ArmorItem.Type.HELMET, new Properties());
 	}
 
 	@Override

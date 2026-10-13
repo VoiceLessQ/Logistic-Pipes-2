@@ -49,7 +49,7 @@ public class NBTIngredient implements ICustomIngredient {
 
 	@Override
 	public IngredientType<?> getType() {
-		return logisticspipes.LPRegistries.NBT_INGREDIENT_TYPE.get();
+		return logisticspipes.platform.neoforge.NeoForgeRecipeRegistries.NBT_INGREDIENT_TYPE.get();
 	}
 
 	public JsonElement toJson() {
