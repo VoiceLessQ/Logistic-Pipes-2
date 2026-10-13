@@ -18,9 +18,6 @@ import net.minecraft.world.entity.player.Player;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -29,6 +26,7 @@ import static io.netty.buffer.Unpooled.buffer;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.network.abstractpackets.ModernPacket;
 import logisticspipes.network.exception.DelayPacketException;
+import logisticspipes.platform.NetworkPlatform;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.utils.StaticResolverUtil;
@@ -39,25 +37,11 @@ import network.rs485.logisticspipes.util.LPDataInput;
  * Central packet registry and dispatcher for LogisticsPipes.
  *
  * All LP packets share a single {@link LPPacketPayload} channel multiplexed by a short ID.
- * Registration happens in {@link logisticspipes.LogisticsPipes} via {@code RegisterPayloadsEvent}.
+ * Payload registration is loader code (see {@code NeoForgeNetworkPlatform}); sends go through {@link NetworkPlatform}.
  */
 public class PacketHandler {
 
-    private static final String PROTOCOL_VERSION = "1";
     public static final ResourceLocation CHANNEL_ID = LPPacketPayload.ID;
-
-    /** Mod-bus listener; replaces the SimpleChannel registration. Handled on the main thread. */
-    public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
-        registrar.playBidirectional(LPPacketPayload.TYPE, LPPacketPayload.STREAM_CODEC, (payload, context) -> {
-            try {
-                Player player = context.player();
-                onPacketData(payload.getData(), player);
-            } finally {
-                payload.release();
-            }
-        });
-    }
 
     public static final Map<Integer, StackTraceElement[]> debugMap = new HashMap<>();
     public static List<ModernPacket> packetlist;
@@ -166,7 +150,7 @@ public class PacketHandler {
     /** Sends a packet from the client to the server. Must only be called client-side. */
     @OnlyIn(Dist.CLIENT)
     public static void sendToServer(@Nonnull ModernPacket msg) {
-        PacketDistributor.sendToServer(buildPayload(msg));
+        NetworkPlatform.INSTANCE.sendToServer(buildPayload(msg));
     }
 
     /** Sends a packet from the server to a specific player. Must only be called server-side. */
@@ -175,12 +159,12 @@ public class PacketHandler {
             LogisticsPipes.log.warn("sendToPlayer: player is not a ServerPlayer, skipping");
             return;
         }
-        PacketDistributor.sendToPlayer(sp, buildPayload(msg));
+        NetworkPlatform.INSTANCE.sendToPlayer(sp, buildPayload(msg));
     }
 
     /** Sends a packet to every connected player. Must only be called server-side. */
     public static void sendToAll(@Nonnull ModernPacket msg) {
-        PacketDistributor.sendToAllPlayers(buildPayload(msg));
+        NetworkPlatform.INSTANCE.sendToAllPlayers(buildPayload(msg));
     }
 
     /** Resolves a fresh packet template for a received id, guarding the null gaps that

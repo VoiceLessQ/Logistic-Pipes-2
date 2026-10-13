@@ -135,6 +135,8 @@ import logisticspipes.pipes.tubes.HSTubeLine;
 import logisticspipes.pipes.tubes.HSTubeSCurve;
 import logisticspipes.pipes.tubes.HSTubeSpeedup;
 import logisticspipes.pipes.unrouted.PipeItemsBasicTransport;
+import logisticspipes.platform.neoforge.NeoForgeConfigPlatform;
+import logisticspipes.platform.neoforge.NeoForgeNetworkPlatform;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.ProxyManager;
 import logisticspipes.proxy.SimpleServiceLocator;
@@ -223,15 +225,15 @@ public class LogisticsPipes {
 			// Dev runs have no jar manifest; the mod file's neoforge.mods.toml still knows.
 			VERSION = modContainer.getModInfo().getVersion().toString();
 		}
-		modContainer.registerConfig(ModConfig.Type.COMMON, Configs.SPEC);
-		modEventBus.addListener(Configs::onReload);
+		modContainer.registerConfig(ModConfig.Type.COMMON, NeoForgeConfigPlatform.SPEC);
+		modEventBus.addListener(NeoForgeConfigPlatform::onReload);
 		logisticspipes.items.ItemPipeSignCreator.registerPipeSignTypes();
 		LPRegistries.init();
 		logisticspipes.platform.neoforge.NeoForgeRegistryPlatform.registerAll(modEventBus);
 		modEventBus.addListener(LPCapabilities::register);
 
 		modEventBus.addListener(this::preInit);
-		modEventBus.addListener(PacketHandler::onRegisterPayloads);
+		modEventBus.addListener(NeoForgeNetworkPlatform::onRegisterPayloads);
 		modEventBus.addListener(this::commonSetup);
 		modEventBus.addListener(this::postInit);
 		modEventBus.addListener(this::onAddPackFinders);
@@ -244,7 +246,7 @@ public class LogisticsPipes {
 			modEventBus.register(logisticspipes.textures.TextureRegistrar.class);
 		}
 		LPDataFixer.INSTANCE.init();
-		// Networking payloads register via PacketHandler.onRegisterPayloads (mod bus).
+		// Networking payloads register via NeoForgeNetworkPlatform.onRegisterPayloads (mod bus).
 		// Items/blocks/BEs/creative-tabs are registered via DeferredRegister in LPRegistries.
 
 		NeoForge.EVENT_BUS.register(this);

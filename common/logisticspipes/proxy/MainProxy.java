@@ -188,7 +188,7 @@ public class MainProxy {
 		if (tile == null) return;
 		net.minecraft.world.level.Level lvl = tile.getLevel();
 		if (lvl instanceof net.minecraft.server.level.ServerLevel sl) {
-			net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingChunk(
+			logisticspipes.platform.NetworkPlatform.INSTANCE.sendToPlayersTrackingChunk(
 				sl, new net.minecraft.world.level.ChunkPos(tile.getBlockPos()),
 				logisticspipes.network.PacketHandler.buildPayloadPublic(packet));
 			return;
