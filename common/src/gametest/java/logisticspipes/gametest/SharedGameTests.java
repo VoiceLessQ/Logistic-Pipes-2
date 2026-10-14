@@ -989,6 +989,122 @@ public final class SharedGameTests {
 				.thenSucceed();
 	}
 
+	private static final String ENCHANTED_GOLD_SWORD = "id:\"minecraft:golden_sword\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:sharpness\":2}}}";
+
+	public static List<String> enchantRoom() {
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:sharpness\":1}}}},{Slot:1b," + ENCHANTED_GOLD_SWORD + "},"
+						+ "{Slot:2b,id:\"minecraft:enchanted_book\",count:1,components:{\"minecraft:stored_enchantments\":{levels:{\"minecraft:mending\":1}}}},{Slot:3b,id:\"minecraft:cobblestone\",count:2}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk2\",\"modules.listSize\":2,"
+						+ "\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink\",defaultdestination:1b},"
+						+ "\"modules.listItem.1\":{\"slotted_module.slot\":1,\"slotted_module.name\":\"quick_sort\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~2 chest",
+				"setblock ~2 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"enchantment_sink\"}}",
+				"setblock ~3 ~ ~3 " + TRANSPORT,
+				"setblock ~4 ~ ~2 chest",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"terminus\",filterInvitems:[{index:0," + ENCHANTED_GOLD_SWORD + "}]}}");
+	}
+
+	public static void enchantedGearSortsTerminusFirst(GameTestHelper helper) {
+		buildStation(helper, enchantRoom());
+		BlockPos junk = STORAGE;
+		BlockPos enchanted = LEFTOVERS;
+		BlockPos terminus = new BlockPos(4, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					assertCount(helper, junk, Items.DIAMOND_SWORD, 0);
+					assertCount(helper, junk, Items.GOLDEN_SWORD, 0);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					assertCount(helper, enchanted, Items.DIAMOND_SWORD, 1);
+					assertCount(helper, enchanted, Items.GOLDEN_SWORD, 0);
+					assertCount(helper, terminus, Items.GOLDEN_SWORD, 1);
+					assertCount(helper, junk, Items.ENCHANTED_BOOK, 1);
+					assertCount(helper, junk, Items.COBBLESTONE, 2);
+				})
+				.thenSucceed();
+	}
+
+	public static List<String> filteredSupply(String providerFilter, String middlePipe) {
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:4},{Slot:1b,id:\"minecraft:gold_ingot\",count:4}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"provider\"" + providerFilter + "}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + middlePipe,
+				"setblock ~3 ~ ~3 " + TRANSPORT,
+				"setblock ~4 ~ ~2 chest",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:iron_ingot\",count:2},{index:1,id:\"minecraft:gold_ingot\",count:2}]}");
+	}
+
+	public static String firewall(boolean blacklist) {
+		return "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_firewall\",isBlocking:" + (blacklist ? 1 : 0) + "b,blockPower:0b,items:[{index:0,id:\"minecraft:gold_ingot\",count:1}]}";
+	}
+
+	public static void firewallBlacklistStopsGold(GameTestHelper helper) {
+		suppliesOnly(helper, filteredSupply("", firewall(true)), Items.IRON_INGOT, Items.GOLD_INGOT);
+	}
+
+	public static void firewallWhitelistPassesOnlyGold(GameTestHelper helper) {
+		suppliesOnly(helper, filteredSupply("", firewall(false)), Items.GOLD_INGOT, Items.IRON_INGOT);
+	}
+
+	public static void providerExclusionKeepsGold(GameTestHelper helper) {
+		suppliesOnly(helper, filteredSupply(",filterisexclude:1b,filterInvitems:[{index:0,id:\"minecraft:gold_ingot\",count:1}]", TRANSPORT), Items.IRON_INGOT, Items.GOLD_INGOT);
+	}
+
+	private static void suppliesOnly(GameTestHelper helper, List<String> station, Item passes, Item blocked) {
+		buildStation(helper, station);
+		BlockPos target = new BlockPos(4, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> assertCount(helper, target, passes, 2))
+				.thenIdle(100)
+				.thenExecute(() -> {
+					assertCount(helper, target, blocked, 0);
+					assertCount(helper, STORAGE, blocked, 4);
+					assertCount(helper, STORAGE, passes, 2);
+				})
+				.thenSucceed();
+	}
+
+	public static List<String> connectorBridge(String channel) {
+		String connector = "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_inventory_system_connector\",connectedChannel:\"" + channel + "\"}";
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:4}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"provider\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + connector,
+				"setblock ~3 ~ ~3 chest",
+				"setblock ~4 ~ ~3 " + connector,
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~2 chest",
+				"setblock ~6 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:iron_ingot\",count:2}]}",
+				"setblock ~6 ~ ~4 logisticspipes:power_junction",
+				"setblock ~6 ~ ~5 logisticspipes:creative_power_source");
+	}
+
+	public static void connectorsBridgeSeparateNetworks(GameTestHelper helper) {
+		buildStation(helper, connectorBridge(java.util.UUID.randomUUID().toString()));
+		BlockPos bridge = new BlockPos(3, 1, 2);
+		BlockPos target = new BlockPos(6, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> assertCount(helper, target, Items.IRON_INGOT, 2))
+				.thenIdle(60)
+				.thenExecute(() -> {
+					assertCount(helper, target, Items.IRON_INGOT, 2);
+					assertCount(helper, STORAGE, Items.IRON_INGOT, 2);
+					assertCount(helper, bridge, Items.IRON_INGOT, 0);
+				})
+				.thenSucceed();
+	}
+
 	public static void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
 		buildStation(helper, List.of(
 				"setblock ~ ~ ~2 logisticspipes:program_compiler",

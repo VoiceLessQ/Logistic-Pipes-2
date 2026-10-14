@@ -176,6 +176,31 @@ public class FabricGameTests {
 	}
 
 	@GameTest(template = STATION, timeoutTicks = 600)
+	public void enchantedGearSortsTerminusFirst(GameTestHelper helper) {
+		SharedGameTests.enchantedGearSortsTerminusFirst(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void firewallBlacklistStopsGold(GameTestHelper helper) {
+		SharedGameTests.firewallBlacklistStopsGold(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void firewallWhitelistPassesOnlyGold(GameTestHelper helper) {
+		SharedGameTests.firewallWhitelistPassesOnlyGold(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void providerExclusionKeepsGold(GameTestHelper helper) {
+		SharedGameTests.providerExclusionKeepsGold(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void connectorsBridgeSeparateNetworks(GameTestHelper helper) {
+		SharedGameTests.connectorsBridgeSeparateNetworks(helper);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
 	public void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
 		SharedGameTests.programCompilerResearchesCompilesAndFlashes(helper);
 	}

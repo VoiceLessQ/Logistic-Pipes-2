@@ -443,6 +443,31 @@ public class LPGameTests {
 	}
 
 	@GameTest(template = "station", timeoutTicks = 600)
+	public static void enchantedGearSortsTerminusFirst(GameTestHelper helper) {
+		SharedGameTests.enchantedGearSortsTerminusFirst(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void firewallBlacklistStopsGold(GameTestHelper helper) {
+		SharedGameTests.firewallBlacklistStopsGold(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void firewallWhitelistPassesOnlyGold(GameTestHelper helper) {
+		SharedGameTests.firewallWhitelistPassesOnlyGold(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void providerExclusionKeepsGold(GameTestHelper helper) {
+		SharedGameTests.providerExclusionKeepsGold(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void connectorsBridgeSeparateNetworks(GameTestHelper helper) {
+		SharedGameTests.connectorsBridgeSeparateNetworks(helper);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
 	public static void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
 		SharedGameTests.programCompilerResearchesCompilesAndFlashes(helper);
 	}
