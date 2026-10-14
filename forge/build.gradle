@@ -17,25 +17,41 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 def common = project(':common').projectDir
 
+def forgeCommonSources = tasks.register('forgeCommonSources', Sync) {
+    from("$common/src/main/java")   { into 'java' }
+    from("$common/src/main/kotlin") { into 'kotlin' }
+    into layout.buildDirectory.dir('forgeCommonSources')
+    filteringCharset = 'UTF-8'
+    filter { it.replace('net.neoforged.api.distmarker', 'net.minecraftforge.api.distmarker') }
+}
+def forgeCommonDir = layout.buildDirectory.dir('forgeCommonSources').get().asFile
+
 sourceSets {
     main {
-        java      { srcDirs "$common/src/main/java", "$common/src/api/java" }
-        kotlin    { srcDirs "$common/src/main/kotlin", "$common/src/api/kotlin" }
+        java      { srcDirs files("$forgeCommonDir/java").builtBy(forgeCommonSources), "$common/src/api/java" }
+        kotlin    { srcDirs files("$forgeCommonDir/kotlin").builtBy(forgeCommonSources), "$common/src/api/kotlin" }
         resources {
             srcDir "$common/src/main/resources"
             exclude 'META-INF/lp_at.cfg'
         }
     }
+    gametest {
+        compileClasspath += main.output
+        runtimeClasspath  += main.output
+        java      { srcDir "$common/src/gametest/java" }
+        resources { srcDir "$common/src/gametest/resources" }
+    }
 }
 
-sourceSets.main {
-    def dir = layout.buildDirectory.dir('sourceSets/main')
-    output.resourcesDir = dir
-    java.destinationDirectory = dir
-    kotlin.destinationDirectory = dir
+[sourceSets.main, sourceSets.gametest].each { set ->
+    def dir = layout.buildDirectory.dir("sourceSets/${set.name}")
+    set.output.resourcesDir = dir
+    set.java.destinationDirectory = dir
+    set.kotlin.destinationDirectory = dir
 }
 
 tasks.named('processResources') { dependsOn 'compileJava', 'compileKotlin' }
+tasks.named('processGametestResources') { dependsOn 'compileGametestJava', 'compileGametestKotlin' }
 
 minecraft {
     mappings channel: 'official', version: mcversion
@@ -55,6 +71,25 @@ minecraft {
         client {}
         server {
             args '--nogui'
+        }
+        gameTestServer {
+            workingDirectory project.file('run-gametest')
+            property 'forge.enabledGameTestNamespaces', 'logisticspipes'
+            mods {
+                logisticspipes_gametest {
+                    source sourceSets.gametest
+                }
+            }
+        }
+        clientCheck {
+            parent runs.client
+            property 'lp.clientcheck', 'true'
+            args '--quickPlaySingleplayer', 'LP Testbed'
+            mods {
+                logisticspipes_gametest {
+                    source sourceSets.gametest
+                }
+            }
         }
     }
 }
@@ -95,6 +130,8 @@ repositories {
 configurations {
     bundled
     implementation.extendsFrom bundled
+    gametestImplementation.extendsFrom implementation
+    gametestCompileOnly.extendsFrom compileOnly
 }
 
 dependencies {

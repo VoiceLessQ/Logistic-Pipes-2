@@ -1,0 +1,15 @@
+modLoader     = "javafml"
+loaderVersion = "[52,)"
+license       = "MMPL-1.0.1"
+
+[[mods]]
+    modId       = "logisticspipes_gametest"
+    version     = "0"
+    displayName = "Logistic Pipes 2 GameTests"
+
+[[dependencies.logisticspipes_gametest]]
+    modId        = "logisticspipes"
+    mandatory    = true
+    versionRange = "*"
+    ordering     = "AFTER"
+    side         = "BOTH"

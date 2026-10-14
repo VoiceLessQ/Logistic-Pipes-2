@@ -8,12 +8,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluids;
 
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
@@ -59,14 +62,23 @@ public class ForgeFluidPlatform implements FluidPlatform {
 					.orElse(null);
 		}
 		if (f == null) {
-			f = FluidUtil.getFluidContained(stack).orElse(null);
+			f = contained(stack);
 		}
 		return ForgeFluids.fromStack(f);
 	}
 
 	@Override
 	public FluidIdentifierStack fluidContained(ItemStack stack) {
-		return FluidUtil.getFluidContained(stack).map(ForgeFluids::fromStack).orElse(null);
+		return ForgeFluids.fromStack(contained(stack));
+	}
+
+	@Nullable
+	private static FluidStack contained(ItemStack stack) {
+		FluidStack fluid = FluidUtil.getFluidContained(stack).orElse(null);
+		if (fluid == null && stack.getItem() instanceof BucketItem bucket && bucket.getFluid() != Fluids.EMPTY) {
+			fluid = new FluidStack(bucket.getFluid(), FluidType.BUCKET_VOLUME);
+		}
+		return fluid;
 	}
 
 	@Override
