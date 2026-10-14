@@ -165,11 +165,6 @@ jar {
     archiveClassifier.set('slim')
 }
 
-reobf {
-    shadowJar {}
-}
-
-shadowJar.finalizedBy 'reobfShadowJar'
 assemble.dependsOn shadowJar
 
 processResources {

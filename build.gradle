@@ -9,6 +9,7 @@ tasks.named('wrapper') {
 
 evaluationDependsOn(':neoforge')
 evaluationDependsOn(':fabric')
+evaluationDependsOn(':forge')
 
 forgix {
     silence = true
@@ -23,11 +24,15 @@ forgix {
     neoforge {
         inputJar.set(project(':neoforge').tasks.named('shadowJar').flatMap { it.archiveFile })
     }
+    forge {
+        inputJar.set(project(':forge').tasks.named('shadowJar').flatMap { it.archiveFile })
+    }
 }
 
 def forgixInputs = [
     fabric  : project(':fabric').tasks.named('remapJar').flatMap { it.archiveFile },
     neoforge: project(':neoforge').tasks.named('shadowJar').flatMap { it.archiveFile },
+    forge   : project(':forge').tasks.named('shadowJar').flatMap { it.archiveFile },
 ]
 
 tasks.named('mergeJars') {
