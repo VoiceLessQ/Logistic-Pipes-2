@@ -1,21 +1,204 @@
 plugins {
     id 'java'
     id 'net.minecraftforge.gradle'
+    id 'org.jetbrains.kotlin.jvm'
+    id 'org.jetbrains.kotlin.plugin.serialization'
+    id 'org.jetbrains.kotlin.plugin.lombok'
+    id 'io.freefair.lombok'
+    id 'com.gradleup.shadow'
 }
 
 base.archivesName = 'logisticspipes-forge'
 group = 'network.rs485'
+evaluationDependsOn(':neoforge')
+version = project(':neoforge').version
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+def common = project(':common').projectDir
+
+sourceSets {
+    main {
+        java      { srcDirs "$common/src/main/java", "$common/src/api/java" }
+        kotlin    { srcDirs "$common/src/main/kotlin", "$common/src/api/kotlin" }
+        resources {
+            srcDir "$common/src/main/resources"
+            exclude 'META-INF/lp_at.cfg'
+        }
+    }
+}
+
+sourceSets.main {
+    def dir = layout.buildDirectory.dir('sourceSets/main')
+    output.resourcesDir = dir
+    java.destinationDirectory = dir
+    kotlin.destinationDirectory = dir
+}
+
+tasks.named('processResources') { dependsOn 'compileJava', 'compileKotlin' }
+
 minecraft {
     mappings channel: 'official', version: mcversion
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'debug'
+            jvmArg '-ea'
+            mods {
+                logisticspipes {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {}
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        freeCompilerArgs.add('-Xjvm-default=all')
+    }
+}
+
+kotlinLombok {
+    lombokConfigurationFile rootProject.file('lombok.config')
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://thedarkcolour.github.io/KotlinForForge/' }
+    maven { url = 'https://maven.blamejared.com' }
+    maven {
+        url = 'https://maven.fabricmc.net/'
+        content { includeGroup 'net.fabricmc' }
+    }
+    maven {
+        url = 'https://maven.neoforged.net/releases'
+        content { includeGroup 'net.neoforged' }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
+    }
+}
+
+configurations {
+    bundled
+    implementation.extendsFrom bundled
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${mcversion}-${forge_version}"
+    implementation "thedarkcolour:kotlinforforge:${kff_version}"
+
+    compileOnly "org.jetbrains:annotations:${kannotations_version}"
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    compileOnly "net.neoforged:mergetool:${mergetool_version}:api"
+    compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    compileOnly "mezz.jei:jei-1.21.1-common-api:19.21.1.312"
+    compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:1.120.2") { transitive = false }
+    compileOnly("maven.modrinth:storagedrawers:px0CCB06") { transitive = false }
+
+    bundled("com.charleskorn.kaml:kaml-jvm:${kaml_version}") { transitive = false }
+    bundled 'org.snakeyaml:snakeyaml-engine:2.3'
+    minecraftLibrary("com.charleskorn.kaml:kaml-jvm:${kaml_version}") { transitive = false }
+    minecraftLibrary 'org.snakeyaml:snakeyaml-engine:2.3'
+}
+
+shadowJar {
+    configurations = [project.configurations.bundled]
+    archiveClassifier.set('')
+    relocate 'org.snakeyaml',        'logisticspipes.snakeyaml'
+    relocate 'com.charleskorn.kaml', 'logisticspipes.kaml'
+    exclude 'META-INF/versions/9/*'
+    exclude 'DebugProbesKt.bin'
+}
+
+jar {
+    archiveClassifier.set('slim')
+}
+
+reobf {
+    shadowJar {}
+}
+
+shadowJar.finalizedBy 'reobfShadowJar'
+assemble.dependsOn shadowJar
+
+processResources {
+    inputs.property 'version', project.version
+    exclude 'META-INF/neoforge.mods.toml'
+    filesMatching('META-INF/mods.toml') {
+        expand version: project.version
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '5000'
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder  = true
+}
+
+tasks.register('generateForgeAt') {
+    dependsOn 'createMcpToSrg'
+    def tsrg = layout.buildDirectory.file('createMcpToSrg/output.tsrg')
+    def source = file("$common/src/main/resources/META-INF/lp_at.cfg")
+    def extra = file('accesstransformer-forge-only.cfg')
+    def target = file('src/main/resources/META-INF/accesstransformer.cfg')
+    inputs.files(tsrg, source, extra)
+    outputs.file(target)
+    doLast {
+        def fields = [:]
+        def methods = [:]
+        def owner = null
+        tsrg.get().asFile.eachLine { line ->
+            if (line.startsWith('tsrg2') || line.startsWith('\t\t')) return
+            if (!line.startsWith('\t')) {
+                owner = line.split(' ')[0].replace('/', '.')
+                return
+            }
+            def parts = line.trim().split(' ')
+            if (parts.length == 2) fields["$owner ${parts[0]}"] = parts[1]
+            else if (parts.length == 3) methods["$owner ${parts[0]}${parts[1]}"] = parts[2]
+        }
+        def out = []
+        source.eachLine { raw ->
+            def body = raw.split('#', 2)[0].trim()
+            if (!body) return
+            def parts = body.split(/\s+/)
+            if (parts.length == 2) {
+                out << body
+                return
+            }
+            def (access, cls, member) = parts
+            def paren = member.indexOf('(')
+            if (paren >= 0) {
+                def name = member.substring(0, paren)
+                def desc = member.substring(paren)
+                def srg = name == '<init>' ? name : methods["$cls $name$desc"]
+                if (srg) out << "$access $cls $srg$desc # $name"
+                else logger.warn("generateForgeAt: not in the mappings, skipped: $body")
+            } else {
+                def srg = fields["$cls $member"]
+                if (srg) out << "$access $cls $srg # $member"
+                else logger.warn("generateForgeAt: not in the mappings, skipped: $body")
+            }
+        }
+        extra.eachLine { if (it.trim() && !it.startsWith('#')) out << it.trim() }
+        target.text = '# Generated by :forge:generateForgeAt from common lp_at.cfg plus accesstransformer-forge-only.cfg; Forge 1.21.1 needs SRG member names\n' + out.join('\n') + '\n'
+    }
 }

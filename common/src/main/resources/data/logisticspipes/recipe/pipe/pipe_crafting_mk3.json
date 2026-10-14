@@ -3,6 +3,7 @@
   "neoforge:conditions": [
     {"type": "logisticspipes:crafting_mk2_mk3"}
   ],
+  "forge:condition": {"type": "logisticspipes:crafting_mk2_mk3"},
   "fabric:load_conditions": [
     {"condition": "logisticspipes:crafting_mk2_mk3"}
   ],
