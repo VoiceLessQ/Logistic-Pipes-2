@@ -4,6 +4,7 @@ pluginManagement {
         gradlePluginPortal()
         maven { url = 'https://maven.neoforged.net/releases' }
         maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.minecraftforge.net/' }
     }
 
     def props = new Properties()
@@ -18,9 +19,10 @@ pluginManagement {
         id 'com.gradleup.shadow'                       version "${props.shadow_version}"
         id 'fabric-loom'                               version "${props.loom_version}"
         id 'io.github.pacifistmc.forgix'               version "${props.forgix_version}"
+        id 'net.minecraftforge.gradle'                 version "${props.forgegradle_version}"
     }
 }
 
 rootProject.name = 'LogisticsPipes'
 
-include 'common', 'neoforge', 'fabric'
+include 'common', 'neoforge', 'fabric', 'forge'

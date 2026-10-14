@@ -1,0 +1,21 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle'
+}
+
+base.archivesName = 'logisticspipes-forge'
+group = 'network.rs485'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+minecraft {
+    mappings channel: 'official', version: mcversion
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${mcversion}-${forge_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
