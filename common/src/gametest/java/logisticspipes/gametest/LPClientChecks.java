@@ -94,6 +94,7 @@ public final class LPClientChecks {
 			switch (tick) {
 				case 1 -> {
 					mc.options.pauseOnLostFocus = false;
+					mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
 					if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
 				}
 				case SETTLE_TICKS - 20 -> facePipe(mc);
@@ -225,6 +226,7 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 432 -> pressSecurityWidgets(mc);
 				case SETTLE_TICKS + 437 -> checkSecurityStation(mc);
 				case SETTLE_TICKS + 441 -> startCraftingMk(mc);
+				case SETTLE_TICKS + 451 -> teleportToCraftingMk(mc);
 				// HUD panels and the buffer sync need a few client ticks
 				case SETTLE_TICKS + 471 -> checkCraftingMk(mc);
 				case SETTLE_TICKS + 472 -> mc.options.keyShift.setDown(true);
@@ -1160,6 +1162,16 @@ public final class LPClientChecks {
 			sp.getInventory().selected = 2;
 			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
 					new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:hud_glasses"))));
+		});
+	}
+
+	private static void teleportToCraftingMk(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || tubeBase == null) return;
+		onServer(server, () -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) return;
+			BlockPos b = tubeBase;
 			// eye 1.62 above the floor, pipe centres 4 blocks north and 1.12 lower
 			sp.teleportTo(sp.serverLevel(), b.getX() + 4.5, b.getY(), b.getZ() + 2.5, 180f, 15.6f);
 		});
