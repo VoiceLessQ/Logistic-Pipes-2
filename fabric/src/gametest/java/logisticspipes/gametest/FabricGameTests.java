@@ -251,6 +251,11 @@ public class FabricGameTests {
 	}
 
 	@GameTest(template = EMPTY)
+	public void diskStacksToOne(GameTestHelper helper) {
+		SharedGameTests.diskStacksToOne(helper);
+	}
+
+	@GameTest(template = EMPTY)
 	public void creativeTabNameFromRegistry(GameTestHelper helper) {
 		SharedGameTests.creativeTabNameFromRegistry(helper);
 	}

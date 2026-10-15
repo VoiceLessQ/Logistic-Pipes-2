@@ -423,6 +423,12 @@ public final class SharedGameTests {
 		return codec.decode(buf);
 	}
 
+	public static void diskStacksToOne(GameTestHelper helper) {
+		int size = new ItemStack(LPItems.disk.get()).getMaxStackSize();
+		helper.assertTrue(size == 1, "disk max stack size " + size);
+		helper.succeed();
+	}
+
 	/** H2: the creative-tab sink compares against the item's first category tab. */
 	public static void creativeTabNameFromRegistry(GameTestHelper helper) {
 		String iron = ItemIdentifier.get(new ItemStack(Items.IRON_INGOT)).getCreativeTabName();

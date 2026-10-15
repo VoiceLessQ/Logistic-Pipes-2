@@ -127,6 +127,11 @@ public class LPGameTests {
 	}
 
 	@GameTest(template = "empty")
+	public static void diskStacksToOne(GameTestHelper helper) {
+		SharedGameTests.diskStacksToOne(helper);
+	}
+
+	@GameTest(template = "empty")
 	public static void creativeTabNameFromRegistry(GameTestHelper helper) {
 		SharedGameTests.creativeTabNameFromRegistry(helper);
 	}

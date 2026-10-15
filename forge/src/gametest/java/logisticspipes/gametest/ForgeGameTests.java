@@ -109,6 +109,11 @@ public class ForgeGameTests {
 	}
 
 	@GameTest(template = "logisticspipes:empty")
+	public static void diskStacksToOne(GameTestHelper helper) {
+		SharedGameTests.diskStacksToOne(helper);
+	}
+
+	@GameTest(template = "logisticspipes:empty")
 	public static void creativeTabNameFromRegistry(GameTestHelper helper) {
 		SharedGameTests.creativeTabNameFromRegistry(helper);
 	}
