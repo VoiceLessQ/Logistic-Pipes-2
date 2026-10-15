@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "rGR",
+    " B ",
+    "D r"
+  ],
+  "key": {
+    "R": {
+      "tag": "forge:dyes/red"
+    },
+    "D": {
+      "tag": "forge:dyes/blue"
+    },
+    "G": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "B": {
+      "item": "logisticspipes:module_blank"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:module_crafter"
+  }
+}

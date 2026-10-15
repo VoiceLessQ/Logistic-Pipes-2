@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "CGC",
+    "rBr"
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:dyes/green"
+    },
+    "G": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "logisticspipes:module_blank"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:module_item_sink"
+  }
+}

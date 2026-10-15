@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "logisticspipes:module_passive_supplier"
+    },
+    {
+      "item": "logisticspipes:component_logic_expander"
+    }
+  ],
+  "result": {
+    "item": "logisticspipes:module_active_supplier"
+  }
+}

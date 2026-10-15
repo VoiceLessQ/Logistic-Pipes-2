@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "U",
+    "B",
+    "P"
+  ],
+  "key": {
+    "U": {
+      "tag": "forge:dyes/green"
+    },
+    "B": {
+      "item": "logisticspipes:pipe_provider"
+    },
+    "P": {
+      "item": "logisticspipes:component_micro_packager"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_system_entrance"
+  }
+}

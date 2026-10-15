@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "R  ",
+    "LRI",
+    "RII"
+  ],
+  "key": {
+    "L": {
+      "item": "logisticspipes:component_focus_lense"
+    },
+    "I": {
+      "tag": "forge:nuggets/iron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:component_power_acceptor"
+  }
+}

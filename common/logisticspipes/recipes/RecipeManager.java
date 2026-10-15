@@ -18,6 +18,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -165,6 +166,11 @@ public class RecipeManager {
 				keys.add(index.getIndex() + "", key);
 			}
 
+			if (hasClassicBetaRecipe(result.getItem())) {
+				// The classic beta set replaces this recipe when classicBetaRecipes is on
+				obj.add("conditions", JsonParser.parseString(CLASSIC_BETA_GATE));
+			}
+
 			JsonObject r = new JsonObject();
 			r.addProperty("item", BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
 			if (result.getCount() > 1) r.addProperty("count", result.getCount());
@@ -173,6 +179,13 @@ public class RecipeManager {
 			obj.add("pattern", pattern);
 
 			return GSON.toJson(obj);
+		}
+
+		private static final String CLASSIC_BETA_GATE = "[{\"type\": \"forge:not\", \"value\": {\"type\": \"logisticspipes:classic_beta_recipes\"}}]";
+
+		private static boolean hasClassicBetaRecipe(Item item) {
+			String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+			return RecipeManager.class.getResource("/data/" + LPConstants.LP_MOD_ID + "/recipes/beta/" + path + ".json") != null;
 		}
 
 		/** Maps 1.12.2 ore dict names to NeoForge 1.20.1 tag paths. */

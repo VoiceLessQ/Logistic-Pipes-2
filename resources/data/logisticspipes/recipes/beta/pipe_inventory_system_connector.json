@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " E ",
+    "rPr",
+    " p "
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "p": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_inventory_system_connector"
+  }
+}

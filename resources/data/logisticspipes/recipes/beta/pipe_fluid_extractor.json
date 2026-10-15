@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "w",
+    "I",
+    "c"
+  ],
+  "key": {
+    "I": {
+      "item": "logisticspipes:pipe_fluid_basic"
+    },
+    "w": {
+      "item": "logisticspipes:component_micro_servo"
+    },
+    "c": {
+      "item": "logisticspipes:component_micro_capsulator"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_fluid_extractor"
+  }
+}

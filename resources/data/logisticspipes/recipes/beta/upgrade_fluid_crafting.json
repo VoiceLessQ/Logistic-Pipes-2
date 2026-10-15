@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "RbR",
+    "bCb",
+    "RbR"
+  ],
+  "key": {
+    "C": {
+      "item": "logisticspipes:component_micro_capsulator"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "b": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:upgrade_fluid_crafting"
+  }
+}

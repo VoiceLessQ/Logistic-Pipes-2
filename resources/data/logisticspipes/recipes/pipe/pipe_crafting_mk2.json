@@ -1,7 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
   "conditions": [
-    {"type": "logisticspipes:crafting_mk2_mk3"}
+    {"type": "logisticspipes:crafting_mk2_mk3"},
+    {"type": "forge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}}
   ],
   "pattern": ["u", "p", "r"],
   "key": {

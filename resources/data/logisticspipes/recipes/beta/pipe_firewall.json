@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "nln",
+    " p ",
+    "n n"
+  ],
+  "key": {
+    "n": {
+      "item": "minecraft:nether_bricks"
+    },
+    "l": {
+      "item": "logisticspipes:component_route_processor"
+    },
+    "p": {
+      "item": "logisticspipes:pipe_basic"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_firewall"
+  }
+}

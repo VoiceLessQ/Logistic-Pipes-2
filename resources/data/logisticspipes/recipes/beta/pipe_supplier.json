@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "rPr",
+    " p "
+  ],
+  "key": {
+    "r": {
+      "tag": "forge:dyes/blue"
+    },
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "p": {
+      "item": "logisticspipes:component_micro_packager"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_supplier"
+  }
+}

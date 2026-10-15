@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "srs",
+    "rCr",
+    "PrP"
+  ],
+  "key": {
+    "C": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "s": {
+      "tag": "forge:slimeballs"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:upgrade_sneaky"
+  }
+}

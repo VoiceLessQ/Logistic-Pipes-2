@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "RLR",
+    "aCb",
+    "RPR"
+  ],
+  "key": {
+    "L": {
+      "tag": "forge:dyes/blue"
+    },
+    "a": {
+      "tag": "forge:dyes/green"
+    },
+    "b": {
+      "tag": "forge:dyes/yellow"
+    },
+    "C": {
+      "item": "logisticspipes:component_route_processor"
+    },
+    "P": {
+      "item": "logisticspipes:pipe_crafting"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:upgrade_crafting_monitoring"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "E",
+    "B"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:enchanted_book"
+    },
+    "B": {
+      "item": "logisticspipes:module_item_sink"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:module_enchantment_sink"
+  }
+}

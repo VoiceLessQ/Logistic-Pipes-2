@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "Q",
+    "T"
+  ],
+  "key": {
+    "T": {
+      "item": "logisticspipes:crafting_table"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:crafting_table_fuzzy"
+  }
+}

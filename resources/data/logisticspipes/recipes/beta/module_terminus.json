@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "CGD",
+    "rBr"
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:dyes/black"
+    },
+    "D": {
+      "tag": "forge:dyes/purple"
+    },
+    "G": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "logisticspipes:module_blank"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:module_terminus"
+  }
+}

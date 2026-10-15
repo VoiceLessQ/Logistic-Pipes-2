@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "PGP",
+    "RCR",
+    "PRP"
+  ],
+  "key": {
+    "C": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "R": {
+      "item": "logisticspipes:component_focus_lense"
+    },
+    "G": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:upgrade_power_transportation",
+    "count": 4
+  }
+}

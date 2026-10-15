@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " b ",
+    "bIb",
+    " b "
+  ],
+  "key": {
+    "b": {
+      "tag": "forge:dyes/white"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:upgrade_opaque"
+  }
+}

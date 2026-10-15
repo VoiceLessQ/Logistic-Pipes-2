@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "lPl",
+    " b "
+  ],
+  "key": {
+    "l": {
+      "tag": "forge:dyes/blue"
+    },
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "b": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_fluid_supplier"
+  }
+}

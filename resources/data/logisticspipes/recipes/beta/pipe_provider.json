@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " p ",
+    "rPr",
+    " m "
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "p": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "m": {
+      "item": "logisticspipes:component_micro_servo"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_provider"
+  }
+}

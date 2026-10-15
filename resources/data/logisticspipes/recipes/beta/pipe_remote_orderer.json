@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "U",
+    "B",
+    "r"
+  ],
+  "key": {
+    "B": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "U": {
+      "item": "minecraft:ender_pearl"
+    },
+    "r": {
+      "item": "logisticspipes:component_micro_packager"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_remote_orderer"
+  }
+}

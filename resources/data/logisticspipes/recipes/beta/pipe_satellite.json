@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " y ",
+    "rPr",
+    " p "
+  ],
+  "key": {
+    "y": {
+      "tag": "forge:dyes/yellow"
+    },
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "p": {
+      "item": "logisticspipes:component_micro_packager"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_satellite"
+  }
+}

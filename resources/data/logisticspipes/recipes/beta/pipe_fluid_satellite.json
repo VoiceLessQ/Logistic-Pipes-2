@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " r ",
+    "rPr",
+    " c "
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_fluid_basic"
+    },
+    "c": {
+      "item": "logisticspipes:component_micro_capsulator"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_fluid_satellite"
+  }
+}

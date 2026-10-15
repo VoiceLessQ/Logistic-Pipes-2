@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "G G",
+    " S ",
+    " D "
+  ],
+  "key": {
+    "G": {
+      "item": "logisticspipes:component_route_processor"
+    },
+    "S": {
+      "tag": "minecraft:signs"
+    },
+    "D": {
+      "item": "logisticspipes:component_logic_expander"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:sign_creator"
+  }
+}

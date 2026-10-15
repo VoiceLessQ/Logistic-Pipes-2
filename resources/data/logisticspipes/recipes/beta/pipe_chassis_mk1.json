@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "iii",
+    "uPu"
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "u": {
+      "item": "minecraft:iron_ingot"
+    },
+    "i": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_chassis_mk1"
+  }
+}

@@ -1,5 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {"type": "forge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}}
+  ],
   "pattern": ["iri", "g g", "iri"],
   "key": {
     "i": {"tag": "forge:ingots/iron"},

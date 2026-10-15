@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "Rhy",
+    "iCi",
+    "riR"
+  ],
+  "key": {
+    "r": {
+      "tag": "forge:dyes/red"
+    },
+    "y": {
+      "tag": "forge:dyes/yellow"
+    },
+    "C": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "h": {
+      "item": "minecraft:hopper"
+    },
+    "i": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:upgrade_pattern"
+  }
+}

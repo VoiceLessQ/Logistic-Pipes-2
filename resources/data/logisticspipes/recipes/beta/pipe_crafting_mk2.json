@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:crafting_mk2_mk3"
+    },
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "U",
+    "B",
+    "r"
+  ],
+  "key": {
+    "B": {
+      "item": "logisticspipes:pipe_crafting"
+    },
+    "U": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_crafting_mk2"
+  }
+}

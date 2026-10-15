@@ -1,5 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {"type": "forge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}}
+  ],
   "pattern": ["rpr", "lbl", "qnq"],
   "key": {
     "r": {"item": "minecraft:redstone"},

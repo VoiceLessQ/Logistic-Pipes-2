@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "ppp",
+    "plp",
+    "ppp"
+  ],
+  "key": {
+    "l": {
+      "item": "logisticspipes:component_route_processor"
+    },
+    "p": {
+      "item": "logisticspipes:pipe_transport_basic"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_basic",
+    "count": 8
+  }
+}

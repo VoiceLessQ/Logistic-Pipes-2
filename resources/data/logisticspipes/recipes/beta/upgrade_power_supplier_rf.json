@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "PEP",
+    "RBR",
+    "PTP"
+  ],
+  "key": {
+    "B": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "E": {
+      "item": "logisticspipes:component_power_acceptor"
+    },
+    "T": {
+      "tag": "forge:ingots/copper"
+    },
+    "R": {
+      "tag": "forge:ingots/gold"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:upgrade_power_supplier_rf"
+  }
+}

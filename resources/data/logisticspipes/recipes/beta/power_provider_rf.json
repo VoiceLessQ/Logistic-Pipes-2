@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "PEP",
+    "RBR",
+    "PTP"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:glowstone"
+    },
+    "P": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "logisticspipes:component_focus_lense"
+    },
+    "T": {
+      "tag": "forge:ingots/copper"
+    },
+    "R": {
+      "tag": "forge:ingots/gold"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:power_provider_rf"
+  }
+}

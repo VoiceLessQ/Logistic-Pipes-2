@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "d",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_chassis_mk4"
+    },
+    "d": {
+      "item": "logisticspipes:component_route_processor"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:pipe_chassis_mk5"
+  }
+}

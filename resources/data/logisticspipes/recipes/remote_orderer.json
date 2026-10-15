@@ -1,5 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {"type": "forge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}}
+  ],
   "pattern": ["aga", "rsl", "rrl"],
   "key": {
     "a": {"item": "logisticspipes:chip_advanced"},

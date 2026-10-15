@@ -43,6 +43,7 @@ public class Configs {
 	static final ForgeConfigSpec.EnumValue<PowerSourceMode> POWER_SOURCE_MODE_V;
 	static final ForgeConfigSpec.BooleanValue BETA_UPGRADE_RECIPES_V;
 	static final ForgeConfigSpec.BooleanValue CRAFTING_PIPE_MK2_MK3_V;
+	static final ForgeConfigSpec.BooleanValue CLASSIC_BETA_RECIPES_V;
 	static final ForgeConfigSpec.ConfigValue<java.util.List<? extends Integer>> CHASSIS_SLOTS_V;
 
 	static {
@@ -80,6 +81,7 @@ public class Configs {
 		ENABLE_RESEARCH_SYSTEM_V = b.comment("Enable research system").define("enableResearchSystem", false);
 		BETA_UPGRADE_RECIPES_V   = b.comment("Craft module upgrades from a chip only, skipping the Logistics Programmer requirement (pre-1.8 beta style)").define("betaUpgradeRecipes", false);
 		CRAFTING_PIPE_MK2_MK3_V  = b.comment("Add recipes for the Crafting Logistics Pipe Mk2 and Mk3 (removed in LP 1.12): Mk2 extracts up to 64 items per action, Mk3 up to 128 plus an ingredient buffer").define("craftingPipeMk2Mk3", false);
+		CLASSIC_BETA_RECIPES_V   = b.comment("Use the LP 0.9 (1.7.10) beta recipe set: pipes, modules, chassis and upgrades crafted from components, no Logistics Programmer").define("classicBetaRecipes", false);
 		ENABLE_PARTICLE_FX_V     = b.comment("Enable particle effects").define("enableParticleFx", true);
 		CHECK_FOR_UPDATES_V      = b.comment("Check for mod updates on startup").define("checkForUpdates", true);
 		EASTER_EGGS_V            = b.comment("Enable easter eggs").define("easterEggs", true);
@@ -228,6 +230,10 @@ public class Configs {
 
 	public static boolean getCraftingPipeMk2Mk3() {
 		return CRAFTING_PIPE_MK2_MK3_V.get();
+	}
+
+	public static boolean getClassicBetaRecipes() {
+		return CLASSIC_BETA_RECIPES_V.get();
 	}
 
 	public enum PowerSourceMode {

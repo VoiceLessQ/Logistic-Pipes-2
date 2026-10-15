@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "gg",
+    "gg",
+    "DD"
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "logisticspipes:component_route_processor"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:remote_orderer"
+  }
+}

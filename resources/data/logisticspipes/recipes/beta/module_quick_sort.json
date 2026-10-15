@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "CGC",
+    "rBr",
+    " P "
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:dyes/blue"
+    },
+    "G": {
+      "item": "logisticspipes:component_route_processor"
+    },
+    "P": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "logisticspipes:module_blank"
+    }
+  },
+  "result": {
+    "item": "logisticspipes:module_quick_sort"
+  }
+}
