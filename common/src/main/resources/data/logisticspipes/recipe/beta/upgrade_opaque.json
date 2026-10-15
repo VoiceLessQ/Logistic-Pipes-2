@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " b ",
+    "bIb",
+    " b "
+  ],
+  "key": {
+    "b": {
+      "tag": "c:dyes/white"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:upgrade_opaque"
+  }
+}

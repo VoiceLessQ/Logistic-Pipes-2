@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "U",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "logisticspipes:module_item_sink"
+    },
+    "U": {
+      "item": "logisticspipes:component_logic_expander"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:module_item_sink_mod"
+  }
+}

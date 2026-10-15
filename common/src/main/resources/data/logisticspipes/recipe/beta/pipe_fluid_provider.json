@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " b ",
+    "lPl",
+    " c "
+  ],
+  "key": {
+    "l": {
+      "tag": "c:dyes/blue"
+    },
+    "P": {
+      "item": "logisticspipes:pipe_fluid_basic"
+    },
+    "c": {
+      "item": "logisticspipes:component_micro_capsulator"
+    },
+    "b": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:pipe_fluid_provider"
+  }
+}

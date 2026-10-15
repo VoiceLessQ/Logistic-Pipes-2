@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "logisticspipes:module_passive_supplier"
+    },
+    {
+      "item": "logisticspipes:component_logic_expander"
+    }
+  ],
+  "result": {
+    "id": "logisticspipes:module_active_supplier"
+  }
+}

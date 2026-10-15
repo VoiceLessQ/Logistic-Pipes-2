@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "RLR",
+    "aCb",
+    "RPR"
+  ],
+  "key": {
+    "L": {
+      "tag": "c:dyes/blue"
+    },
+    "a": {
+      "tag": "c:dyes/green"
+    },
+    "b": {
+      "tag": "c:dyes/yellow"
+    },
+    "C": {
+      "item": "logisticspipes:component_route_processor"
+    },
+    "P": {
+      "item": "logisticspipes:pipe_crafting"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:upgrade_crafting_monitoring"
+  }
+}

@@ -257,6 +257,11 @@ public class ForgeGameTests {
 		SharedGameTests.craftingMk2Mk3RecipesOffByDefault(helper);
 	}
 
+	@GameTest(template = "logisticspipes:station")
+	public static void classicBetaRecipesFollowConfig(GameTestHelper helper) {
+		SharedGameTests.classicBetaRecipesFollowConfig(helper);
+	}
+
 	@GameTest(template = "logisticspipes:station", timeoutTicks = 600)
 	public static void craftingCleanupEmptiesMachine(GameTestHelper helper) {
 		SharedGameTests.craftingCleanupEmptiesMachine(helper);

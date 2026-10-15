@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "PEP",
+    "RBR",
+    "PTP"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:glowstone"
+    },
+    "P": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "logisticspipes:component_focus_lense"
+    },
+    "T": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:ingots/gold"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:power_provider_rf"
+  }
+}

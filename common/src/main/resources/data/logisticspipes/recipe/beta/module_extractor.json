@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "CGC",
+    "rBr",
+    " s "
+  ],
+  "key": {
+    "C": {
+      "tag": "c:dyes/blue"
+    },
+    "G": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "s": {
+      "item": "logisticspipes:component_micro_servo"
+    },
+    "B": {
+      "item": "logisticspipes:module_blank"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:module_extractor"
+  }
+}

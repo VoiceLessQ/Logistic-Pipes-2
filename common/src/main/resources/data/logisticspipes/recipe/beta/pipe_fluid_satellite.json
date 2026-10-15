@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " r ",
+    "rPr",
+    " c "
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_fluid_basic"
+    },
+    "c": {
+      "item": "logisticspipes:component_micro_capsulator"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:pipe_fluid_satellite"
+  }
+}

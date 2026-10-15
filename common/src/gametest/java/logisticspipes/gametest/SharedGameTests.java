@@ -957,6 +957,25 @@ public final class SharedGameTests {
 		helper.succeed();
 	}
 
+	public static void classicBetaRecipesFollowConfig(GameTestHelper helper) {
+		var recipes = helper.getLevel().getRecipeManager();
+		boolean on = logisticspipes.config.Configs.getClassicBetaRecipes();
+		for (String name : List.of("beta/component_route_processor", "beta/pipe_basic", "beta/pipe_chassis_mk1", "beta/module_item_sink")) {
+			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name)).isPresent() == on, name + " loaded: " + !on + ", classicBetaRecipes " + on);
+		}
+		for (String name : List.of("pipe_basic", "disk", "pipe_chassis_mk1", "module_item_sink")) {
+			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name)).isPresent() != on, name + " loaded: " + on + ", classicBetaRecipes " + on);
+		}
+		var access = helper.getLevel().registryAccess();
+		java.util.Set<Item> covered = new java.util.HashSet<>();
+		recipes.getRecipes().stream().filter(h -> h.id().getPath().startsWith("beta/")).forEach(h -> covered.add(h.value().getResultItem(access).getItem()));
+		recipes.getRecipes().stream()
+				.filter(h -> h.id().getNamespace().equals("logisticspipes") && !h.id().getPath().startsWith("beta/") && !h.id().getPath().endsWith("_beta"))
+				.filter(h -> h.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe || h.value() instanceof net.minecraft.world.item.crafting.ShapelessRecipe)
+				.forEach(h -> helper.assertTrue(!covered.contains(h.value().getResultItem(access).getItem()), h.id() + " still loaded next to its beta recipe"));
+		helper.succeed();
+	}
+
 	public static List<String> sortingRoom() {
 		return List.of(
 				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",count:4},{Slot:1b,id:\"minecraft:diamond\",count:3},{Slot:2b,id:\"logisticspipes:pipe_basic\",count:2}]}",
@@ -1133,7 +1152,7 @@ public final class SharedGameTests {
 				.thenWaitUntil(() -> helper.assertTrue(compiler.getCurrentTask() == null, "still flashing " + program))
 				.thenExecute(() -> {
 					Configs.COMPILER_SPEED = speed;
-					craftWithProgrammer(helper, compiler.getInventory().getItem(1), program);
+					if (!Configs.getClassicBetaRecipes()) craftWithProgrammer(helper, compiler.getInventory().getItem(1), program);
 				})
 				.thenSucceed();
 	}

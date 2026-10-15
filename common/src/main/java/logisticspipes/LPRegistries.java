@@ -23,6 +23,7 @@ import logisticspipes.blocks.powertile.LogisticsIC2PowerProviderTileEntity;
 import logisticspipes.blocks.powertile.LogisticsPowerJunctionTileEntity;
 import logisticspipes.blocks.powertile.LogisticsRFPowerProviderTileEntity;
 import logisticspipes.blocks.stats.LogisticsStatisticsTileEntity;
+import logisticspipes.config.Configs;
 import logisticspipes.items.ItemBlankModule;
 import logisticspipes.items.ItemDisk;
 import logisticspipes.items.ItemHUDArmor;
@@ -37,6 +38,7 @@ import logisticspipes.items.ItemPipeSignCreator;
 import logisticspipes.items.ItemUpgrade;
 import logisticspipes.items.LogisticsBrokenItem;
 import logisticspipes.items.LogisticsFluidContainer;
+import logisticspipes.items.LogisticsItem;
 import logisticspipes.items.LogisticsItemCard;
 import logisticspipes.items.LogisticsSolidBlockItem;
 import logisticspipes.items.RemoteOrderer;
@@ -170,8 +172,10 @@ public final class LPRegistries {
 								"power_supplier_mj",
 								"power_supplier_eu_lv", "power_supplier_eu_mv",
 								"power_supplier_eu_hv", "power_supplier_eu_ev");
+						boolean classicBeta = Configs.getClassicBetaRecipes();
 						ITEMS.getEntries().stream()
 								.filter(reg -> !hidden.contains(reg.getId().getPath()))
+								.filter(reg -> classicBeta || !reg.getId().getPath().startsWith("component_"))
 								.forEach(reg -> {
 									output.accept(new ItemStack(reg.get()));
 									// LP1 listed all 17 orderer colours
@@ -223,6 +227,14 @@ public final class LPRegistries {
 	public static final RegistryEntry<Item, ItemLogisticsChips>         CHIP_ADVANCED_RAW    = ITEMS.register("chip_advanced_raw",    () -> new ItemLogisticsChips(ItemLogisticsChips.ITEM_CHIP_ADVANCED_RAW));
 	public static final RegistryEntry<Item, ItemLogisticsChips>         CHIP_FPGA            = ITEMS.register("chip_fpga",            () -> new ItemLogisticsChips(ItemLogisticsChips.ITEM_CHIP_FPGA));
 	public static final RegistryEntry<Item, ItemLogisticsChips>         CHIP_FPGA_RAW        = ITEMS.register("chip_fpga_raw",        () -> new ItemLogisticsChips(ItemLogisticsChips.ITEM_CHIP_FPGA_RAW));
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_PIPE_STRUCTURE = ITEMS.register("component_pipe_structure", LogisticsItem::new);
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_MICRO_SERVO = ITEMS.register("component_micro_servo", LogisticsItem::new);
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_ROUTE_PROCESSOR = ITEMS.register("component_route_processor", LogisticsItem::new);
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_MICRO_PACKAGER = ITEMS.register("component_micro_packager", LogisticsItem::new);
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_MICRO_CAPSULATOR = ITEMS.register("component_micro_capsulator", LogisticsItem::new);
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_LOGIC_EXPANDER = ITEMS.register("component_logic_expander", LogisticsItem::new);
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_FOCUS_LENSE = ITEMS.register("component_focus_lense", LogisticsItem::new);
+	public static final RegistryEntry<Item, LogisticsItem>              COMPONENT_POWER_ACCEPTOR = ITEMS.register("component_power_acceptor", LogisticsItem::new);
 
 	// Items — block items (backed by their block)
 	public static final RegistryEntry<Item, LogisticsSolidBlockItem> ITEM_FRAME             = ITEMS.register("frame",             () -> new LogisticsSolidBlockItem(LPBlocks.frame.get()));

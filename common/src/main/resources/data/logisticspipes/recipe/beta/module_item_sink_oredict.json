@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "U",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "logisticspipes:module_item_sink_mod"
+    },
+    "U": {
+      "item": "minecraft:book"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:module_item_sink_oredict"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "PrP",
+    "rCr",
+    "PrP"
+  ],
+  "key": {
+    "C": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "r": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:upgrade_satellite_advanced"
+  }
+}

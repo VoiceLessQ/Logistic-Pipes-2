@@ -160,6 +160,11 @@ public class FabricGameTests {
 		SharedGameTests.craftingMk2Mk3RecipesOffByDefault(helper);
 	}
 
+	@GameTest(template = STATION)
+	public void classicBetaRecipesFollowConfig(GameTestHelper helper) {
+		SharedGameTests.classicBetaRecipesFollowConfig(helper);
+	}
+
 	@GameTest(template = STATION, timeoutTicks = 600)
 	public void craftingCleanupEmptiesMachine(GameTestHelper helper) {
 		SharedGameTests.craftingCleanupEmptiesMachine(helper);

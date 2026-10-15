@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "U",
+    "B",
+    "P"
+  ],
+  "key": {
+    "U": {
+      "tag": "c:dyes/red"
+    },
+    "B": {
+      "item": "logisticspipes:pipe_provider"
+    },
+    "P": {
+      "item": "logisticspipes:component_micro_packager"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:pipe_system_destination"
+  }
+}

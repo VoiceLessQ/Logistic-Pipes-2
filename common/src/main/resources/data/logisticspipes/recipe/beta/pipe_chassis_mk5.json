@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "d",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_chassis_mk4"
+    },
+    "d": {
+      "item": "logisticspipes:component_route_processor"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:pipe_chassis_mk5"
+  }
+}

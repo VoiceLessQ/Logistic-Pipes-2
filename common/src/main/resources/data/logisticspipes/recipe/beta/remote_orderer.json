@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "gg",
+    "gg",
+    "DD"
+  ],
+  "key": {
+    "g": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "logisticspipes:component_route_processor"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:remote_orderer"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "nln",
+    " p ",
+    "n n"
+  ],
+  "key": {
+    "n": {
+      "item": "minecraft:nether_bricks"
+    },
+    "l": {
+      "item": "logisticspipes:component_route_processor"
+    },
+    "p": {
+      "item": "logisticspipes:pipe_basic"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:pipe_firewall"
+  }
+}

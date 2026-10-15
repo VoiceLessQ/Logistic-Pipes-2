@@ -11,5 +11,6 @@ public final class FabricRecipeRegistries {
 		CustomIngredientSerializer.register(FabricNBTIngredient.SERIALIZER);
 		ResourceConditions.register(FabricBetaRecipesCondition.TYPE);
 		ResourceConditions.register(FabricCraftingMk2Mk3Condition.TYPE);
+		ResourceConditions.register(FabricClassicBetaRecipesCondition.TYPE);
 	}
 }

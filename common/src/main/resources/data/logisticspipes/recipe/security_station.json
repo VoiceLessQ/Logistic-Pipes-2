@@ -1,5 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {"type": "neoforge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}}
+  ],
+  "forge:condition": {"type": "forge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}},
+  "fabric:load_conditions": [
+    {"condition": "fabric:not", "value": {"condition": "logisticspipes:classic_beta_recipes"}}
+  ],
   "pattern": [" g ", "rfr", "iri"],
   "key": {
     "g": {"item": "logisticspipes:chip_advanced"},

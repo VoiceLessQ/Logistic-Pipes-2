@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " y ",
+    "rPr",
+    " p "
+  ],
+  "key": {
+    "y": {
+      "tag": "c:dyes/yellow"
+    },
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "p": {
+      "item": "logisticspipes:component_micro_packager"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:pipe_satellite"
+  }
+}

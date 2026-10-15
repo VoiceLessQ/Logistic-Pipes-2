@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "PEP",
+    "RBR",
+    "PTP"
+  ],
+  "key": {
+    "B": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "E": {
+      "item": "logisticspipes:component_power_acceptor"
+    },
+    "T": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:ingots/gold"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:upgrade_power_supplier_rf"
+  }
+}

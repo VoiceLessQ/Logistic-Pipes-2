@@ -10,6 +10,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import logisticspipes.LPConstants;
 import logisticspipes.platform.forge.recipe.ForgeBetaRecipesCondition;
+import logisticspipes.platform.forge.recipe.ForgeClassicBetaRecipesCondition;
 import logisticspipes.platform.forge.recipe.ForgeCraftingMk2Mk3Condition;
 import logisticspipes.platform.forge.recipe.ForgeNBTIngredient;
 
@@ -27,6 +28,7 @@ public final class ForgeRecipeRegistries {
 		INGREDIENT_SERIALIZERS.register("nbt", () -> ForgeNBTIngredient.SERIALIZER);
 		RECIPE_CONDITIONS.register("beta_recipes", () -> ForgeBetaRecipesCondition.CODEC);
 		RECIPE_CONDITIONS.register("crafting_mk2_mk3", () -> ForgeCraftingMk2Mk3Condition.CODEC);
+		RECIPE_CONDITIONS.register("classic_beta_recipes", () -> ForgeClassicBetaRecipesCondition.CODEC);
 	}
 
 	static void register(IEventBus modEventBus) {

@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    " p ",
+    "rPr",
+    " m "
+  ],
+  "key": {
+    "P": {
+      "item": "logisticspipes:pipe_basic"
+    },
+    "p": {
+      "item": "logisticspipes:component_micro_packager"
+    },
+    "m": {
+      "item": "logisticspipes:component_micro_servo"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:pipe_provider"
+  }
+}

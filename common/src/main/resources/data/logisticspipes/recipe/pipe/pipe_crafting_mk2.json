@@ -1,11 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "neoforge:conditions": [
-    {"type": "logisticspipes:crafting_mk2_mk3"}
+    {"type": "logisticspipes:crafting_mk2_mk3"},
+    {"type": "neoforge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}}
   ],
-  "forge:condition": {"type": "logisticspipes:crafting_mk2_mk3"},
+  "forge:condition": {"type": "forge:and", "values": [{"type": "logisticspipes:crafting_mk2_mk3"}, {"type": "forge:not", "value": {"type": "logisticspipes:classic_beta_recipes"}}]},
   "fabric:load_conditions": [
-    {"condition": "logisticspipes:crafting_mk2_mk3"}
+    {"condition": "logisticspipes:crafting_mk2_mk3"},
+    {"condition": "fabric:not", "value": {"condition": "logisticspipes:classic_beta_recipes"}}
   ],
   "pattern": ["u", "p", "r"],
   "key": {

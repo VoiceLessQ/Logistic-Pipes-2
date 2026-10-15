@@ -432,6 +432,11 @@ public class LPGameTests {
 		SharedGameTests.craftingMk2Mk3RecipesOffByDefault(helper);
 	}
 
+	@GameTest(template = "station")
+	public static void classicBetaRecipesFollowConfig(GameTestHelper helper) {
+		SharedGameTests.classicBetaRecipesFollowConfig(helper);
+	}
+
 	@GameTest(template = "station", timeoutTicks = 600)
 	public static void craftingCleanupEmptiesMachine(GameTestHelper helper) {
 		SharedGameTests.craftingCleanupEmptiesMachine(helper);

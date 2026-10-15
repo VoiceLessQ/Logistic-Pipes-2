@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "forge:condition": {
+    "type": "logisticspipes:classic_beta_recipes"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "logisticspipes:classic_beta_recipes"
+    }
+  ],
+  "pattern": [
+    "Rhy",
+    "iCi",
+    "riR"
+  ],
+  "key": {
+    "r": {
+      "tag": "c:dyes/red"
+    },
+    "y": {
+      "tag": "c:dyes/yellow"
+    },
+    "C": {
+      "item": "logisticspipes:component_logic_expander"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "h": {
+      "item": "minecraft:hopper"
+    },
+    "i": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "logisticspipes:upgrade_pattern"
+  }
+}
