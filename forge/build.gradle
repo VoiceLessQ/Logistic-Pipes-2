@@ -144,7 +144,7 @@ dependencies {
     compileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
     compileOnly "mezz.jei:jei-1.21.1-common-api:19.21.1.312"
     compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:1.120.2") { transitive = false }
-    compileOnly("maven.modrinth:storagedrawers:px0CCB06") { transitive = false }
+    compileOnly("maven.modrinth:storagedrawers:JLuKddPn") { transitive = false }
 
     bundled("com.charleskorn.kaml:kaml-jvm:${kaml_version}") { transitive = false }
     bundled 'org.snakeyaml:snakeyaml-engine:2.3'
