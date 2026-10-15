@@ -368,7 +368,12 @@ public class RequestTreeNode {
 				continue;
 			}
 			boolean valid = false;
-			List<ExitRoute> sources = extraPromise.getProvider().getRouter().getRouteTable().get(getRequestType().getRouter().getSimpleID());
+			List<List<ExitRoute>> routeTable = extraPromise.getProvider().getRouter().getRouteTable();
+			int requesterId = getRequestType().getRouter().getSimpleID();
+			List<ExitRoute> sources = requesterId < routeTable.size() ? routeTable.get(requesterId) : null;
+			if (sources == null) {
+				continue;
+			}
 			outer:
 			for (ExitRoute source : sources) {
 				if (source != null && source.containsFlag(PipeRoutingConnectionType.canRouteTo)) {

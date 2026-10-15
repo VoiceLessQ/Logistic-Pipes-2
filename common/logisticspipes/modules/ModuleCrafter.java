@@ -548,7 +548,9 @@ public class ModuleCrafter extends LogisticsModule
 			if (!satelliteUUID.isZero()) {
 				int satelliteRouterId = SimpleServiceLocator.routerManager.getIDforUUID(satelliteUUID.getValue());
 				if (satelliteRouterId == -1) return false;
-				List<ExitRoute> rt = getRouter().getRouteTable().get(satelliteRouterId);
+				List<List<ExitRoute>> routeTable = getRouter().getRouteTable();
+				if (satelliteRouterId >= routeTable.size()) return false;
+				List<ExitRoute> rt = routeTable.get(satelliteRouterId);
 				if (rt == null || rt.isEmpty()) return false;
 			}
 		} else {
@@ -557,7 +559,9 @@ public class ModuleCrafter extends LogisticsModule
 				int satelliteRouterId = SimpleServiceLocator.routerManager
 						.getIDforUUID(advancedSatelliteUUIDList.get(i));
 				if (satelliteRouterId == -1) return false;
-				List<ExitRoute> rt = getRouter().getRouteTable().get(satelliteRouterId);
+				List<List<ExitRoute>> routeTable = getRouter().getRouteTable();
+				if (satelliteRouterId >= routeTable.size()) return false;
+				List<ExitRoute> rt = routeTable.get(satelliteRouterId);
 				if (rt == null || rt.isEmpty()) return false;
 			}
 		}
