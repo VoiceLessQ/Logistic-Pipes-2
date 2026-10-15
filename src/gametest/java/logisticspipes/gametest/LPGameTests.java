@@ -992,4 +992,474 @@ public class LPGameTests {
 		}
 		helper.succeed();
 	}
+
+	private static LogisticsTileGenericPipe placePipeAt(GameTestHelper helper, BlockPos pos, Item item) {
+		BlockPos abs = helper.absolutePos(pos);
+		CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.createPipe(item);
+		helper.assertTrue(pipe != null, "createPipe returned null for " + item);
+		helper.assertTrue(LogisticsBlockGenericPipe.placePipe(pipe, helper.getLevel(), abs, LPBlocks.pipe.get()), "placePipe failed at " + pos);
+		if (!(helper.getLevel().getBlockEntity(abs) instanceof LogisticsTileGenericPipe tile)) {
+			throw new net.minecraft.gametest.framework.GameTestAssertException("no pipe block entity at " + abs);
+		}
+		return tile;
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 200)
+	public static void pipeDrawsPowerFromJunction(GameTestHelper helper) {
+		CoreRoutedPipe pipe = (CoreRoutedPipe) placeBasicPipe(helper).pipe;
+		BlockPos junction = PIPE.west();
+		helper.setBlock(junction, LPBlocks.powerJunction.get());
+		helper.setBlock(junction.west(), logisticspipes.LPRegistries.CREATIVE_POWER_SOURCE.get());
+		helper.succeedWhen(() -> {
+			int level = helper.getBlockEntity(junction) instanceof logisticspipes.blocks.powertile.LogisticsPowerJunctionTileEntity tile ? tile.getPowerLevel() : -1;
+			helper.assertTrue(pipe.canUseEnergy(1), "pipe cannot use energy, junction level " + level + ", providers " + pipe.getRoutedPowerProviders());
+		});
+	}
+
+	@GameTest(template = "empty", timeoutTicks = 200)
+	public static void powerReachesPipeThroughTransport(GameTestHelper helper) {
+		placeBasicPipe(helper);
+		BlockPos transport = PIPE.east();
+		BlockPos far = transport.east();
+		placePipeAt(helper, transport, logisticspipes.LPRegistries.PIPE_UNROUTED.get());
+		CoreRoutedPipe farPipe = (CoreRoutedPipe) placePipeAt(helper, far, LPItems.pipeBasic.get()).pipe;
+		BlockPos junction = PIPE.west();
+		helper.setBlock(junction, LPBlocks.powerJunction.get());
+		helper.setBlock(junction.west(), logisticspipes.LPRegistries.CREATIVE_POWER_SOURCE.get());
+		helper.succeedWhen(() -> helper.assertTrue(farPipe.canUseEnergy(1), "far pipe cannot use energy, providers " + farPipe.getRoutedPowerProviders()));
+	}
+
+	@GameTest(template = "empty")
+	public static void diskStacksToOne(GameTestHelper helper) {
+		ItemStack disk = new ItemStack(LPItems.disk.get());
+		helper.assertTrue(disk.getMaxStackSize() == 1, "disk max stack size " + disk.getMaxStackSize());
+		helper.succeed();
+	}
+
+	private static final BlockPos STORAGE = new BlockPos(0, 1, 1);
+	private static final BlockPos LEFTOVERS = new BlockPos(2, 1, 1);
+	private static final BlockPos OUTBOX = new BlockPos(10, 1, 1);
+
+	private static void assertCount(GameTestHelper helper, BlockPos pos, Item item, int expected) {
+		int count = countIn(helper, pos, item);
+		helper.assertTrue(count == expected, item + " at " + pos + ": " + count + ", expected " + expected);
+	}
+
+	private static List<String> furnaceTwoRecipes() {
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:raw_iron\",Count:2b},{Slot:1b,id:\"minecraft:raw_gold\",Count:2b}"));
+		commands.addAll(List.of(
+				"setblock ~4 ~1 ~3 furnace{Items:[{Slot:1b,id:\"minecraft:coal\",Count:8b}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk2\",upgradeManager:{UpgradeInventory_items:[{index:0,id:\"logisticspipes:upgrade_sneaky\",Count:1b,tag:{\"LPSNEAKY-SIDE\":\"LPSNEAKY-UP\"}}]},\"modules.listSize\":2,"
+						+ "\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"crafter\",dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:raw_iron\",Count:1b},{index:9,id:\"minecraft:iron_ingot\",Count:1b}]},"
+						+ "\"modules.listItem.1\":{\"slotted_module.slot\":1,\"slotted_module.name\":\"crafter\",dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:raw_gold\",Count:1b},{index:9,id:\"minecraft:gold_ingot\",Count:1b}]}}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~2 chest",
+				"setblock ~6 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:iron_ingot\",Count:1b},{index:1,id:\"minecraft:gold_ingot\",Count:1b}]}"));
+		return commands;
+	}
+
+	private static List<String> craftingChain(String storage) {
+		List<String> commands = new ArrayList<>(storageHead(storage));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:0,id:\"minecraft:oak_log\",Count:1b}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",Count:1b},{index:9,id:\"minecraft:oak_planks\",Count:4b}]}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:1,id:\"minecraft:oak_planks\",Count:1b},{index:4,id:\"minecraft:oak_planks\",Count:1b}]}",
+				"setblock ~6 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",dummyInvitemsCount:11,dummyInvitems:[{index:1,id:\"minecraft:oak_planks\",Count:1b},{index:4,id:\"minecraft:oak_planks\",Count:1b},{index:9,id:\"minecraft:stick\",Count:4b}]}",
+				"setblock ~7 ~ ~3 " + TRANSPORT,
+				"setblock ~8 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:1,id:\"minecraft:oak_planks\",Count:1b},{index:4,id:\"minecraft:oak_planks\",Count:1b},{index:7,id:\"minecraft:stick\",Count:1b}]}",
+				"setblock ~8 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",dummyInvitemsCount:11,dummyInvitems:[{index:1,id:\"minecraft:oak_planks\",Count:1b},{index:4,id:\"minecraft:oak_planks\",Count:1b},{index:7,id:\"minecraft:stick\",Count:1b},{index:9,id:\"minecraft:wooden_sword\",Count:1b}]}",
+				"setblock ~9 ~ ~3 " + TRANSPORT,
+				"setblock ~10 ~ ~2 chest",
+				"setblock ~10 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:wooden_sword\",Count:1b}]}"));
+		return commands;
+	}
+
+	private static final String SATELLITE_ID = "6c7a3f1e-2b4d-4e8a-9c1f-5d3b7a9e0f21";
+
+	private static List<String> satelliteCrafting(String satellite) {
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:oak_planks\",Count:2b},{Slot:1b,id:\"minecraft:stick\",Count:1b}"));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 logisticspipes:crafting_table{matrixitemsCount:9,matrixitems:[{index:1,id:\"minecraft:oak_planks\",Count:1b},{index:4,id:\"minecraft:oak_planks\",Count:1b},{index:7,id:\"minecraft:stick\",Count:1b}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",satelliteUUID:\"" + satellite + "\",dummyInvitemsCount:11,dummyInvitems:[{index:1,id:\"minecraft:oak_planks\",Count:1b},{index:4,id:\"minecraft:oak_planks\",Count:1b},{index:7,id:\"minecraft:stick\",Count:1b},{index:9,id:\"minecraft:wooden_sword\",Count:1b}]}",
+				"setblock ~5 ~ ~2 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_satellite\",routerId:\"" + SATELLITE_ID + "\",satellitePipeName:\"1\"}",
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~3 " + TRANSPORT,
+				"setblock ~7 ~ ~3 " + TRANSPORT,
+				"setblock ~8 ~ ~2 chest",
+				"setblock ~8 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:wooden_sword\",Count:1b}]}"));
+		return commands;
+	}
+
+	private static List<String> craftingCleanup(String upgrades) {
+		List<String> commands = new ArrayList<>(storageHead(""));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:cobblestone\",Count:5b},{Slot:1b,id:\"minecraft:gravel\",Count:2b}]}",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",upgradeManager:{UpgradeInventory_items:[" + upgrades + "]},dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",Count:1b},{index:9,id:\"minecraft:oak_planks\",Count:4b}]}",
+				"setblock ~4 ~ ~4 logisticspipes:power_junction"));
+		return commands;
+	}
+
+	private static List<String> fluidSupply(int amount) {
+		return List.of(
+				"setblock ~ ~ ~2 enchanting_table",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_provider\"}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + TRANSPORT,
+				"setblock ~3 ~ ~2 enchanting_table",
+				"setblock ~3 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_supplier_mk2\",amount:" + amount + ",items:[{index:0,id:\"minecraft:water_bucket\",Count:1b}]}");
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void craftingChainBuildsSword(GameTestHelper helper) {
+		buildStation(helper, craftingChain("{Slot:0b,id:\"minecraft:oak_log\",Count:2b}"));
+		helper.succeedWhen(() -> {
+			assertCount(helper, OUTBOX, Items.WOODEN_SWORD, 1);
+			assertCount(helper, STORAGE, Items.OAK_LOG, 1);
+			assertCount(helper, LEFTOVERS, Items.STICK, 3);
+			assertCount(helper, LEFTOVERS, Items.OAK_PLANKS, 0);
+		});
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void craftingUsesStockFirst(GameTestHelper helper) {
+		buildStation(helper, craftingChain("{Slot:0b,id:\"minecraft:oak_log\",Count:2b},{Slot:1b,id:\"minecraft:stick\",Count:1b}"));
+		helper.succeedWhen(() -> {
+			assertCount(helper, OUTBOX, Items.WOODEN_SWORD, 1);
+			assertCount(helper, STORAGE, Items.OAK_LOG, 1);
+			assertCount(helper, STORAGE, Items.STICK, 0);
+			assertCount(helper, LEFTOVERS, Items.OAK_PLANKS, 2);
+			assertCount(helper, LEFTOVERS, Items.STICK, 0);
+		});
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void chassisCraftsTwoRecipesInOneMachine(GameTestHelper helper) {
+		buildStation(helper, furnaceTwoRecipes());
+		BlockPos outbox = new BlockPos(6, 1, 1);
+		helper.succeedWhen(() -> {
+			assertCount(helper, outbox, Items.IRON_INGOT, 1);
+			assertCount(helper, outbox, Items.GOLD_INGOT, 1);
+			assertCount(helper, LEFTOVERS, Items.IRON_INGOT, 0);
+			assertCount(helper, LEFTOVERS, Items.GOLD_INGOT, 0);
+			int rawIron = countIn(helper, STORAGE, Items.RAW_IRON) + countIn(helper, LEFTOVERS, Items.RAW_IRON);
+			int rawGold = countIn(helper, STORAGE, Items.RAW_GOLD) + countIn(helper, LEFTOVERS, Items.RAW_GOLD);
+			helper.assertTrue(rawIron == 1 && rawGold == 1, "raw iron left " + rawIron + ", raw gold left " + rawGold + ", expected 1 each");
+		});
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void craftingSendsToSatellite(GameTestHelper helper) {
+		buildStation(helper, satelliteCrafting(SATELLITE_ID));
+		BlockPos outbox = new BlockPos(8, 1, 1);
+		helper.succeedWhen(() -> {
+			assertCount(helper, outbox, Items.WOODEN_SWORD, 1);
+			assertCount(helper, STORAGE, Items.OAK_PLANKS, 0);
+			assertCount(helper, STORAGE, Items.STICK, 0);
+		});
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingCleanupEmptiesMachine(GameTestHelper helper) {
+		buildStation(helper, craftingCleanup("{index:0,id:\"logisticspipes:upgrade_crafting_cleanup\",Count:1b}"));
+		helper.succeedWhen(() -> {
+			assertCount(helper, STATION_MACHINE, Items.COBBLESTONE, 0);
+			assertCount(helper, STATION_MACHINE, Items.GRAVEL, 0);
+			assertCount(helper, LEFTOVERS, Items.COBBLESTONE, 5);
+			assertCount(helper, LEFTOVERS, Items.GRAVEL, 2);
+		});
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsEightWithThreeItemUpgrades(GameTestHelper helper) {
+		craftingExtractsPerAction(helper, "pipe_crafting", "{index:0,id:\"logisticspipes:upgrade_item_extraction\",Count:3b}", 64, 8);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void craftingExtractsOneStackWithSevenItemUpgrades(GameTestHelper helper) {
+		craftingExtractsPerAction(helper, "pipe_crafting", "{index:0,id:\"logisticspipes:upgrade_item_extraction\",Count:7b}", 128, 64);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 1200)
+	public static void fluidSupplierFillsTank(GameTestHelper helper) {
+		ForgeTestTanks.register();
+		buildStation(helper, fluidSupply(1000));
+		BlockPos source = new BlockPos(0, 1, 1);
+		BlockPos target = new BlockPos(3, 1, 1);
+		ForgeTestTanks.fillWater(helper, source, 1500);
+		helper.succeedWhen(() -> {
+			int left = ForgeTestTanks.water(helper, source);
+			int stocked = ForgeTestTanks.water(helper, target);
+			helper.assertTrue(stocked == 1000 && left == 500, "target has " + stocked + " mB, source has " + left + " mB, expected 1000 and 500");
+		});
+	}
+
+	private static List<String> sortingRoom() {
+		String vanilla = net.minecraftforge.fml.ModList.get().getModContainerById("minecraft").map(c -> c.getModInfo().getDisplayName()).orElse("Minecraft");
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",Count:4b},{Slot:1b,id:\"minecraft:diamond\",Count:3b},{Slot:2b,id:\"logisticspipes:pipe_basic\",Count:2b}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk2\",\"modules.listSize\":2,"
+						+ "\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink\",defaultdestination:1b},"
+						+ "\"modules.listItem.1\":{\"slotted_module.slot\":1,\"slotted_module.name\":\"quick_sort\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",Count:1b}]}",
+				"setblock ~2 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink_polymorphic\"}}",
+				"setblock ~3 ~ ~3 " + TRANSPORT,
+				"setblock ~4 ~ ~2 chest",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink_mod\",listSize:1,\"listItem.0\":\"" + vanilla + "\"}}");
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void quickSortEmptiesJunkByPriority(GameTestHelper helper) {
+		buildStation(helper, sortingRoom());
+		BlockPos junk = STORAGE;
+		BlockPos ingots = LEFTOVERS;
+		BlockPos vanilla = new BlockPos(4, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					assertCount(helper, junk, Items.IRON_INGOT, 0);
+					assertCount(helper, junk, Items.DIAMOND, 0);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					assertCount(helper, ingots, Items.IRON_INGOT, 5);
+					assertCount(helper, vanilla, Items.IRON_INGOT, 0);
+					assertCount(helper, vanilla, Items.DIAMOND, 3);
+					assertCount(helper, junk, LPItems.pipeBasic.get(), 2);
+					assertCount(helper, vanilla, LPItems.pipeBasic.get(), 0);
+				})
+				.thenSucceed();
+	}
+
+	private static final String ENCHANTED_GOLD_SWORD = "id:\"minecraft:golden_sword\",Count:1b,tag:{Enchantments:[{id:\"minecraft:sharpness\",lvl:2s}]}";
+
+	private static List<String> enchantRoom() {
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:diamond_sword\",Count:1b,tag:{Enchantments:[{id:\"minecraft:sharpness\",lvl:1s}]}},{Slot:1b," + ENCHANTED_GOLD_SWORD + "},"
+						+ "{Slot:2b,id:\"minecraft:enchanted_book\",Count:1b,tag:{StoredEnchantments:[{id:\"minecraft:mending\",lvl:1s}]}},{Slot:3b,id:\"minecraft:cobblestone\",Count:2b}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk2\",\"modules.listSize\":2,"
+						+ "\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"item_sink\",defaultdestination:1b},"
+						+ "\"modules.listItem.1\":{\"slotted_module.slot\":1,\"slotted_module.name\":\"quick_sort\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~2 chest",
+				"setblock ~2 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"enchantment_sink\"}}",
+				"setblock ~3 ~ ~3 " + TRANSPORT,
+				"setblock ~4 ~ ~2 chest",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"terminus\",filterInvitems:[{index:0," + ENCHANTED_GOLD_SWORD + "}]}}");
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void enchantedGearSortsTerminusFirst(GameTestHelper helper) {
+		buildStation(helper, enchantRoom());
+		BlockPos junk = STORAGE;
+		BlockPos enchanted = LEFTOVERS;
+		BlockPos terminus = new BlockPos(4, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					assertCount(helper, junk, Items.DIAMOND_SWORD, 0);
+					assertCount(helper, junk, Items.GOLDEN_SWORD, 0);
+				})
+				.thenIdle(60)
+				.thenExecute(() -> {
+					assertCount(helper, enchanted, Items.DIAMOND_SWORD, 1);
+					assertCount(helper, enchanted, Items.GOLDEN_SWORD, 0);
+					assertCount(helper, terminus, Items.GOLDEN_SWORD, 1);
+					assertCount(helper, junk, Items.ENCHANTED_BOOK, 1);
+					assertCount(helper, junk, Items.COBBLESTONE, 2);
+				})
+				.thenSucceed();
+	}
+
+	private static List<String> filteredSupply(String providerFilter, String middlePipe) {
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",Count:4b},{Slot:1b,id:\"minecraft:gold_ingot\",Count:4b}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"provider\"" + providerFilter + "}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + middlePipe,
+				"setblock ~3 ~ ~3 " + TRANSPORT,
+				"setblock ~4 ~ ~2 chest",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:iron_ingot\",Count:2b},{index:1,id:\"minecraft:gold_ingot\",Count:2b}]}");
+	}
+
+	private static String firewall(boolean blacklist) {
+		return "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_firewall\",isBlocking:" + (blacklist ? 1 : 0) + "b,blockPower:0b,items:[{index:0,id:\"minecraft:gold_ingot\",Count:1b}]}";
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void firewallBlacklistStopsGold(GameTestHelper helper) {
+		suppliesOnly(helper, filteredSupply("", firewall(true)), Items.IRON_INGOT, Items.GOLD_INGOT);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void firewallWhitelistPassesOnlyGold(GameTestHelper helper) {
+		suppliesOnly(helper, filteredSupply("", firewall(false)), Items.GOLD_INGOT, Items.IRON_INGOT);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void providerExclusionKeepsGold(GameTestHelper helper) {
+		suppliesOnly(helper, filteredSupply(",filterisexclude:1b,filterInvitems:[{index:0,id:\"minecraft:gold_ingot\",Count:1b}]", TRANSPORT), Items.IRON_INGOT, Items.GOLD_INGOT);
+	}
+
+	private static void suppliesOnly(GameTestHelper helper, List<String> station, Item passes, Item blocked) {
+		buildStation(helper, station);
+		BlockPos target = new BlockPos(4, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> assertCount(helper, target, passes, 2))
+				.thenIdle(100)
+				.thenExecute(() -> {
+					assertCount(helper, target, blocked, 0);
+					assertCount(helper, STORAGE, blocked, 4);
+					assertCount(helper, STORAGE, passes, 2);
+				})
+				.thenSucceed();
+	}
+
+	private static List<String> connectorBridge(String channel) {
+		String connector = "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_inventory_system_connector\",connectedChannel:\"" + channel + "\"}";
+		return List.of(
+				"setblock ~ ~ ~2 chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",Count:4b}]}",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"provider\"}}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + connector,
+				"setblock ~3 ~ ~3 chest",
+				"setblock ~4 ~ ~3 " + connector,
+				"setblock ~5 ~ ~3 " + TRANSPORT,
+				"setblock ~6 ~ ~2 chest",
+				"setblock ~6 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:iron_ingot\",Count:2b}]}",
+				"setblock ~6 ~ ~4 logisticspipes:power_junction",
+				"setblock ~6 ~ ~5 logisticspipes:creative_power_source");
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void connectorsBridgeSeparateNetworks(GameTestHelper helper) {
+		buildStation(helper, connectorBridge(java.util.UUID.randomUUID().toString()));
+		BlockPos bridge = new BlockPos(3, 1, 2);
+		BlockPos target = new BlockPos(6, 1, 1);
+		helper.startSequence()
+				.thenWaitUntil(() -> assertCount(helper, target, Items.IRON_INGOT, 2))
+				.thenIdle(60)
+				.thenExecute(() -> {
+					assertCount(helper, target, Items.IRON_INGOT, 2);
+					assertCount(helper, STORAGE, Items.IRON_INGOT, 2);
+					assertCount(helper, bridge, Items.IRON_INGOT, 0);
+				})
+				.thenSucceed();
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
+		buildStation(helper, List.of(
+				"setblock ~ ~ ~2 logisticspipes:program_compiler",
+				"setblock ~1 ~ ~2 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_basic\"}",
+				"setblock ~2 ~ ~2 logisticspipes:power_junction",
+				"setblock ~3 ~ ~2 logisticspipes:creative_power_source"));
+		var compiler = (logisticspipes.blocks.LogisticsProgramCompilerTileEntity) helper.getBlockEntity(new BlockPos(0, 1, 1));
+		var category = logisticspipes.blocks.LogisticsProgramCompilerTileEntity.ProgrammCategories.BASIC;
+		var program = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(LPItems.pipeProvider.get());
+		double speed = Configs.COMPILER_SPEED;
+		Configs.COMPILER_SPEED = 50;
+		compiler.getInventory().setItem(0, new ItemStack(LPItems.disk.get()));
+		compiler.getInventory().setItem(1, new ItemStack(LPItems.logisticsProgrammer.get()));
+		helper.startSequence()
+				.thenExecute(() -> compiler.triggerNewTask(category, "category"))
+				.thenWaitUntil(() -> compilerDone(helper, compiler, "compilerCategories", category))
+				.thenExecute(() -> compiler.triggerNewTask(program, "program"))
+				.thenWaitUntil(() -> compilerDone(helper, compiler, "compilerPrograms", program))
+				.thenExecute(() -> compiler.triggerNewTask(program, "flash"))
+				.thenWaitUntil(() -> helper.assertTrue(compiler.getCurrentTask() == null, "still flashing " + program))
+				.thenExecute(() -> {
+					Configs.COMPILER_SPEED = speed;
+					craftWithProgrammer(helper, compiler.getInventory().getItem(1), program);
+				})
+				.thenSucceed();
+	}
+
+	private static void compilerDone(GameTestHelper helper, logisticspipes.blocks.LogisticsProgramCompilerTileEntity compiler, String key, net.minecraft.resources.ResourceLocation entry) {
+		helper.assertTrue(compiler.getCurrentTask() == null, "still working on " + entry + " (power " + compiler.isWasAbleToConsumePower() + ")");
+		helper.assertTrue(diskList(compiler, key).contains(entry.toString()), "disk " + key + " after the task: " + diskList(compiler, key));
+	}
+
+	private static List<String> diskList(logisticspipes.blocks.LogisticsProgramCompilerTileEntity compiler, String key) {
+		CompoundTag tag = compiler.getInventory().getItem(0).getTag();
+		List<String> out = new ArrayList<>();
+		if (tag != null) tag.getList(key, 8).forEach(t -> out.add(t.getAsString()));
+		return out;
+	}
+
+	private static void craftWithProgrammer(GameTestHelper helper, ItemStack programmer, net.minecraft.resources.ResourceLocation program) {
+		CompoundTag tag = programmer.getTag();
+		String target = tag == null ? "" : tag.getString(logisticspipes.items.ItemLogisticsProgrammer.RECIPE_TARGET);
+		helper.assertTrue(program.toString().equals(target), "programmer flashed with '" + target + "', expected " + program);
+		ServerLevel level = helper.getLevel();
+		Item pipe = LPItems.pipeProvider.get();
+		CraftingRecipe recipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+				.filter(r -> r.getResultItem(level.registryAccess()).is(pipe)).findFirst()
+				.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no crafting recipe for " + pipe));
+		CraftingContainer flashed = programmerGrid(recipe, programmer);
+		helper.assertTrue(recipe.matches(flashed, level), "flashed programmer does not fit the " + pipe + " recipe");
+		helper.assertTrue(recipe.assemble(flashed, level.registryAccess()).is(pipe), "recipe did not make " + pipe);
+		boolean kept = recipe.getRemainingItems(flashed).stream().anyMatch(s -> s.is(LPItems.logisticsProgrammer.get())
+				&& s.getTag() != null && program.toString().equals(s.getTag().getString(logisticspipes.items.ItemLogisticsProgrammer.RECIPE_TARGET)));
+		helper.assertTrue(kept, "programmer used up by the " + pipe + " recipe");
+		CraftingContainer blank = programmerGrid(recipe, new ItemStack(LPItems.logisticsProgrammer.get()));
+		helper.assertFalse(recipe.matches(blank, level), "blank programmer fits the " + pipe + " recipe");
+	}
+
+	private static CraftingContainer programmerGrid(CraftingRecipe recipe, ItemStack programmer) {
+		int width = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getWidth() : 3;
+		int height = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getHeight() : 3;
+		List<ItemStack> items = new ArrayList<>();
+		for (var ingredient : recipe.getIngredients()) {
+			if (ingredient.isEmpty()) items.add(ItemStack.EMPTY);
+			else if (ingredient.getItems().length > 0 && ingredient.getItems()[0].is(LPItems.logisticsProgrammer.get())) items.add(programmer.copyWithCount(1));
+			else items.add(ingredient.getItems()[0].copy());
+		}
+		return grid(width, height, items);
+	}
+
+	@GameTest(template = "long", timeoutTicks = 400)
+	public static void routedPipeNeededEveryFiftyBlocks(GameTestHelper helper) {
+		CoreRoutedPipe shortStart = pipeLine(helper, 0, 41, -1);
+		CoreRoutedPipe shortEnd = routedAt(helper, new BlockPos(41, 1, 0));
+		CoreRoutedPipe longStart = pipeLine(helper, 2, 59, -1);
+		CoreRoutedPipe longEnd = routedAt(helper, new BlockPos(59, 1, 2));
+		CoreRoutedPipe relayStart = pipeLine(helper, 4, 59, 30);
+		CoreRoutedPipe relayEnd = routedAt(helper, new BlockPos(59, 1, 4));
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					helper.assertTrue(routes(shortStart, shortEnd), "41 blocks apart: no route");
+					helper.assertTrue(routes(relayStart, relayEnd), "59 blocks apart with a relay: no route");
+				})
+				.thenIdle(40)
+				.thenExecute(() -> helper.assertFalse(routes(longStart, longEnd), "59 blocks apart without a relay: routed"))
+				.thenSucceed();
+	}
+
+	private static CoreRoutedPipe pipeLine(GameTestHelper helper, int z, int end, int relay) {
+		for (int x = 1; x < end; x++) {
+			placePipeAt(helper, new BlockPos(x, 1, z), x == relay ? LPItems.pipeBasic.get() : logisticspipes.LPRegistries.PIPE_UNROUTED.get());
+		}
+		placePipeAt(helper, new BlockPos(end, 1, z), LPItems.pipeBasic.get());
+		return (CoreRoutedPipe) placePipeAt(helper, new BlockPos(0, 1, z), LPItems.pipeBasic.get()).pipe;
+	}
+
+	private static CoreRoutedPipe routedAt(GameTestHelper helper, BlockPos pos) {
+		return (CoreRoutedPipe) ((LogisticsTileGenericPipe) helper.getBlockEntity(pos)).pipe;
+	}
+
+	private static boolean routes(CoreRoutedPipe from, CoreRoutedPipe to) {
+		List<List<logisticspipes.routing.ExitRoute>> table = from.getRouter().getRouteTable();
+		int id = to.getRouter().getSimpleID();
+		return id < table.size() && table.get(id) != null && !table.get(id).isEmpty();
+	}
 }
