@@ -7,7 +7,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 ## [Unreleased]
 
 ### Added
-- Fabric support: one jar runs on both Fabric (needs Fabric API and Fabric Language Kotlin) and NeoForge. JEI, CC: Tweaked and Storage Drawers work on both; AE2, The One Probe and EnderStorage stay NeoForge only.
+- Fabric and Forge support: one jar runs on NeoForge, Forge and Fabric. NeoForge and Forge need Kotlin for Forge; Fabric needs Fabric API and Fabric Language Kotlin. JEI and Storage Drawers work on all three, CC: Tweaked on NeoForge and Fabric; AE2, The One Probe and EnderStorage stay NeoForge only.
 - ComputerCraft support through CC: Tweaked: pipes and LP blocks are peripherals again, with LP1's Lua commands and events.
 - AE2: fluid pipes reach the whole network's fluids through an ME interface, like item pipes.
 - EnderStorage: the supplier pipe's slot finder opens ender chests next to the pipe.
