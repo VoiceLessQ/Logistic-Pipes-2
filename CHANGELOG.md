@@ -7,7 +7,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 ## [Unreleased]
 
 ### Added
-- One jar for NeoForge, Forge and Fabric. NeoForge/Forge need Kotlin for Forge; Fabric needs Fabric API and Fabric Language Kotlin.
+- Universal jar: one single jar runs on NeoForge, Forge and Fabric. NeoForge/Forge need Kotlin for Forge; Fabric needs Fabric API and Fabric Language Kotlin.
 - Compat: JEI and Storage Drawers on all three loaders, CC: Tweaked on NeoForge and Fabric; AE2, The One Probe and EnderStorage on NeoForge only.
 - CC: Tweaked: pipes and LP blocks are peripherals again, with LP1's Lua API.
 - AE2: fluid pipes reach the network's fluids through an ME interface.
