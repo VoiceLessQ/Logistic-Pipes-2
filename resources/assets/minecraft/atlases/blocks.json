@@ -82,6 +82,38 @@
     },
     {
       "type": "single",
+      "resource": "logisticspipes:items/component/focus_lense"
+    },
+    {
+      "type": "single",
+      "resource": "logisticspipes:items/component/logic_expander"
+    },
+    {
+      "type": "single",
+      "resource": "logisticspipes:items/component/micro_capsulator"
+    },
+    {
+      "type": "single",
+      "resource": "logisticspipes:items/component/micro_packager"
+    },
+    {
+      "type": "single",
+      "resource": "logisticspipes:items/component/micro_servo"
+    },
+    {
+      "type": "single",
+      "resource": "logisticspipes:items/component/pipe_structure"
+    },
+    {
+      "type": "single",
+      "resource": "logisticspipes:items/component/power_acceptor"
+    },
+    {
+      "type": "single",
+      "resource": "logisticspipes:items/component/route_processor"
+    },
+    {
+      "type": "single",
       "resource": "logisticspipes:items/disk"
     },
     {

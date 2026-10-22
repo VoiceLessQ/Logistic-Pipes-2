@@ -82,6 +82,7 @@ public final class LPClientChecks {
 					checkSolidSides(mc);
 					checkOrdererColours(mc);
 					checkFluidContainerModel(mc);
+					checkItemSprites(mc);
 					checkModuleGuis(mc);
 					checkSlotFinder(mc);
 					startParticleCheck(mc);
@@ -259,6 +260,22 @@ public final class LPClientChecks {
 		String emptyTex = mc.getItemRenderer().getModel(empty, mc.level, mc.player, 0).getParticleIcon().contents().name().getPath();
 		result("fluidContainer.model", filledTex.equals("block/water_still") && emptyTex.equals("items/liquids/empty"),
 				"filled=" + filledTex + " empty=" + emptyTex);
+	}
+
+	/** No LP item model draws a quad with the missing texture (sprites absent from atlases/blocks.json). */
+	private static void checkItemSprites(Minecraft mc) {
+		StringBuilder bad = new StringBuilder();
+		int count = 0;
+		for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+			net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+			if (!id.getNamespace().equals(LPConstants.LP_MOD_ID)) continue;
+			count++;
+			net.minecraft.client.resources.model.BakedModel model = mc.getItemRenderer().getModel(new net.minecraft.world.item.ItemStack(item), mc.level, mc.player, 0);
+			List<net.minecraft.client.renderer.block.model.BakedQuad> quads = new ArrayList<>(model.getQuads(null, null, net.minecraft.util.RandomSource.create()));
+			for (Direction side : Direction.values()) quads.addAll(model.getQuads(null, side, net.minecraft.util.RandomSource.create()));
+			if (quads.stream().anyMatch(q -> q.getSprite().contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))) bad.append(id.getPath()).append(' ');
+		}
+		result("items.sprites", bad.length() == 0, bad.length() == 0 ? count + " items" : bad.toString());
 	}
 
 	/** Kotlin module GUIs: shift-click fills a filter slot, hovering a fuzzy slot opens the flag popup, a click flips a flag. */
