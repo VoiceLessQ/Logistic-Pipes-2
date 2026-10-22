@@ -7,30 +7,31 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 ## [Unreleased]
 
 ### Added
-- Fabric and Forge support: one jar runs on NeoForge, Forge and Fabric. NeoForge and Forge need Kotlin for Forge; Fabric needs Fabric API and Fabric Language Kotlin. JEI and Storage Drawers work on all three, CC: Tweaked on NeoForge and Fabric; AE2, The One Probe and EnderStorage stay NeoForge only.
-- ComputerCraft support through CC: Tweaked: pipes and LP blocks are peripherals again, with LP1's Lua commands and events.
-- AE2: fluid pipes reach the whole network's fluids through an ME interface, like item pipes.
-- EnderStorage: the supplier pipe's slot finder opens ender chests next to the pipe.
-- Update check: `/lp version`, a chat note on login and the Mods screen show when a newer release is out.
-- HUD glasses: hold Ctrl while looking at a block to see its name, tooltip and mod (needs JEI).
-- Crafting Logistics Pipe Mk2 and Mk3 are back as an option: turn on `craftingPipeMk2Mk3` to craft them. Mk2 pulls up to 64 items per action, Mk3 up to 128 and holds ingredients while the machine is full. Extraction upgrades still add on top.
-- LP 0.9's beta recipes are back as an option: turn on `classicBetaRecipes` to craft pipes, modules, chassis, upgrades and machine blocks from the old crafted parts (Micro Servo, Routing Logic Processor and six more) instead of the Logistics Programmer.
+- One jar for NeoForge, Forge and Fabric. NeoForge/Forge need Kotlin for Forge; Fabric needs Fabric API and Fabric Language Kotlin.
+- Compat: JEI and Storage Drawers on all three loaders, CC: Tweaked on NeoForge and Fabric; AE2, The One Probe and EnderStorage on NeoForge only.
+- CC: Tweaked: pipes and LP blocks are peripherals again, with LP1's Lua API.
+- AE2: fluid pipes reach the network's fluids through an ME interface.
+- EnderStorage: the supplier's slot finder opens adjacent ender chests.
+- Update check in `/lp version`, chat on login and the Mods screen.
+- HUD glasses: hold Ctrl on a block to see its name, tooltip and mod (needs JEI).
+- Optional Crafting Pipe Mk2 (64 items) and Mk3 (128, holds ingredients): `craftingPipeMk2Mk3`.
+- Optional LP 0.9 beta recipes with the old crafted parts: `classicBetaRecipes`.
 
 ### Fixed
-- HUD glasses panels are see-through with black text again and sit on their block at LP1's size; long mod names are cut to fit.
-- The request monitor shows your requests again, with LP1's background, working zoom and the order tree kept inside the window.
-- Search and text fields in LP screens are visible again.
-- Popups cover the screen behind them, and the mouse wheel scrolls only the open popup.
-- The guide book uses LP1's font again.
-- Pipe signs show again on a wooden board, and new pipes show them right away instead of after a rejoin.
-- The side configuration view no longer hides the pipe behind neighbouring blocks.
-- Curved and gain high-speed tubes face the right way again (T0biasCZe).
-- Machine blocks show LP1's metal colour on maps.
-- Request macros keep enchantments and custom names on saved items.
-- Fluids that differ only by data (such as mod potion fluids) stay separate in requests and tanks.
-- Computer requests report missing items as resources instead of nil.
-- The program compiler saves researched tiers and compiled programs on the disk again, so programmers can be flashed.
-- Pipes touching more than one block (such as a machine and a power junction) find their inventory or tank again; before, fluid providers and crafters there sat idle.
+- HUD glasses panels: see-through, black text, LP1 size and position.
+- Request monitor shows requests again, with working zoom.
+- Search and text fields in LP screens are visible.
+- Popups cover the screen behind them; the wheel scrolls only the popup.
+- Guide book uses LP1's font.
+- Pipe signs show on a board, right after placing.
+- Side configuration view no longer hides the pipe.
+- Curved and gain high-speed tubes face the right way (T0biasCZe).
+- Machine blocks have their map colour.
+- Request macros keep enchantments and names.
+- Fluids that differ only by data stay separate.
+- Computer requests report missing items properly instead of nil.
+- Program compiler saves tiers and programs to the disk.
+- Pipes touching several blocks find their inventory or tank again.
 
 ## [0.0.3] - 2026-10-09
 
