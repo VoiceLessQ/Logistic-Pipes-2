@@ -327,6 +327,11 @@ public class ForgeGameTests {
 		SharedGameTests.everyTubeSurvivesColdLoad(helper);
 	}
 
+	@GameTest(template = "logisticspipes:empty", timeoutTicks = 300)
+	public static void tubeSubBlockBreakDropsTube(GameTestHelper helper) {
+		SharedGameTests.tubeSubBlockBreakDropsTube(helper);
+	}
+
 	@GameTest(template = "logisticspipes:empty")
 	public static void pipePlacementRespectsMobs(GameTestHelper helper) {
 		SharedGameTests.pipePlacementRespectsMobs(helper);

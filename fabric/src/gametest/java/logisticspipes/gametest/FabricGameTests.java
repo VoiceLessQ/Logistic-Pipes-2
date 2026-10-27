@@ -295,6 +295,11 @@ public class FabricGameTests {
 		SharedGameTests.everyTubeSurvivesColdLoad(helper);
 	}
 
+	@GameTest(template = EMPTY, timeoutTicks = 300)
+	public void tubeSubBlockBreakDropsTube(GameTestHelper helper) {
+		SharedGameTests.tubeSubBlockBreakDropsTube(helper);
+	}
+
 	@GameTest(template = EMPTY)
 	public void pipePlacementRespectsMobs(GameTestHelper helper) {
 		SharedGameTests.pipePlacementRespectsMobs(helper);

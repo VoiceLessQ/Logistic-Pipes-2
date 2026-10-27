@@ -1,6 +1,5 @@
 package logisticspipes.pipes.basic;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nonnull;
@@ -112,8 +111,7 @@ public class LogisticsBlockGenericSubMultiBlock extends Block implements EntityB
 	@Override
 	@Nonnull
 	public java.util.List<ItemStack> getDrops(@Nonnull net.minecraft.world.level.block.state.BlockState state, @Nonnull net.minecraft.world.level.storage.loot.LootParams.Builder params) {
-		// Sub-blocks drop nothing; the main pipe block entity handles drops.
-		return Collections.emptyList();
+		return LogisticsBlockGenericPipe.removedSubBlockDrops(params.getLevel(), BlockPos.containing(params.getParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN)));
 	}
 
 	/*
