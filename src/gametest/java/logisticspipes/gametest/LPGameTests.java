@@ -807,6 +807,66 @@ public class LPGameTests {
 		level.setBlock(floor, Blocks.AIR.defaultBlockState(), 3);
 	}
 
+	/** Mining a sub block of a multi-block tube drops the tube once in survival and nothing in creative. */
+	@GameTest(template = "empty", timeoutTicks = 300)
+	public static void tubeSubBlockBreakDropsTube(GameTestHelper helper) {
+		List<Item> tubes = new ArrayList<>();
+		for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+			if (item instanceof logisticspipes.items.ItemLogisticsPipe && LogisticsBlockGenericPipe.createPipe(item) instanceof logisticspipes.pipes.basic.CoreMultiBlockPipe tube && !tube.getSubBlocks().isEmpty()) tubes.add(item);
+		}
+		helper.assertTrue(tubes.size() == 4, "expected 4 tubes with sub blocks, found " + tubes.size());
+		subBlockBreakStep(helper, tubes, 0, new ArrayList<>());
+	}
+
+	private static void subBlockBreakStep(GameTestHelper helper, List<Item> tubes, int index, List<String> failures) {
+		if (index >= tubes.size() * 2) {
+			helper.assertTrue(failures.isEmpty(), String.join("; ", failures));
+			helper.succeed();
+			return;
+		}
+		Item item = tubes.get(index / 2);
+		GameType mode = index % 2 == 0 ? GameType.SURVIVAL : GameType.CREATIVE;
+		int expected = mode == GameType.SURVIVAL ? 1 : 0;
+		String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item) + " " + mode.getName();
+		ServerLevel level = helper.getLevel();
+		BlockPos floor = helper.absolutePos(new BlockPos(2, 30, 2));
+		BlockPos min = floor.offset(-8, 1, -8), max = floor.offset(8, 4, 8);
+		// y+30 is above the space the framework clears, so a fresh world can still have rock there
+		clearTubeArea(level, min, max, floor);
+		level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
+		boolean used = placeWithPlayer(level, floor, item);
+		helper.runAfterDelay(3, () -> {
+			BlockPos sub = null;
+			for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+				if (level.getBlockEntity(pos) instanceof logisticspipes.pipes.basic.LogisticsTileGenericSubMultiBlock) sub = pos.immutable();
+			}
+			AABB area = new AABB(min).minmax(new AABB(max)).inflate(2);
+			if (sub == null) {
+				failures.add(name + ": not placed (useOn " + used + ")");
+			} else {
+				// the factory's fake player is shared, so put it back in survival afterwards
+				ServerPlayer player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
+				player.setGameMode(mode);
+				boolean broken = player.gameMode.destroyBlock(sub);
+				player.setGameMode(GameType.SURVIVAL);
+				if (!broken) failures.add(name + ": destroyBlock refused");
+				List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, area);
+				int dropped = drops.stream().filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
+				if (dropped != expected) failures.add(name + ": dropped " + dropped + ", expected " + expected + " " + drops.stream().map(ItemEntity::getItem).toList());
+				for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+					net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
+					if (be instanceof LogisticsTileGenericPipe || be instanceof logisticspipes.pipes.basic.LogisticsTileGenericSubMultiBlock) {
+						failures.add(name + ": block entity left at " + pos);
+						break;
+					}
+				}
+			}
+			level.getEntitiesOfClass(ItemEntity.class, area).forEach(ItemEntity::discard);
+			clearTubeArea(level, min, max, floor);
+			subBlockBreakStep(helper, tubes, index + 1, failures);
+		});
+	}
+
 	/** LP1 mayPlace: a pipe is not placed into a mob, and is placed once the space is clear. */
 	@GameTest(template = "empty")
 	public static void pipePlacementRespectsMobs(GameTestHelper helper) {
@@ -823,9 +883,13 @@ public class LPGameTests {
 	}
 
 	private static boolean placeWithPlayer(ServerLevel level, BlockPos floor) {
+		return placeWithPlayer(level, floor, LPItems.pipeBasic.get());
+	}
+
+	private static boolean placeWithPlayer(ServerLevel level, BlockPos floor, Item item) {
 		ServerPlayer player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(level);
 		player.moveTo(floor.getX() + 0.5, floor.getY() + 1, floor.getZ() + 3.5, 180f, 30f);
-		ItemStack stack = new ItemStack(LPItems.pipeBasic.get());
+		ItemStack stack = new ItemStack(item);
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
 		var result = stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
 				new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), net.minecraft.core.Direction.UP, floor, false)));

@@ -376,7 +376,6 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	@Nonnull
 	@Override
 	public List<ItemStack> getDrops(@Nonnull BlockState state, @Nonnull net.minecraft.world.level.storage.loot.LootParams.Builder params) {
-		List<ItemStack> list = new ArrayList<>();
 		net.minecraft.server.level.ServerLevel level = params.getLevel();
 		BlockPos pos = BlockPos.containing(params.getParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN));
 		CoreUnroutedPipe pipe = null;
@@ -390,6 +389,19 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 		if (pipe == null) {
 			pipe = LogisticsBlockGenericPipe.pipeRemoved.get(new DoubleCoordinates(pos));
 		}
+		return LogisticsBlockGenericPipe.pipeDrops(pipe);
+	}
+
+	public static List<ItemStack> removedSubBlockDrops(Level level, BlockPos pos) {
+		BlockPos mainPos = LogisticsBlockGenericPipe.pipeSubMultiRemoved.get(new DoubleCoordinates(pos));
+		if (mainPos == null || LogisticsBlockGenericPipe.lastRemovedDate != level.getGameTime()) {
+			return new ArrayList<>();
+		}
+		return LogisticsBlockGenericPipe.pipeDrops(LogisticsBlockGenericPipe.pipeRemoved.get(new DoubleCoordinates(mainPos)));
+	}
+
+	private static List<ItemStack> pipeDrops(CoreUnroutedPipe pipe) {
+		List<ItemStack> list = new ArrayList<>();
 		if (pipe != null) {
 			if (pipe.item != null && (pipe.canBeDestroyed() || pipe.destroyByPlayer())) {
 				list.addAll(pipe.dropContents());
