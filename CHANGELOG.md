@@ -26,6 +26,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - Pipe signs show on a board, right after placing.
 - Side configuration view no longer hides the pipe.
 - Curved and gain high-speed tubes face the right way (T0biasCZe).
+- Breaking a high-speed tube from any of its blocks drops it.
 - Machine blocks have their map colour.
 - Request macros keep enchantments and names.
 - Fluids that differ only by data stay separate.
