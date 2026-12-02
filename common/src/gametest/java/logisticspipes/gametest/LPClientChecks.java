@@ -269,11 +269,11 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 652 -> startNetherStation(mc);
 				case SETTLE_TICKS + 717 -> submitNetherRequest(mc);
 				case SETTLE_TICKS + 797 -> checkNetherDelivery(mc);
-				case SETTLE_TICKS + 799 -> {
+				case SETTLE_TICKS + 799 + TUBE_RING_TICKS * 5 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
-				default -> {}
+				default -> tubeRingStep(mc, tick - (SETTLE_TICKS + 799));
 			}
 		} catch (Throwable t) {
 			result("driver", false, t.toString());
@@ -513,6 +513,104 @@ public final class LPClientChecks {
 			}
 		}
 		return "not placed (" + res + ")";
+	}
+
+	private static final int TUBE_RING_TICKS = 34;
+	private static final String[] TUBE_RING = {"line", "gain", "speedup", "curve", "s_curve"};
+	private static BlockPos ringBase;
+	private static net.minecraft.world.phys.Vec3 ringReturn;
+	private static float ringYaw, ringPitch;
+
+	private static void tubeRingStep(Minecraft mc, int step) {
+		if (step < 0 || step >= TUBE_RING_TICKS * TUBE_RING.length) return;
+		String name = TUBE_RING[step / TUBE_RING_TICKS];
+		switch (step % TUBE_RING_TICKS) {
+			case 0 -> startTubeRing(mc, name, step == 0);
+			case 30 -> Screenshot.grab(mc.gameDirectory, "lpcheck_tube_" + name + ".png", mc.getMainRenderTarget(),
+					msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO tube {} screenshot: {}", name, msg.getString()));
+			case 32 -> finishTubeRing(mc, step / TUBE_RING_TICKS == TUBE_RING.length - 1);
+			default -> {}
+		}
+	}
+
+	private static void startTubeRing(Minecraft mc, String name, boolean first) {
+		var server = mc.getSingleplayerServer();
+		String check = "tubes." + name + ".orientations";
+		if (server == null) {
+			result(check, false, "no integrated server");
+			return;
+		}
+		mc.options.hideGui = true;
+		onServer(server, () -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) {
+				result(check, false, "no server player");
+				return;
+			}
+			if (first) {
+				ringReturn = sp.position();
+				ringYaw = sp.getYRot();
+				ringPitch = sp.getXRot();
+				ringBase = sp.blockPosition().above(40);
+			}
+			BlockPos b = ringBase;
+			var level = sp.serverLevel();
+			tubeCommand(sp, "gamemode creative");
+			tubeCommand(sp, "time set noon");
+			tubeCommand(sp, String.format("fill %d %d %d %d %d %d stone", b.getX() - 12, b.getY() - 1, b.getZ() - 12, b.getX() + 12, b.getY() - 1, b.getZ() + 12));
+			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 12, b.getY(), b.getZ() - 12, b.getX() + 12, b.getY() + 4, b.getZ() + 12));
+			sp.getAbilities().flying = true;
+			sp.onUpdateAbilities();
+			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:pipe_hs_" + name));
+			List<String> placed = new ArrayList<>();
+			java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+			int cell = 0;
+			for (Direction dir : Direction.Plane.HORIZONTAL) {
+				BlockPos target = b.offset(cell % 2 == 0 ? -6 : 6, 0, cell < 2 ? -6 : 6);
+				cell++;
+				BlockPos stand = target.relative(dir.getOpposite(), 3);
+				var stack = new net.minecraft.world.item.ItemStack(item);
+				sp.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, dir.toYRot() + 20f, 30f);
+				sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+				BlockPos floor = target.below();
+				var hit = new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
+				var res = stack.useOn(new net.minecraft.world.item.context.UseOnContext(sp, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+				sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+				String found = "none (" + res + ")";
+				for (BlockPos pos : BlockPos.betweenClosed(target.offset(-5, 0, -5), target.offset(5, 0, 5))) {
+					if (level.getBlockEntity(pos) instanceof LogisticsTileGenericPipe pipe && pipe.pipe != null && seen.add(pos.immutable())) {
+						var tag = new net.minecraft.nbt.CompoundTag();
+						pipe.pipe.writeToNBT(tag);
+						found = tag.getString("orientation");
+					}
+				}
+				placed.add(dir.getName() + "=" + found);
+			}
+			for (BlockPos pos : BlockPos.betweenClosed(b.offset(-12, 0, -12), b.offset(12, 0, 12))) {
+				BlockEntity be = level.getBlockEntity(pos);
+				if (be instanceof LogisticsTileGenericPipe) {
+					level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.LIME_WOOL.defaultBlockState());
+				} else if (be instanceof logisticspipes.pipes.basic.LogisticsTileGenericSubMultiBlock) {
+					level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.RED_WOOL.defaultBlockState());
+				}
+			}
+			long distinct = placed.stream().map(e -> e.substring(e.indexOf('=') + 1)).filter(e -> !e.startsWith("none")).distinct().count();
+			result(check, distinct == 4, String.join(" ", placed));
+			sp.teleportTo(level, b.getX() + 0.5, b.getY() + 19, b.getZ() + 0.5, 180f, 90f);
+		});
+	}
+
+	private static void finishTubeRing(Minecraft mc, boolean last) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || ringBase == null) return;
+		if (last) mc.options.hideGui = false;
+		onServer(server, () -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) return;
+			BlockPos b = ringBase;
+			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 12, b.getY() - 1, b.getZ() - 12, b.getX() + 12, b.getY() + 4, b.getZ() + 12));
+			if (last) sp.teleportTo(sp.serverLevel(), ringReturn.x, ringReturn.y, ringReturn.z, ringYaw, ringPitch);
+		});
 	}
 
 	private static void tubeCommand(net.minecraft.server.level.ServerPlayer sp, String command) {
