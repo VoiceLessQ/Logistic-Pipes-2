@@ -145,7 +145,7 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	}
 
 	public LogisticsBlockGenericPipe() {
-		super(BlockBehaviour.Properties.of().strength(0.5F).noOcclusion());
+		super(BlockBehaviour.Properties.of().strength(1.5F).noOcclusion());
 		registerDefaultState(this.stateDefinition.any()
 				.setValue(rotationProperty, 0)
 				.setValue(modelTypeProperty, PipeRenderModel.NONE));
