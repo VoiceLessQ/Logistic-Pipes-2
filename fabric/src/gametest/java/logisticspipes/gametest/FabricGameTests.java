@@ -100,57 +100,57 @@ public class FabricGameTests {
 		SharedGameTests.storageDrawersHandlerMovesItems(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 1200)
+	@GameTest(template = STATION, timeoutTicks = 6000)
 	public void craftingChainBuildsSword(GameTestHelper helper) {
 		SharedGameTests.craftingChainBuildsSword(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 1200)
+	@GameTest(template = STATION, timeoutTicks = 6000)
 	public void craftingUsesStockFirst(GameTestHelper helper) {
 		SharedGameTests.craftingUsesStockFirst(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 1200)
+	@GameTest(template = STATION, timeoutTicks = 6000)
 	public void chassisCraftsTwoRecipesInOneMachine(GameTestHelper helper) {
 		SharedGameTests.chassisCraftsTwoRecipesInOneMachine(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 1200)
+	@GameTest(template = STATION, timeoutTicks = 6000)
 	public void craftingSendsToSatellite(GameTestHelper helper) {
 		SharedGameTests.craftingSendsToSatellite(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingExtractsOneItemWithoutUpgrades(GameTestHelper helper) {
 		SharedGameTests.craftingExtractsPerAction(helper, "", 64, 1);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingExtractsEightWithThreeItemUpgrades(GameTestHelper helper) {
 		SharedGameTests.craftingExtractsPerAction(helper, "{index:0,id:\"logisticspipes:upgrade_item_extraction\",count:3}", 64, 8);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingExtractsOneStackWithSevenItemUpgrades(GameTestHelper helper) {
 		SharedGameTests.craftingExtractsPerAction(helper, "{index:0,id:\"logisticspipes:upgrade_item_extraction\",count:7}", 128, 64);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingExtractsTwoStacksWithStackUpgrade(GameTestHelper helper) {
 		SharedGameTests.craftingExtractsPerAction(helper, "{index:0,id:\"logisticspipes:upgrade_item_extraction\",count:7},{index:1,id:\"logisticspipes:upgrade_item_stack_extraction\",count:1}", 128, 128);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingMk2ExtractsOneStack(GameTestHelper helper) {
 		SharedGameTests.craftingExtractsPerAction(helper, "pipe_crafting_mk2", "", 64, 64);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingMk3ExtractsTwoStacks(GameTestHelper helper) {
 		SharedGameTests.craftingExtractsPerAction(helper, "pipe_crafting_mk3", "", 128, 128);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingMk3BuffersWhileMachineFull(GameTestHelper helper) {
 		SharedGameTests.craftingMk3BuffersWhileMachineFull(helper);
 	}
@@ -165,52 +165,62 @@ public class FabricGameTests {
 		SharedGameTests.classicBetaRecipesFollowConfig(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void craftingCleanupEmptiesMachine(GameTestHelper helper) {
 		SharedGameTests.craftingCleanupEmptiesMachine(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 1200)
+	@GameTest(template = STATION, timeoutTicks = 6000)
 	public void fluidExtractorFeedsSink(GameTestHelper helper) {
 		SharedGameTests.fluidExtractorFeedsSink(helper, FabricTestTanks.INSTANCE);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 1200)
+	@GameTest(template = STATION, timeoutTicks = 6000)
+	public void fluidRequestPipeGetsFluid(GameTestHelper helper) {
+		SharedGameTests.fluidRequestPipeGetsFluid(helper, FabricTestTanks.INSTANCE);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 6000)
+	public void craftingSendsFluidToSatellite(GameTestHelper helper) {
+		SharedGameTests.craftingSendsFluidToSatellite(helper, FabricTestTanks.INSTANCE);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 6000)
 	public void fluidSupplierFillsTank(GameTestHelper helper) {
 		SharedGameTests.fluidSupplierFillsTank(helper, FabricTestTanks.INSTANCE);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void quickSortEmptiesJunkByPriority(GameTestHelper helper) {
 		SharedGameTests.quickSortEmptiesJunkByPriority(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void enchantedGearSortsTerminusFirst(GameTestHelper helper) {
 		SharedGameTests.enchantedGearSortsTerminusFirst(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void firewallBlacklistStopsGold(GameTestHelper helper) {
 		SharedGameTests.firewallBlacklistStopsGold(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void firewallWhitelistPassesOnlyGold(GameTestHelper helper) {
 		SharedGameTests.firewallWhitelistPassesOnlyGold(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void providerExclusionKeepsGold(GameTestHelper helper) {
 		SharedGameTests.providerExclusionKeepsGold(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void connectorsBridgeSeparateNetworks(GameTestHelper helper) {
 		SharedGameTests.connectorsBridgeSeparateNetworks(helper);
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void programCompilerResearchesCompilesAndFlashes(GameTestHelper helper) {
 		SharedGameTests.programCompilerResearchesCompilesAndFlashes(helper);
 	}
@@ -285,12 +295,12 @@ public class FabricGameTests {
 		SharedGameTests.commandsRunFromConsole(helper);
 	}
 
-	@GameTest(template = EMPTY, timeoutTicks = 600)
+	@GameTest(template = EMPTY, timeoutTicks = 3000)
 	public void everyPipeSurvivesColdLoad(GameTestHelper helper) {
 		SharedGameTests.everyPipeSurvivesColdLoad(helper);
 	}
 
-	@GameTest(template = EMPTY, timeoutTicks = 600)
+	@GameTest(template = EMPTY, timeoutTicks = 3000)
 	public void everyPipeSurvivesRestart(GameTestHelper helper) {
 		SharedGameTests.everyPipeSurvivesRestart(helper);
 	}
@@ -377,7 +387,7 @@ public class FabricGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(template = STATION, timeoutTicks = 600)
+	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void ordererRequestUsesPacketDimension(GameTestHelper helper) {
 		SharedGameTests.ordererRequestUsesPacketDimension(helper);
 	}

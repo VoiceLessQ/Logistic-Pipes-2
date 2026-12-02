@@ -958,6 +958,34 @@ public final class SharedGameTests {
 				"setblock ~3 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_basic\",sinkInvitems:[{index:0,id:\"minecraft:water_bucket\",count:1}]}");
 	}
 
+	public static List<String> fluidRequest() {
+		return List.of(
+				"setblock ~ ~ ~2 enchanting_table",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_provider\"}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + TRANSPORT,
+				"setblock ~3 ~ ~2 enchanting_table",
+				"setblock ~3 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_request\"}");
+	}
+
+	public static final String FLUID_SATELLITE_ID = "3e5b8c2a-7d14-4f6b-a9e3-1c8d4b6f2a70";
+
+	public static List<String> fluidCrafting() {
+		List<String> commands = new ArrayList<>(storageHead("{Slot:0b,id:\"minecraft:oak_log\",count:1}"));
+		commands.addAll(List.of(
+				"setblock ~4 ~ ~2 chest",
+				"setblock ~4 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_crafting\",upgradeManager:{UpgradeInventory_items:[{index:0,id:\"logisticspipes:upgrade_fluid_crafting\",count:1}]},dummyInvitemsCount:11,dummyInvitems:[{index:0,id:\"minecraft:oak_log\",count:1},{index:9,id:\"minecraft:oak_planks\",count:4}]}",
+				"setblock ~5 ~ ~2 enchanting_table",
+				"setblock ~5 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_satellite\",routerId:\"" + FLUID_SATELLITE_ID + "\",satellitePipeName:\"2\"}",
+				"setblock ~6 ~ ~2 enchanting_table",
+				"setblock ~6 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_provider\"}",
+				"setblock ~7 ~ ~3 " + TRANSPORT,
+				"setblock ~8 ~ ~2 chest"));
+		return commands;
+	}
+
 	public static void buildStation(GameTestHelper helper, List<String> commands) {
 		ServerLevel level = helper.getLevel();
 		CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPermission(4).withSuppressedOutput()
@@ -1386,6 +1414,47 @@ public final class SharedGameTests {
 			int left = tanks.water(helper, source);
 			int moved = tanks.water(helper, target);
 			helper.assertTrue(moved == 1500 && left == 0, "target has " + moved + " mB, source has " + left + " mB, expected 1500 and 0");
+		});
+	}
+
+	public static void fluidRequestPipeGetsFluid(GameTestHelper helper, TestTanks tanks) {
+		buildStation(helper, fluidRequest());
+		BlockPos source = new BlockPos(0, 1, 1);
+		BlockPos target = new BlockPos(3, 1, 1);
+		tanks.fillWater(helper, target, 0);
+		tanks.fillWater(helper, source, 1500);
+		logisticspipes.utils.FluidIdentifier water = logisticspipes.utils.FluidIdentifier.get(new net.minecraft.world.item.ItemStack(Items.WATER_BUCKET));
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					CoreRoutedPipe requester = routedAt(helper, new BlockPos(3, 1, 2));
+					helper.assertTrue(logisticspipes.request.RequestTree.requestFluid(water, 1000, (logisticspipes.interfaces.routing.IRequestFluid) requester, null), "request for 1000 mB water not accepted");
+				})
+				.thenWaitUntil(() -> {
+					int left = tanks.water(helper, source);
+					int got = tanks.water(helper, target);
+					helper.assertTrue(got == 1000 && left == 500, "target has " + got + " mB, source has " + left + " mB, expected 1000 and 500");
+				})
+				.thenSucceed();
+	}
+
+	public static void craftingSendsFluidToSatellite(GameTestHelper helper, TestTanks tanks) {
+		buildStation(helper, fluidCrafting());
+		BlockPos machine = new BlockPos(4, 1, 1);
+		BlockPos satelliteTank = new BlockPos(5, 1, 1);
+		BlockPos source = new BlockPos(6, 1, 1);
+		tanks.fillWater(helper, satelliteTank, 0);
+		tanks.fillWater(helper, source, 1500);
+		logisticspipes.modules.ModuleCrafter crafter = ((logisticspipes.pipes.PipeItemsCraftingLogistics) routedAt(helper, new BlockPos(4, 1, 2))).getLogisticsModule();
+		crafter.liquidInventory.setItem(0, new net.minecraft.world.item.ItemStack(Items.WATER_BUCKET));
+		crafter.liquidAmounts.set(0, 1000);
+		crafter.liquidSatelliteUUID.setValue(java.util.UUID.fromString(FLUID_SATELLITE_ID));
+		buildStation(helper, List.of(
+				"setblock ~8 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\",supplierInvitemsCount:9,supplierInvitems:[{index:0,id:\"minecraft:oak_planks\",count:4}]}"));
+		helper.succeedWhen(() -> {
+			int got = tanks.water(helper, satelliteTank);
+			int left = tanks.water(helper, source);
+			helper.assertTrue(got == 1000 && left == 500, "satellite tank has " + got + " mB, source has " + left + " mB, expected 1000 and 500");
+			assertCount(helper, machine, Items.OAK_LOG, 1);
 		});
 	}
 
