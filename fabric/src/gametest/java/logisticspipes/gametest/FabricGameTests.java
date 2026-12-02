@@ -371,4 +371,9 @@ public class FabricGameTests {
 		helper.assertTrue(container != null && container.getFluid() == ident, "fluid container changed the identifier");
 		helper.succeed();
 	}
+
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void ordererRequestUsesPacketDimension(GameTestHelper helper) {
+		SharedGameTests.ordererRequestUsesPacketDimension(helper);
+	}
 }

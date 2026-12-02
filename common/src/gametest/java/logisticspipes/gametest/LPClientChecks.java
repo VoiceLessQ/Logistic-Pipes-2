@@ -266,7 +266,10 @@ public final class LPClientChecks {
 					closeScreen(mc);
 					finishRequestStation(mc);
 				}
-				case SETTLE_TICKS + 652 -> {
+				case SETTLE_TICKS + 652 -> startNetherStation(mc);
+				case SETTLE_TICKS + 717 -> submitNetherRequest(mc);
+				case SETTLE_TICKS + 797 -> checkNetherDelivery(mc);
+				case SETTLE_TICKS + 799 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
@@ -1218,6 +1221,44 @@ public final class LPClientChecks {
 				&& tile.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 pipe) {
 			mc.setScreen(new logisticspipes.gui.GuiCraftingPipe(mc.player, pipe.getLogisticsModule(), false, 0, new int[0], false, false, 0, false));
 		}
+	}
+
+	private static final BlockPos NETHER_BASE = new BlockPos(4, 100, 4);
+
+	private static void startNetherStation(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) return;
+		onServer(server, () -> {
+			var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+			if (nether == null) {
+				result("remoteOrderer.netherStation", false, "no nether level");
+				return;
+			}
+			SharedGameTests.forceStation(nether, NETHER_BASE, true);
+			String failed = SharedGameTests.runCommands(nether, NETHER_BASE, SharedGameTests.remoteOrdererStation());
+			result("remoteOrderer.netherStation", failed == null, failed == null ? "built at " + NETHER_BASE : failed);
+		});
+	}
+
+	private static void submitNetherRequest(Minecraft mc) {
+		var iron = logisticspipes.utils.item.ItemIdentifier.get(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT)).makeStack(4);
+		logisticspipes.proxy.MainProxy.sendPacketToServer(logisticspipes.network.PacketHandler.getPacket(logisticspipes.network.packets.orderer.RequestSubmitPacket.class)
+				.setStack(iron).setBlockPos(NETHER_BASE.offset(2, 0, 1)).setDimension(net.minecraft.world.level.Level.NETHER.location()));
+	}
+
+	private static void checkNetherDelivery(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) return;
+		var playerDimension = mc.level.dimension();
+		onServer(server, () -> {
+			var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+			if (nether == null) return;
+			int iron = SharedGameTests.countAt(nether, NETHER_BASE, net.minecraft.world.item.Items.IRON_INGOT);
+			result("remoteOrderer.crossDimension", iron == 12 && playerDimension != net.minecraft.world.level.Level.NETHER,
+					"nether chest iron=" + iron + " (16 stocked, 4 requested), player in " + playerDimension.location());
+			SharedGameTests.clearStation(nether, NETHER_BASE);
+			SharedGameTests.forceStation(nether, NETHER_BASE, false);
+		});
 	}
 
 	private static void startGridCheck(Minecraft mc) {

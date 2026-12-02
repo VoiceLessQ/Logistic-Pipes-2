@@ -568,4 +568,9 @@ public class LPGameTests {
 		helper.assertTrue(util != null, "no inventory util for the interface");
 		return util;
 	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void ordererRequestUsesPacketDimension(GameTestHelper helper) {
+		SharedGameTests.ordererRequestUsesPacketDimension(helper);
+	}
 }
