@@ -6,6 +6,9 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ## [Unreleased]
 
+### Fixed
+- Client crash when opening a chassis pipe that has the Upgrade Module upgrade; its upgrade config buttons work again.
+
 ## [0.0.5] - 2026-12-02
 
 Final release for Minecraft 1.20.1 (runs on Forge and NeoForge). New work goes

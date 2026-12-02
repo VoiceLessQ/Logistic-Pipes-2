@@ -181,6 +181,7 @@ public final class LPClientChecks {
 				}
 				case SETTLE_TICKS + 182 -> startRequestStation(mc);
 				// routers need a few seconds to find each other before a request can route
+				case SETTLE_TICKS + 240 -> checkChassisUpgradeGui(mc);
 				case SETTLE_TICKS + 242 -> openRequestTable(mc);
 				case SETTLE_TICKS + 247 -> submitStickRequest(mc);
 				case SETTLE_TICKS + 257 -> openWatchedMonitor(mc);
@@ -997,6 +998,25 @@ public final class LPClientChecks {
 
 	private static BlockPos requestBase;
 	private static logisticspipes.gui.orderer.GuiRequestTable requestGui;
+
+	private static void checkChassisUpgradeGui(Minecraft mc) {
+		if (!(mc.level.getBlockEntity(requestBase.offset(0, 0, 1)) instanceof LogisticsTileGenericPipe tile)
+				|| !(tile.pipe instanceof logisticspipes.pipes.PipeLogisticsChassis chassis)) {
+			result("chassis.upgradeGui", false, "no chassis at the request station");
+			return;
+		}
+		try {
+			var gui = new logisticspipes.gui.GuiChassisPipe(mc.player, chassis, true);
+			gui.init(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+			Field f = logisticspipes.gui.GuiChassisPipe.class.getDeclaredField("upgradeSlots");
+			f.setAccessible(true);
+			var slots = (net.minecraft.world.inventory.Slot[]) f.get(gui);
+			long buttons = gui.children().stream().filter(c -> c instanceof logisticspipes.utils.gui.SmallGuiButton).count();
+			result("chassis.upgradeGui", slots[0] != null && slots[1] != null && buttons == 3, "slots=" + slots[0] + "," + slots[1] + " buttons=" + buttons);
+		} catch (Exception e) {
+			result("chassis.upgradeGui", false, "init threw " + e);
+		}
+	}
 
 	private static final BlockPos NETHER_BASE = new BlockPos(4, 100, 4);
 
