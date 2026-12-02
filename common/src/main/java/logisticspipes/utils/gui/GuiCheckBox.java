@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderType;
 
 public class GuiCheckBox extends AbstractButton {
 
@@ -40,7 +41,7 @@ public class GuiCheckBox extends AbstractButton {
 			boolean hover = mouseX >= getX() && mouseY >= getY() && mouseX < getX() + width && mouseY < getY() + height;
 			ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("logisticspipes", "textures/gui/checkbox-" + (state ? "on" : "out") + (hover ? "-mouse" : "") + ".png");
 			RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-			guiGraphics.blit(tex, getX(), getY(), 0, 0, width, height, width, height);
+			guiGraphics.blit(RenderType::guiTextured, tex, getX(), getY(), 0, 0, width, height, width, height);
 		}
 	}
 

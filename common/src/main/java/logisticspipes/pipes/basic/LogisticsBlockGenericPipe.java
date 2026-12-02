@@ -183,7 +183,7 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	public net.minecraft.world.level.block.RenderShape getRenderShape(@Nonnull BlockState state) {
 		// Pipe geometry is emitted by LogisticsRenderPipe (BlockEntityRenderer) via the
 		// CCL-replacement pipeline in logisticspipes.proxy.object3d.impl — not a JSON model.
-		return net.minecraft.world.level.block.RenderShape.ENTITYBLOCK_ANIMATED;
+		return net.minecraft.world.level.block.RenderShape.INVISIBLE;
 	}
 
 	public static void removePipe(CoreUnroutedPipe pipe) {
@@ -769,20 +769,20 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	// (nonexistent) item and the client logs "Picking on: [BLOCK] logisticspipes:pipe gave
 	// null item"; the pipe's actual item lives on the pipe object, not the block.
 	@Override
-	public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
+	public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 		BlockEntity tile = level.getBlockEntity(pos);
 		if (tile instanceof LogisticsTileGenericPipe
 				&& LogisticsBlockGenericPipe.isValid(((LogisticsTileGenericPipe) tile).pipe)
 				&& ((LogisticsTileGenericPipe) tile).pipe.item != null) {
 			return new ItemStack(((LogisticsTileGenericPipe) tile).pipe.item);
 		}
-		return super.getCloneItemStack(level, pos, state);
+		return super.getCloneItemStack(level, pos, state, includeData);
 	}
 
 	/* Wrappers ************************************************************ */
 	@Override
-	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean movedByPiston) {
-		super.neighborChanged(state, worldIn, pos, blockIn, fromPos, movedByPiston);
+	public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @javax.annotation.Nullable net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
+		super.neighborChanged(state, worldIn, pos, blockIn, orientation, movedByPiston);
 
 		CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.getPipe(worldIn, pos);
 
@@ -811,10 +811,10 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	}
 
 	@Override
-	protected net.minecraft.world.ItemInteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, @Nonnull Level world, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hitResult) {
+	protected InteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, @Nonnull Level world, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hitResult) {
 		InteractionResult result = lpUse(state, world, pos, player, hand, hitResult);
-		if (result == InteractionResult.PASS) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-		return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.SUCCESS : net.minecraft.world.ItemInteractionResult.FAIL;
+		if (result == InteractionResult.PASS) return InteractionResult.TRY_WITH_EMPTY_HAND;
+		return result.consumesAction() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
 	}
 
 	private InteractionResult lpUse(@Nonnull BlockState state, @Nonnull Level world, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hitResult) {

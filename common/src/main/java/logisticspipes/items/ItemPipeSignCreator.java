@@ -12,7 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
@@ -121,10 +120,10 @@ public class ItemPipeSignCreator extends LogisticsItem {
 
 	@Nonnull
 	@Override
-	public InteractionResultHolder<ItemStack> use(final Level world, final Player player, @Nonnull final InteractionHand hand) {
+	public InteractionResult use(final Level world, final Player player, @Nonnull final InteractionHand hand) {
 		ItemStack stack = player.getMainHandItem();
 		if (MainProxy.isClient(world)) {
-			return InteractionResultHolder.pass(stack);
+			return InteractionResult.PASS;
 		}
 		if (player.isCrouching()) {
 			if (!logisticspipes.utils.item.StackTag.hasTag(stack)) {
@@ -146,7 +145,7 @@ public class ItemPipeSignCreator extends LogisticsItem {
 			clickTag.remove("PipeClicked");
 			logisticspipes.utils.item.StackTag.setTag(stack, clickTag);
 		}
-		return InteractionResultHolder.success(stack);
+		return InteractionResult.SUCCESS;
 	}
 
 	public static void registerPipeSignTypes() {

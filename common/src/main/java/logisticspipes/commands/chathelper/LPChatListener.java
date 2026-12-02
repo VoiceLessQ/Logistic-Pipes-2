@@ -166,7 +166,7 @@ public class LPChatListener {
 				return false;
 			}
 		} else {
-			sender.sendSystemMessage(Component.literal(ChatColor.GREEN + "Answer handled."));
+			sender.displayClientMessage(Component.literal(ChatColor.GREEN + "Answer handled."), false);
 		}
 		LPChatListener.tasks.remove(senderName);
 		return true;

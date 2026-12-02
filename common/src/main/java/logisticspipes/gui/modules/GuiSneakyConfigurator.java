@@ -26,6 +26,7 @@ import logisticspipes.proxy.MainProxy;
 import logisticspipes.utils.gui.DummyContainer;
 import network.rs485.logisticspipes.module.SneakyDirection;
 import javax.annotation.Nonnull;
+import net.minecraft.client.renderer.RenderType;
 
 public class GuiSneakyConfigurator extends ModuleBaseGui {
 
@@ -94,7 +95,7 @@ public class GuiSneakyConfigurator extends ModuleBaseGui {
 		int j = leftPos;
 		int k = topPos;
 		//guiGraphics.fill(width/2 - imageWidth / 2, height / 2 - imageHeight /2, width/2 + imageWidth / 2, height / 2 + imageHeight /2, 0xFF404040);
-		guiGraphics.blit(GuiSneakyConfigurator.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
+		guiGraphics.blit(RenderType::guiTextured, GuiSneakyConfigurator.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
 	}
 
 	private String getButtonOrientationString(Direction orientation) {

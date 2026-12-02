@@ -26,6 +26,7 @@ import network.rs485.logisticspipes.property.BooleanProperty;
 import network.rs485.logisticspipes.property.layer.PropertyLayer;
 import network.rs485.logisticspipes.property.layer.ValuePropertyOverlay;
 import javax.annotation.Nonnull;
+import net.minecraft.client.renderer.RenderType;
 
 public class GuiAdvancedExtractor extends ModuleBaseGui {
 
@@ -91,7 +92,7 @@ public class GuiAdvancedExtractor extends ModuleBaseGui {
 		// texture: LogisticsBaseGuiScreen.ITEMSINK
 		int j = leftPos;
 		int k = topPos;
-		guiGraphics.blit(LogisticsBaseGuiScreen.ITEMSINK, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
+		guiGraphics.blit(RenderType::guiTextured, LogisticsBaseGuiScreen.ITEMSINK, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
 	}
 
 }

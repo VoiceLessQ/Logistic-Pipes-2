@@ -33,6 +33,7 @@ import logisticspipes.utils.gui.SubGuiScreen;
 import logisticspipes.utils.item.ItemIdentifierStack;
 import logisticspipes.utils.string.ChatColor;
 import network.rs485.logisticspipes.util.TextUtil;
+import net.minecraft.client.renderer.RenderType;
 
 public class RequestMonitorPopup extends SubGuiScreen {
 
@@ -241,7 +242,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 			RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 			String s = Integer.toString(orderId);
 			int badgeY = list.isEmpty() ? anchorY + 18 : anchorY - 40;
-			gg.blit(RequestMonitorPopup.achievementTextures, anchorX - 5, badgeY, 0.0f, 202.0f, 26, 26, 256, 256);
+			gg.blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, anchorX - 5, badgeY, 0.0f, 202.0f, 26, 26, 256, 256);
 			gg.drawString(minecraft.font, s, anchorX + 9 - minecraft.font.width(s) / 2, badgeY + 10, 16777215, true);
 			renderLinkedOrderListItems(list, anchorX, anchorY, Integer.MIN_VALUE / 2, Integer.MIN_VALUE / 2);
 			RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -285,7 +286,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 				File candidate = new File(screenShotsFolder, s + "_tree" + (i == 1 ? "" : "_" + i) + ".png");
 				if (!candidate.exists()) {
 					image.writeToFile(candidate);
-					Minecraft.getInstance().player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Saved tree view as " + candidate.getName()));
+					Minecraft.getInstance().player.displayClientMessage(net.minecraft.network.chat.Component.literal("Saved tree view as " + candidate.getName()), false);
 					return;
 				}
 				++i;
@@ -305,7 +306,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		int topSide = ((height - ySize) / 2);
 
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		getGuiGraphics().blit(RequestMonitorPopup.achievementTextures, leftSide, topSide, 0.0f, 0.0f, xSize, ySize, 256, 256);
+		getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, leftSide, topSide, 0.0f, 0.0f, xSize, ySize, 256, 256);
 		// LP1 masked the map to the frame's hole with depth; clip to it instead
 		getGuiGraphics().enableScissor(leftSide + 22, topSide + 23, leftSide + 234, topSide + 164);
 		getGuiGraphics().pose().pushPose();
@@ -329,7 +330,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 		for (int yVar = 0; yVar * 16 - moveBackgroundY < zoom.bottomRenderBorder; yVar++) {
 			for (int xVar = 0; xVar * 16 - moveBackgroundX < zoom.rightRenderBorder; xVar++) {
-				getGuiGraphics().blit(innerLeftSide + xVar * 16 - moveBackgroundX, innerTopSide + yVar * 16 - moveBackgroundY, 0, 16, 16, stone);
+				getGuiGraphics().blitSprite(RenderType::guiTextured, stone, innerLeftSide + xVar * 16 - moveBackgroundX, innerTopSide + yVar * 16 - moveBackgroundY, 16, 16);
 			}
 		}
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -348,10 +349,10 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 		String s = Integer.toString(orderId);
 		if (!list.isEmpty()) {
-			getGuiGraphics().blit(RequestMonitorPopup.achievementTextures, innerLeftSide - mapX + 97, innerTopSide - mapY - 220, 0.0f, 202.0f, 26, 26, 256, 256);
+			getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, innerLeftSide - mapX + 97, innerTopSide - mapY - 220, 0.0f, 202.0f, 26, 26, 256, 256);
 			getGuiGraphics().drawString(minecraft.font, s, innerLeftSide - mapX + 111 - minecraft.font.width(s) / 2, innerTopSide - mapY - 210, 16777215, true);
 		} else {
-			getGuiGraphics().blit(RequestMonitorPopup.achievementTextures, innerLeftSide - mapX + 97, innerTopSide - mapY - 162, 0.0f, 202.0f, 26, 26, 256, 256);
+			getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, innerLeftSide - mapX + 97, innerTopSide - mapY - 162, 0.0f, 202.0f, 26, 26, 256, 256);
 			getGuiGraphics().drawString(minecraft.font, s, innerLeftSide - mapX + 111 - minecraft.font.width(s) / 2, innerTopSide - mapY - 152, 16777215, true);
 		}
 		renderLinkedOrderListItems(list, innerLeftSide - mapX + 102, innerTopSide - mapY - 180, par1, par2);
@@ -367,7 +368,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		topSide *= zoom.zoom;
 
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		getGuiGraphics().blit(RequestMonitorPopup.achievementTextures, leftSide, topSide, 0.0f, 0.0f, xSize, ySize, 256, 256);
+		getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, leftSide, topSide, 0.0f, 0.0f, xSize, ySize, 256, 256);
 	}
 
 	private void renderLinkedOrderListItems(LinkedLogisticsOrderList list, int xPos, int yPos, int par1, int par2) {
@@ -382,7 +383,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 			}
 			// GL_LIGHTING removed — use shaders
 			RenderSystem.setShaderTexture(0, RequestMonitorPopup.achievementTextures);
-			getGuiGraphics().blit(RequestMonitorPopup.achievementTextures, startLeft - 5, yPos - 5, 0.0f, 202.0f, 26, 26, 256, 256);
+			getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, startLeft - 5, yPos - 5, 0.0f, 202.0f, 26, 26, 256, 256);
 			RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 			renderItemAt(aList.getAsDisplayItem(), startLeft, yPos);
 			if (aList.isInProgress() && aList.getMachineProgress() != 0) {

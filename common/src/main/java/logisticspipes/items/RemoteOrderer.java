@@ -11,7 +11,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -53,10 +52,10 @@ public class RemoteOrderer extends LogisticsItem {
 
 	@Nonnull
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level world, Player player, @Nonnull InteractionHand handIn) {
+	public InteractionResult use(Level world, Player player, @Nonnull InteractionHand handIn) {
 		ItemStack par1ItemStack = player.getMainHandItem();
 		if (par1ItemStack.isEmpty() || !logisticspipes.utils.item.StackTag.hasTag(par1ItemStack)) {
-			return InteractionResultHolder.fail(par1ItemStack);
+			return InteractionResult.FAIL;
 		}
 		PipeItemsRemoteOrdererLogistics pipe = RemoteOrderer.getPipe(par1ItemStack);
 		if (pipe != null) {
@@ -77,7 +76,7 @@ public class RemoteOrderer extends LogisticsItem {
 				}
 			}
 		}
-		return InteractionResultHolder.pass(par1ItemStack);
+		return InteractionResult.PASS;
 	}
 
 	public static void connectToPipe(@Nonnull ItemStack stack, PipeItemsRemoteOrdererLogistics pipe) {

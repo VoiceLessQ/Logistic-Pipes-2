@@ -23,6 +23,7 @@ import logisticspipes.utils.gui.DummyContainer;
 import logisticspipes.utils.gui.LogisticsBaseGuiScreen;
 import network.rs485.logisticspipes.util.TextUtil;
 import javax.annotation.Nonnull;
+import net.minecraft.client.renderer.RenderType;
 
 public class GuiFluidSupplierPipe extends LogisticsBaseGuiScreen {
 
@@ -68,7 +69,7 @@ public class GuiFluidSupplierPipe extends LogisticsBaseGuiScreen {
 		// texture: GuiFluidSupplierPipe.SUPPLIER
 		int j = leftPos;
 		int k = topPos;
-		guiGraphics.blit(GuiFluidSupplierPipe.SUPPLIER, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
+		guiGraphics.blit(RenderType::guiTextured, GuiFluidSupplierPipe.SUPPLIER, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
 	}
 
 	@Override

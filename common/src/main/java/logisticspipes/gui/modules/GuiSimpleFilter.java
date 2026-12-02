@@ -18,6 +18,7 @@ import logisticspipes.modules.LogisticsModule;
 import logisticspipes.utils.gui.DummyContainer;
 import network.rs485.logisticspipes.module.SimpleFilter;
 import javax.annotation.Nonnull;
+import net.minecraft.client.renderer.RenderType;
 
 public class GuiSimpleFilter extends ModuleBaseGui {
 
@@ -57,6 +58,6 @@ public class GuiSimpleFilter extends ModuleBaseGui {
 		// texture: GuiSimpleFilter.TEXTURE
 		int j = leftPos;
 		int k = topPos;
-		guiGraphics.blit(GuiSimpleFilter.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
+		guiGraphics.blit(RenderType::guiTextured, GuiSimpleFilter.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
 	}
 }

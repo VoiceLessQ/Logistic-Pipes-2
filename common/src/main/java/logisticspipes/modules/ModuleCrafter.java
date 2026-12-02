@@ -824,10 +824,10 @@ public class ModuleCrafter extends LogisticsModule
 				final net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
 						net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
 				// LP1 onBlockActivated saw the held item; 1.21 splits it like ServerPlayerGameMode.useItemOn
-				final net.minecraft.world.ItemInteractionResult itemResult = blockState.useItemOn(player.getMainHandItem(),
+				final net.minecraft.world.InteractionResult itemResult = blockState.useItemOn(player.getMainHandItem(),
 						worldProvider.getWorld(), player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
 				if (itemResult.consumesAction()) return true;
-				return itemResult == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+				return itemResult == net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND
 						&& blockState.useWithoutItem(worldProvider.getWorld(), player, hit) != net.minecraft.world.InteractionResult.PASS;
 			} else {
 				return false;

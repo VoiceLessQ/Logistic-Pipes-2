@@ -103,7 +103,7 @@ public class LogisticsEventListener {
 				if (((LogisticsTileGenericPipe) tile).pipe instanceof CoreRoutedPipe) {
 					if (!((CoreRoutedPipe) ((LogisticsTileGenericPipe) tile).pipe).canBeDestroyedByPlayer(player)) {
 						cancel = true;
-						player.sendSystemMessage(Component.translatable("lp.chat.permissiondenied"));
+						player.displayClientMessage(Component.translatable("lp.chat.permissiondenied"), false);
 						((LogisticsTileGenericPipe) tile).scheduleNeighborChange();
 						Level world = player.level();
 						BlockPos pos = tile.getBlockPos();
@@ -308,8 +308,8 @@ public class LogisticsEventListener {
 				if (checker.isNewVersionAvailable()) {
 					LocalPlayer player = playerEntity;
 					Minecraft.getInstance().execute(() -> {
-						player.sendSystemMessage(Component.literal(checker.getVersionCheckerStatus()));
-						player.sendSystemMessage(Component.literal("Use \"/logisticspipes changelog\" to see a changelog."));
+						player.displayClientMessage(Component.literal(checker.getVersionCheckerStatus()), false);
+						player.displayClientMessage(Component.literal("Use \"/logisticspipes changelog\" to see a changelog."), false);
 					});
 				}
 			});

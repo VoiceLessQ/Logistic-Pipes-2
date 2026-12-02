@@ -115,8 +115,8 @@ public class LogisticsSolidBlock extends Block implements EntityBlock {
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
-		super.neighborChanged(state, world, pos, block, fromPos, isMoving);
+	public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, @javax.annotation.Nullable net.minecraft.world.level.redstone.Orientation orientation, boolean isMoving) {
+		super.neighborChanged(state, world, pos, block, orientation, isMoving);
 		BlockEntity tile = world.getBlockEntity(pos);
 		if (tile instanceof LogisticsSolidTileEntity) {
 			((LogisticsSolidTileEntity) tile).notifyOfBlockChange();
@@ -132,7 +132,7 @@ public class LogisticsSolidBlock extends Block implements EntityBlock {
 					logisticspipes.network.abstractguis.CoordinatesGuiProvider gp = ((IGuiTileEntity) tile).getGuiProvider();
 					gp.setTilePos(tile).open(playerIn);
 				}
-				return InteractionResult.sidedSuccess(worldIn.isClientSide);
+				return InteractionResult.SUCCESS;
 			}
 		}
 		return InteractionResult.PASS;
@@ -184,7 +184,7 @@ public class LogisticsSolidBlock extends Block implements EntityBlock {
 		// flat cube_all JSON model so only the 3D OBJ geometry is visible. Types without a
 		// TE (frame, BC power provider) fall back to the JSON model for now.
 		if (type.hasTE()) {
-			return net.minecraft.world.level.block.RenderShape.ENTITYBLOCK_ANIMATED;
+			return net.minecraft.world.level.block.RenderShape.INVISIBLE;
 		}
 		return super.getRenderShape(state);
 	}

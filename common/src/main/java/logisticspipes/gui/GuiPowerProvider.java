@@ -15,6 +15,7 @@ import logisticspipes.utils.gui.LogisticsBaseGuiScreen;
 import logisticspipes.utils.string.StringUtils;
 import network.rs485.logisticspipes.util.TextUtil;
 import javax.annotation.Nonnull;
+import net.minecraft.client.renderer.RenderType;
 
 public class GuiPowerProvider extends LogisticsBaseGuiScreen {
 
@@ -40,10 +41,10 @@ public class GuiPowerProvider extends LogisticsBaseGuiScreen {
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		int j = leftPos;
 		int k = topPos;
-		guiGraphics.blit(GuiPowerProvider.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
+		guiGraphics.blit(RenderType::guiTextured, GuiPowerProvider.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
 		int level = 100 - junction.getChargeState();
 		int levelPixels = level * 59 / 100;
-		guiGraphics.blit(GuiPowerProvider.TEXTURE, j + 10, k + 11 + levelPixels, 176.0f, levelPixels, 5, 59 - levelPixels, 256, 256);
+		guiGraphics.blit(RenderType::guiTextured, GuiPowerProvider.TEXTURE, j + 10, k + 11 + levelPixels, 176.0f, levelPixels, 5, 59 - levelPixels, 256, 256);
 	}
 
 	@Override

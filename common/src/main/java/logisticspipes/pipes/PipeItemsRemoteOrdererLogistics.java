@@ -36,9 +36,9 @@ public class PipeItemsRemoteOrdererLogistics extends CoreRoutedPipe implements I
 				if (settings == null || settings.openRequest) {
 					ItemStack orderer = entityplayer.getItemBySlot(EquipmentSlot.MAINHAND);
 					RemoteOrderer.connectToPipe(orderer, this);
-					entityplayer.sendSystemMessage(Component.translatable("lp.chat.connectedtopipe"));
+					entityplayer.displayClientMessage(Component.translatable("lp.chat.connectedtopipe"), false);
 				} else {
-					entityplayer.sendSystemMessage(Component.translatable("lp.chat.permissiondenied"));
+					entityplayer.displayClientMessage(Component.translatable("lp.chat.permissiondenied"), false);
 				}
 			}
 			return true;

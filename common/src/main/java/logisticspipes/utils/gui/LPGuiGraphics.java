@@ -32,6 +32,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.utils.Color;
+import net.minecraft.client.renderer.RenderType;
 
 /**
  * Utils class for GUI-related drawing methods.
@@ -209,7 +210,7 @@ public final class LPGuiGraphics {
 		LPGuiGraphics.zLevel = 0;
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		net.minecraft.client.gui.GuiGraphics gg = SimpleGraphics.guiGraphics;
-		gg.blit(slotDiskTexture, x, y, 0.0f, 0.0f, 18, 18, 18, 18);
+		gg.blit(RenderType::guiTextured, slotDiskTexture, x, y, 0.0f, 0.0f, 18, 18, 18, 18);
 		// 1-pixel darker inset border so the slot visually separates from the panel on light backgrounds.
 		final int borderColor = 0x80373737;
 		gg.fill(x,      y,      x + 18, y + 1,  borderColor);
@@ -236,26 +237,26 @@ public final class LPGuiGraphics {
 
 	public static void drawBigSlotBackground(Minecraft mc, int x, int y) {
 		LPGuiGraphics.zLevel = 0;
-		SimpleGraphics.guiGraphics.blit(LPGuiGraphics.BIG_SLOT_TEXTURE, x, y, 0.0f, 0.0f, 26, 26, 26, 26);
+		SimpleGraphics.guiGraphics.blit(RenderType::guiTextured, LPGuiGraphics.BIG_SLOT_TEXTURE, x, y, 0.0f, 0.0f, 26, 26, 26, 26);
 	}
 
 	public static void drawSmallSlotBackground(Minecraft mc, int x, int y) {
 		LPGuiGraphics.zLevel = 0;
-		SimpleGraphics.guiGraphics.blit(LPGuiGraphics.SMALL_SLOT_TEXTURE, x, y, 0.0f, 0.0f, 8, 8, 8, 8);
+		SimpleGraphics.guiGraphics.blit(RenderType::guiTextured, LPGuiGraphics.SMALL_SLOT_TEXTURE, x, y, 0.0f, 0.0f, 8, 8, 8, 8);
 	}
 
 	public static void renderIconAt(Minecraft mc, int x, int y, float zLevel, TextureAtlasSprite icon) {
 		if (icon == null) {
 			return;
 		}
-		SimpleGraphics.guiGraphics.blit(x, y, 0, 16, 16, icon);
+		SimpleGraphics.guiGraphics.blitSprite(RenderType::guiTextured, icon, x, y, 16, 16);
 	}
 
 	public static void drawLockBackground(Minecraft mc, int x, int y) {
 		LPGuiGraphics.zLevel = 0;
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		RenderSystem.enableBlend();
-		SimpleGraphics.guiGraphics.blit(LPGuiGraphics.LOCK_ICON, x, y, 0.0f, 0.0f, 14, 15, 14, 15);
+		SimpleGraphics.guiGraphics.blit(RenderType::guiTextured, LPGuiGraphics.LOCK_ICON, x, y, 0.0f, 0.0f, 14, 15, 14, 15);
 		RenderSystem.disableBlend();
 	}
 
@@ -263,7 +264,7 @@ public final class LPGuiGraphics {
 		LPGuiGraphics.zLevel = 0;
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		RenderSystem.enableBlend();
-		SimpleGraphics.guiGraphics.blit(tex, x, y, 0.0f, 0.0f, 16, 16, 16, 16);
+		SimpleGraphics.guiGraphics.blit(RenderType::guiTextured, tex, x, y, 0.0f, 0.0f, 16, 16, 16, 16);
 		RenderSystem.disableBlend();
 	}
 
@@ -306,10 +307,10 @@ public final class LPGuiGraphics {
 		final int innerH = bottom - BORDER - innerY;  // bottom-15 - (guiTop+15)
 
 		// Corners
-		if (displayTop  && displayLeft)  gg.blit(BACKGROUND_TEXTURE, guiLeft,       guiTop,        0.0f,        0.0f,        BORDER, BORDER, TEX, TEX);
-		if (displayTop  && displayRight) gg.blit(BACKGROUND_TEXTURE, right - BORDER, guiTop,       30.0f,        0.0f,        BORDER, BORDER, TEX, TEX);
-		if (displayBottom && displayLeft)  gg.blit(BACKGROUND_TEXTURE, guiLeft,       bottom-BORDER, 0.0f,       30.0f,        BORDER, BORDER, TEX, TEX);
-		if (displayBottom && displayRight) gg.blit(BACKGROUND_TEXTURE, right - BORDER, bottom-BORDER,30.0f,      30.0f,        BORDER, BORDER, TEX, TEX);
+		if (displayTop  && displayLeft)  gg.blit(RenderType::guiTextured, BACKGROUND_TEXTURE, guiLeft,       guiTop,        0.0f,        0.0f,        BORDER, BORDER, TEX, TEX);
+		if (displayTop  && displayRight) gg.blit(RenderType::guiTextured, BACKGROUND_TEXTURE, right - BORDER, guiTop,       30.0f,        0.0f,        BORDER, BORDER, TEX, TEX);
+		if (displayBottom && displayLeft)  gg.blit(RenderType::guiTextured, BACKGROUND_TEXTURE, guiLeft,       bottom-BORDER, 0.0f,       30.0f,        BORDER, BORDER, TEX, TEX);
+		if (displayBottom && displayRight) gg.blit(RenderType::guiTextured, BACKGROUND_TEXTURE, right - BORDER, bottom-BORDER,30.0f,      30.0f,        BORDER, BORDER, TEX, TEX);
 
 		// Edges (tiled)
 		if (innerW > 0) {
@@ -334,7 +335,7 @@ public final class LPGuiGraphics {
 			int cw = Math.min(tileW, w - dx);
 			for (int dy = 0; dy < h; dy += tileH) {
 				int ch = Math.min(tileH, h - dy);
-				gg.blit(texture, x + dx, y + dy, (float) u, (float) v, cw, ch, 45, 45); // BACKGROUND_TEXTURE is 45x45
+				gg.blit(RenderType::guiTextured, texture, x + dx, y + dy, (float) u, (float) v, cw, ch, 45, 45); // BACKGROUND_TEXTURE is 45x45
 			}
 		}
 	}

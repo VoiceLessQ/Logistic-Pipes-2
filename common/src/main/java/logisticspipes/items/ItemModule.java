@@ -14,7 +14,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -112,7 +111,7 @@ public class ItemModule extends LogisticsItem {
 
 	@Override
 	@Nonnull
-	public InteractionResultHolder<ItemStack> use(final Level world, final Player player,
+	public InteractionResult use(final Level world, final Player player,
 			@Nonnull final InteractionHand hand) {
 		if (MainProxy.isServer(player.level())) {
 			openConfigGui(player.getItemInHand(hand), player, world);

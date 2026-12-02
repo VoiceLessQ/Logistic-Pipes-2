@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import logisticspipes.modules.ModuleFluidSupplier;
 import logisticspipes.utils.gui.DummyContainer;
 import javax.annotation.Nonnull;
+import net.minecraft.client.renderer.RenderType;
 
 public class GuiFluidSupplier extends ModuleBaseGui {
 
@@ -54,6 +55,6 @@ public class GuiFluidSupplier extends ModuleBaseGui {
 		// texture: GuiFluidSupplier.TEXTURE
 		int j = leftPos;
 		int k = topPos;
-		guiGraphics.blit(GuiFluidSupplier.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
+		guiGraphics.blit(RenderType::guiTextured, GuiFluidSupplier.TEXTURE, j, k, 0.0f, 0.0f, imageWidth, imageHeight, 256, 256);
 	}
 }

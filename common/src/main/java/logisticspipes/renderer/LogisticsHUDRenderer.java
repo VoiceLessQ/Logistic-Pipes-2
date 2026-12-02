@@ -57,6 +57,7 @@ import logisticspipes.utils.item.ItemStackRenderer;
 import logisticspipes.utils.item.ItemStackRenderer.DisplayAmount;
 import logisticspipes.utils.math.Vector3d;
 import logisticspipes.utils.tuples.Pair;
+import net.minecraft.client.renderer.RenderType;
 
 public class LogisticsHUDRenderer {
 
@@ -200,7 +201,7 @@ public class LogisticsHUDRenderer {
 			if (mc.gui != null && guiGraphics != null) {
 				// LP1 redrew the vanilla crosshair tinted black to mark a HUD target lock.
 				guiGraphics.setColor(0.0f, 0.0f, 0.0f, 1.0f);
-				guiGraphics.blit(TEXTURE, width / 2 - 7, height / 2 - 7, 0.0f, 0.0f, 16, 16, 256, 256);
+				guiGraphics.blit(RenderType::guiTextured, TEXTURE, width / 2 - 7, height / 2 - 7, 0.0f, 0.0f, 16, 16, 256, 256);
 				guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
 			}
 		}

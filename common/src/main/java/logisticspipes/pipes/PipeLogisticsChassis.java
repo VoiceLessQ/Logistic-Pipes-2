@@ -463,7 +463,7 @@ public abstract class PipeLogisticsChassis extends CoreRoutedPipe
 				if (settings == null || settings.openGui) {
 					((PipeLogisticsChassis) container.pipe).nextOrientation();
 				} else {
-					entityplayer.sendSystemMessage(Component.translatable("lp.chat.permissiondenied"));
+					entityplayer.displayClientMessage(Component.translatable("lp.chat.permissiondenied"), false);
 				}
 			}
 			SimpleServiceLocator.configToolHandler.wrenchUsed(entityplayer, entityplayer.getItemBySlot(EquipmentSlot.MAINHAND), container);
@@ -475,7 +475,7 @@ public abstract class PipeLogisticsChassis extends CoreRoutedPipe
 				if (settings == null || settings.openGui) {
 					return tryInsertingModule(entityplayer);
 				} else {
-					entityplayer.sendSystemMessage(Component.translatable("lp.chat.permissiondenied"));
+					entityplayer.displayClientMessage(Component.translatable("lp.chat.permissiondenied"), false);
 				}
 			}
 			return true;

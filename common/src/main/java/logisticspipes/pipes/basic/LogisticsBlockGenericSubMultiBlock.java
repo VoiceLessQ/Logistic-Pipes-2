@@ -75,20 +75,20 @@ public class LogisticsBlockGenericSubMultiBlock extends Block implements EntityB
 
 	@Override
 	@Nonnull
-	public ItemStack getCloneItemStack(@Nonnull net.minecraft.world.level.LevelReader level, @Nonnull BlockPos pos, @Nonnull BlockState state) {
+	public ItemStack getCloneItemStack(@Nonnull net.minecraft.world.level.LevelReader level, @Nonnull BlockPos pos, @Nonnull BlockState state, boolean includeData) {
 		BlockEntity tile = level.getBlockEntity(pos);
 		if (tile instanceof LogisticsTileGenericSubMultiBlock) {
 			for (LogisticsTileGenericPipe mainPipe : ((LogisticsTileGenericSubMultiBlock) tile).getConnectedMainPipes()) {
 				if (mainPipe.isMultiBlock()) {
 					BlockState mainState = level.getBlockState(mainPipe.getBlockPos());
-					ItemStack pick = LPBlocks.pipe.get().getCloneItemStack(level, mainPipe.getBlockPos(), mainState);
+					ItemStack pick = LPBlocks.pipe.get().getCloneItemStack(level, mainPipe.getBlockPos(), mainState, includeData);
 					if (!pick.isEmpty()) {
 						return pick;
 					}
 				}
 			}
 		}
-		return super.getCloneItemStack(level, pos, state);
+		return super.getCloneItemStack(level, pos, state, includeData);
 	}
 
 	@Nullable
@@ -155,8 +155,8 @@ public class LogisticsBlockGenericSubMultiBlock extends Block implements EntityB
 	}
 
 	@Override
-	public void neighborChanged(@Nonnull BlockState state, @Nonnull Level world, @Nonnull BlockPos pos, @Nonnull Block block, @Nonnull BlockPos fromPos, boolean isMoving) {
-		super.neighborChanged(state, world, pos, block, fromPos, isMoving);
+	public void neighborChanged(@Nonnull BlockState state, @Nonnull Level world, @Nonnull BlockPos pos, @Nonnull Block block, @javax.annotation.Nullable net.minecraft.world.level.redstone.Orientation orientation, boolean isMoving) {
+		super.neighborChanged(state, world, pos, block, orientation, isMoving);
 		BlockEntity tile = world.getBlockEntity(pos);
 		if (tile instanceof LogisticsTileGenericSubMultiBlock) {
 			((LogisticsTileGenericSubMultiBlock) tile).scheduleNeighborChange();
