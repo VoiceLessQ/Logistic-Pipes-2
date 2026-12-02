@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/) where practical.
 
+## [Unreleased]
+
+### Fixed
+- Server crash when a fluid extractor or insertion pipe was on a network with a basic fluid pipe.
+
 ## [0.1.0] - 2026-12-02
 
 For Minecraft 1.21.1. One Universal jar for NeoForge, Forge and Fabric; has

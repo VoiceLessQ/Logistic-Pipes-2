@@ -268,6 +268,11 @@ public class ForgeGameTests {
 	}
 
 	@GameTest(template = "logisticspipes:station", timeoutTicks = 1200)
+	public static void fluidExtractorFeedsSink(GameTestHelper helper) {
+		SharedGameTests.fluidExtractorFeedsSink(helper, ForgeTestTanks.INSTANCE);
+	}
+
+	@GameTest(template = "logisticspipes:station", timeoutTicks = 1200)
 	public static void fluidSupplierFillsTank(GameTestHelper helper) {
 		SharedGameTests.fluidSupplierFillsTank(helper, ForgeTestTanks.INSTANCE);
 	}

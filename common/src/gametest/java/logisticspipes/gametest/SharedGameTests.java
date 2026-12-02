@@ -946,6 +946,18 @@ public final class SharedGameTests {
 				"setblock ~3 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_supplier_mk2\",amount:" + amount + ",items:[{index:0,id:\"minecraft:water_bucket\",count:1}]}");
 	}
 
+	public static List<String> fluidTransfer() {
+		return List.of(
+				"setblock ~ ~ ~2 enchanting_table",
+				"setblock ~ ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_extractor\"}",
+				"setblock ~ ~ ~4 logisticspipes:power_junction",
+				"setblock ~ ~ ~5 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~3 " + TRANSPORT,
+				"setblock ~2 ~ ~3 " + TRANSPORT,
+				"setblock ~3 ~ ~2 enchanting_table",
+				"setblock ~3 ~ ~3 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_fluid_basic\",sinkInvitems:[{index:0,id:\"minecraft:water_bucket\",count:1}]}");
+	}
+
 	public static void buildStation(GameTestHelper helper, List<String> commands) {
 		ServerLevel level = helper.getLevel();
 		CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPermission(4).withSuppressedOutput()
@@ -1361,6 +1373,19 @@ public final class SharedGameTests {
 			int left = tanks.water(helper, source);
 			int stocked = tanks.water(helper, target);
 			helper.assertTrue(stocked == 1000 && left == 500, "target has " + stocked + " mB, source has " + left + " mB, expected 1000 and 500");
+		});
+	}
+
+	public static void fluidExtractorFeedsSink(GameTestHelper helper, TestTanks tanks) {
+		buildStation(helper, fluidTransfer());
+		BlockPos source = new BlockPos(0, 1, 1);
+		BlockPos target = new BlockPos(3, 1, 1);
+		tanks.fillWater(helper, target, 0);
+		tanks.fillWater(helper, source, 1500);
+		helper.succeedWhen(() -> {
+			int left = tanks.water(helper, source);
+			int moved = tanks.water(helper, target);
+			helper.assertTrue(moved == 1500 && left == 0, "target has " + moved + " mB, source has " + left + " mB, expected 1500 and 0");
 		});
 	}
 

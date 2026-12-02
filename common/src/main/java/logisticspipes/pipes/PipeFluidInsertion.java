@@ -50,11 +50,13 @@ public class PipeFluidInsertion extends FluidRoutedPipe {
 		}
 		PipeFluidTransportLogistics transport = (PipeFluidTransportLogistics) this.transport;
 		for (Direction dir : Direction.values()) {
-			// an empty tank still runs the timers and asks for a reply with null, as before
 			FluidIdentifierStack stack = transport.sideTanks[dir.ordinal()].getFluid();
-			stack = stack == null ? null : stack.copy();
+			if (stack == null || stack.isEmpty()) {
+				continue;
+			}
+			stack = stack.copy();
 
-			if (nextSendMax[dir.ordinal()] > 0 && (stack == null ? 0 : stack.getAmount()) < transport.sideTanks[dir.ordinal()].getCapacity()) {
+			if (nextSendMax[dir.ordinal()] > 0 && stack.getAmount() < transport.sideTanks[dir.ordinal()].getCapacity()) {
 				nextSendMax[dir.ordinal()]--;
 				continue;
 			}

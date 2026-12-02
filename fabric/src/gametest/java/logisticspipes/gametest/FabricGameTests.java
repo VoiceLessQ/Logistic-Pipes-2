@@ -171,6 +171,11 @@ public class FabricGameTests {
 	}
 
 	@GameTest(template = STATION, timeoutTicks = 1200)
+	public void fluidExtractorFeedsSink(GameTestHelper helper) {
+		SharedGameTests.fluidExtractorFeedsSink(helper, FabricTestTanks.INSTANCE);
+	}
+
+	@GameTest(template = STATION, timeoutTicks = 1200)
 	public void fluidSupplierFillsTank(GameTestHelper helper) {
 		SharedGameTests.fluidSupplierFillsTank(helper, FabricTestTanks.INSTANCE);
 	}
