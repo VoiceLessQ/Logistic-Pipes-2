@@ -224,8 +224,8 @@ dependencies {
     additionalRuntimeClasspath 'org.snakeyaml:snakeyaml-engine:2.3'
 
     // JEI API for compile; runtime JEI is optional.
-    compileOnly "mezz.jei:jei-1.21.1-common-api:19.21.1.312"
-    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.21.1.312"
+    compileOnly "mezz.jei:jei-1.21.4-common-api:20.0.0.4"
+    compileOnly "mezz.jei:jei-1.21.4-neoforge-api:20.0.0.4"
 
     // AE2 API for the ME interface handler; runtime AE2 is optional.
     compileOnly("org.appliedenergistics:appliedenergistics2:19.2.18:api") {
@@ -242,9 +242,9 @@ dependencies {
     }
 
     // CC: Tweaked API for the computer peripheral; runtime CC: Tweaked is optional.
-    compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:1.120.2") { transitive = false }
-    compileOnly("cc.tweaked:cc-tweaked-1.21.1-common-api:1.120.2") { transitive = false }
-    compileOnly("cc.tweaked:cc-tweaked-1.21.1-forge-api:1.120.2") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.4-core-api:1.115.1") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.4-common-api:1.115.1") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-1.21.4-forge-api:1.115.1") { transitive = false }
 
     // EnderStorage: the slot finder opens ender chests through their tile; runtime mod is optional.
     compileOnly("io.codechicken:EnderStorage:1.21.1-2.13.0.191") { transitive = false }
