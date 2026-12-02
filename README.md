@@ -16,13 +16,13 @@ One universal jar runs on all three loaders for Minecraft 1.21.1. Drop the same 
 | Forge | 52.x | [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge) 5.x |
 | Fabric | Loader 0.16+ | [Fabric API](https://modrinth.com/mod/fabric-api) and [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) 1.13.12+ |
 
-Client and server must both use the universal jar. For Minecraft 1.20.1 (Forge and NeoForge 47.x) use the 0.0.5 release from the `1.20.1` branch; that line gets no further updates.
+Client and server must both use the universal jar. For Minecraft 1.20.1 (Forge and NeoForge 47.x) use the 0.0.6 release from the `1.20.1` branch; that line only gets crash fixes.
 
 ## What is Logistic Pipes
 
 A logistics mod that lets you build pipe networks capable of requesting items on demand, automatically sorting inventory, and triggering crafting chains. Pipes connect to any inventory and route items intelligently based on your configured rules — no constant item flow, no lost items, just point-to-point delivery driven by what you ask for.
 
-<!-- TODO: add a screenshot or short GIF of a network in action -->
+![Storage hall: sorted chests, a request table, crafting pipes and a furnace on one pipe line](docs/storage-hall.jpg)
 
 ## Status
 
