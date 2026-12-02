@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.resources.IoSupplier;
 
@@ -101,12 +101,12 @@ public class LPRecipePack implements PackResources {
 	@SuppressWarnings("unchecked")
 	@Nullable
 	@Override
-	public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) {
+	public <T> T getMetadataSection(MetadataSectionType<T> deserializer) {
 		if (deserializer == PackMetadataSection.TYPE) {
-			// Pack format 48 = 1.21.1 data packs
+			// Pack format 61 = 1.21.4 data packs
 			return (T) new PackMetadataSection(
 					Component.literal("LogisticsPipes virtual recipes"),
-					48,
+					61,
 					java.util.Optional.empty());
 		}
 		return null;

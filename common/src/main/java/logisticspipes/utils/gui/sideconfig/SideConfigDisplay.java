@@ -183,7 +183,7 @@ public abstract class SideConfigDisplay {
 			if (shape.isEmpty()) continue;
 			net.minecraft.world.phys.AABB box = shape.bounds().move(pos);
 			box.clip(worldStart, worldEnd).ifPresent(pt -> {
-				Direction face = Direction.getNearest(
+				Direction face = Direction.getApproximateNearest(
 					(float)(pt.x - (pos.getX() + 0.5)),
 					(float)(pt.y - (pos.getY() + 0.5)),
 					(float)(pt.z - (pos.getZ() + 0.5)));
@@ -275,7 +275,6 @@ public abstract class SideConfigDisplay {
 		// Restore modelview stack pushed in applyCamera
 		org.joml.Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
 		modelViewStack.popMatrix();
-		RenderSystem.applyModelViewMatrix();
 		// Restore projection matrix backed up in applyCamera
 		RenderSystem.restoreProjectionMatrix();
 		// Restore full-screen viewport
@@ -298,7 +297,7 @@ public abstract class SideConfigDisplay {
 			}
 			bufferSource.endBatch();
 			// LP1 never let a neighbour hide the pipe; block entities have no additive pass, so drop their depth.
-			com.mojang.blaze3d.platform.GlStateManager._clear(0x00000100 /* GL_DEPTH_BUFFER_BIT */, Minecraft.ON_OSX);
+			com.mojang.blaze3d.platform.GlStateManager._clear(0x00000100 /* GL_DEPTH_BUFFER_BIT */);
 		}
 		for (DoubleCoordinates coord : configurables) {
 			renderBlockAt(coord, blockRenderer, bufferSource, poseStack, false);
@@ -380,7 +379,7 @@ public abstract class SideConfigDisplay {
 		RenderSystem.viewport(vp.x, vp.y, vp.width, vp.height);
 		// Clear the depth buffer so blocks render over the GUI background
 		com.mojang.blaze3d.platform.GlStateManager._clearDepth(1.0);
-		com.mojang.blaze3d.platform.GlStateManager._clear(0x00000100 /* GL_DEPTH_BUFFER_BIT */, Minecraft.ON_OSX);
+		com.mojang.blaze3d.platform.GlStateManager._clear(0x00000100 /* GL_DEPTH_BUFFER_BIT */);
 		// Swap in custom perspective projection matrix
 		RenderSystem.backupProjectionMatrix();
 		RenderSystem.setProjectionMatrix(toJoml(camera.getProjectionMatrix()), VertexSorting.DISTANCE_TO_ORIGIN);
@@ -388,7 +387,6 @@ public abstract class SideConfigDisplay {
 		org.joml.Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
 		modelViewStack.pushMatrix();
 		modelViewStack.set(toJoml(camera.getViewMatrix()));
-		RenderSystem.applyModelViewMatrix();
 	}
 
 	/** Convert our row-major Matrix4d to a JOML column-major Matrix4f for RenderSystem. */

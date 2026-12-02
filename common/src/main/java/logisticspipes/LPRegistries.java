@@ -140,20 +140,6 @@ public final class LPRegistries {
 	public static final Registrar<RecipeSerializer<?>> RECIPE_SERIALIZERS =
 			RegistryPlatform.INSTANCE.create(Registries.RECIPE_SERIALIZER);
 
-	public static final Registrar<net.minecraft.world.item.ArmorMaterial> ARMOR_MATERIALS =
-			RegistryPlatform.INSTANCE.create(Registries.ARMOR_MATERIAL);
-
-	/** LP1 HUD glasses: no armour points, not dyeable (leather tinted the texture brown). */
-	public static final RegistryEntry<net.minecraft.world.item.ArmorMaterial, net.minecraft.world.item.ArmorMaterial> HUD_ARMOR_MATERIAL =
-			ARMOR_MATERIALS.register("hud", () -> new net.minecraft.world.item.ArmorMaterial(
-					java.util.Map.of(net.minecraft.world.item.ArmorItem.Type.HELMET, 0),
-					0,
-					net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER,
-					() -> net.minecraft.world.item.crafting.Ingredient.EMPTY,
-					java.util.List.of(new net.minecraft.world.item.ArmorMaterial.Layer(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "hud"))),
-					0f,
-					0f));
-
 	public static final RegistryEntry<RecipeSerializer<?>, RecipeSerializer<logisticspipes.recipes.ShapelessResetRecipe>> RESET_RECIPE_SERIALIZER =
 			RECIPE_SERIALIZERS.register("reset", () -> logisticspipes.recipes.ShapelessResetRecipe.SERIALIZER);
 	public static final RegistryEntry<RecipeSerializer<?>, RecipeSerializer<logisticspipes.recipes.OrdererDyeRecipe>> ORDERER_DYE_RECIPE_SERIALIZER =
@@ -182,7 +168,7 @@ public final class LPRegistries {
 									if (reg.get() instanceof RemoteOrderer) {
 										for (int v = 1; v <= 16; v++) {
 											ItemStack coloured = new ItemStack(reg.get());
-											coloured.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(v));
+											coloured.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(java.util.List.of((float) v), java.util.List.of(), java.util.List.of(), java.util.List.of()));
 											output.accept(coloured);
 										}
 									}

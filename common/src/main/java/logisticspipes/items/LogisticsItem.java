@@ -62,13 +62,6 @@ public class LogisticsItem extends Item implements ILogisticsItem {
 		return 1;
 	}
 
-	@Nonnull
-	@Override
-	public String getDescriptionId(@Nonnull ItemStack stack) {
-		// getHasSubtypes() removed in 1.20.1 (damage-based subtypes no longer exist)
-		return super.getDescriptionId(stack);
-	}
-
 	/**
 	 * Adds all keys from the translation file in the format:
 	 * item.className.tip([0-9]*) Tips start from 1 and increment. Sparse rows

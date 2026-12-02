@@ -255,7 +255,7 @@ public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
 
 					if (r.matches(crafter.asCraftInput(), getWorld()) && FuzzyUtil.INSTANCE
 							.fuzzyMatches(FuzzyUtil.INSTANCE.getter(outputFuzzy()), outStack.getItem(),
-									ItemIdentifier.get(r.getResultItem(getWorld().registryAccess())))) {
+									ItemIdentifier.get(((Recipe<net.minecraft.world.item.crafting.CraftingInput>) r).assemble(crafter.asCraftInput(), getWorld().registryAccess())))) {
 						recipe = r;
 						break;
 					}
@@ -305,7 +305,7 @@ public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
 		result = result.copy();
 		result.onCraftedBy(getWorld(), fake, result.getCount());
 		// LP1 SlotCrafting.onTake: consume one per slot, keep container items (buckets).
-		net.minecraft.core.NonNullList<ItemStack> remaining = recipe.getRemainingItems(crafter.asCraftInput());
+		net.minecraft.core.NonNullList<ItemStack> remaining = ((net.minecraft.world.item.crafting.CraftingRecipe) recipe).getRemainingItems(crafter.asCraftInput());
 		for (int i = 0; i < 9; i++) {
 			ItemStack slotStack = crafter.getItem(i);
 			if (!slotStack.isEmpty()) {

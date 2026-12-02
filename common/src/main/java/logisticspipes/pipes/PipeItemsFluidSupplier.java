@@ -120,9 +120,9 @@ public class PipeItemsFluidSupplier extends CoreRoutedPipe implements IRequestIt
 			util.fill(liquidId, true);
 			idStack.lowerStackSize(1);
 			Item item = idStack.getItem().item;
-			if (item.hasCraftingRemainingItem()) {
-				Item containerItem = Objects.requireNonNull(item.getCraftingRemainingItem());
-				transport.sendItem(new ItemStack(containerItem, 1));
+			ItemStack remainder = item.getCraftingRemainder();
+			if (!remainder.isEmpty()) {
+				transport.sendItem(remainder);
 			}
 		}
 	}

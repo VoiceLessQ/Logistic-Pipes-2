@@ -160,7 +160,7 @@ public class RenderTickHandler {
 		double gz = pos.getZ() + (orientation != null ? orientation.getOffset().getZInt() : 0);
 		poseStack.translate(gx - cam.x + 0.001, gy - cam.y + 0.001, gz - cam.z + 0.001);
 
-		VertexConsumer ghostBuffer = bufferSource.getBuffer(RenderType.entityTranslucentCull(GHOST_PIPE_TEXTURE));
+		VertexConsumer ghostBuffer = bufferSource.getBuffer(RenderType.itemEntityTranslucentCull(GHOST_PIPE_TEXTURE));
 		LPRenderStateImpl renderState = (LPRenderStateImpl) SimpleServiceLocator.cclProxy.getRenderState();
 		renderState.reset();
 		renderState.bind(ghostBuffer, poseStack.last().pose(), poseStack.last().normal(), packedLight, OverlayTexture.NO_OVERLAY);

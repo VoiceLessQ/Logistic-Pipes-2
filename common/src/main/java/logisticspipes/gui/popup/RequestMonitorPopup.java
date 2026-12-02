@@ -212,18 +212,17 @@ public class RequestMonitorPopup extends SubGuiScreen {
 
 		int oldGuiLeft = guiLeft, oldGuiTop = guiTop, oldXSize = xSize, oldYSize = ySize;
 		GuiGraphics oldStored = getGuiGraphics();
-		com.mojang.blaze3d.pipeline.TextureTarget target = new com.mojang.blaze3d.pipeline.TextureTarget(imgWidth, imgHeight, true, Minecraft.ON_OSX);
+		com.mojang.blaze3d.pipeline.TextureTarget target = new com.mojang.blaze3d.pipeline.TextureTarget(imgWidth, imgHeight, true);
 		org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
 		try {
 			target.setClearColor(0.15F, 0.15F, 0.15F, 1.0F);
-			target.clear(Minecraft.ON_OSX);
+			target.clear();
 			target.bindWrite(true);
 			RenderSystem.setProjectionMatrix(new org.joml.Matrix4f().setOrtho(0.0F, imgWidth, imgHeight, 0.0F, 1000.0F, 21000.0F),
 					com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
 			modelView.pushMatrix();
 			modelView.identity();
 			modelView.translate(0.0F, 0.0F, -11000.0F);
-			RenderSystem.applyModelViewMatrix();
 
 			GuiGraphics gg = new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource());
 			storedGuiGraphics = gg;
@@ -261,7 +260,6 @@ public class RequestMonitorPopup extends SubGuiScreen {
 			storedGuiGraphics = oldStored;
 			SimpleGraphics.guiGraphics = oldStored;
 			modelView.popMatrix();
-			RenderSystem.applyModelViewMatrix();
 			target.destroyBuffers();
 			Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
 		}

@@ -3,24 +3,33 @@ package logisticspipes.items;
 import javax.annotation.Nonnull;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
 
+import logisticspipes.LPConstants;
 import logisticspipes.api.IHUDArmor;
 import logisticspipes.interfaces.ILogisticsItem;
 import logisticspipes.proxy.MainProxy;
 
-public class ItemHUDArmor extends ArmorItem implements IHUDArmor, ILogisticsItem {
+public class ItemHUDArmor extends Item implements IHUDArmor, ILogisticsItem {
+
+	public static final ResourceKey<EquipmentAsset> HUD_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID,
+			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "hud"));
 
 	public ItemHUDArmor() {
-		super(logisticspipes.LPRegistries.HUD_ARMOR_MATERIAL.holder(), ArmorItem.Type.HELMET, new Properties());
-	}
-
-	public net.minecraft.resources.ResourceLocation getArmorTexture(@Nonnull ItemStack stack, net.minecraft.world.entity.Entity entity, net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
-		return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(logisticspipes.LPConstants.LP_MOD_ID, "textures/armor/logisticshud_1.png");
+		super(new Properties().stacksTo(1).component(DataComponents.EQUIPPABLE,
+				Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setAsset(HUD_ASSET).build()));
 	}
 
 	@Nonnull

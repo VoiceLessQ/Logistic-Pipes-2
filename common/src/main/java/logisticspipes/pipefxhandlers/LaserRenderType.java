@@ -1,33 +1,35 @@
 package logisticspipes.pipefxhandlers;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.TriState;
 
-/** Untextured colour quads for the power lasers; the particle engine owns begin/end. */
-final class LaserRenderType implements ParticleRenderType {
+final class LaserRenderType extends RenderType {
 
-	static final ParticleRenderType INSTANCE = new LaserRenderType();
+	static final ParticleRenderType INSTANCE = new ParticleRenderType("LOGISTICS_LASER",
+			create("logisticspipes_laser", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+					CompositeState.builder()
+							.setShaderState(POSITION_COLOR_SHADER)
+							.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+							.setWriteMaskState(COLOR_WRITE)
+							.createCompositeState(false)));
 
-	private LaserRenderType() {}
-
-	@Override
-	public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.depthMask(false);
-		RenderSystem.setShader(GameRenderer::getPositionColorShader);
-		return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+	static ParticleRenderType sparkle(ResourceLocation texture) {
+		return new ParticleRenderType("LOGISTICS_SPARKLE",
+				create("logisticspipes_sparkle", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+						CompositeState.builder()
+								.setShaderState(POSITION_TEXTURE_COLOR_SHADER)
+								.setTextureState(new TextureStateShard(texture, TriState.FALSE, false))
+								.setTransparencyState(LIGHTNING_TRANSPARENCY)
+								.setWriteMaskState(COLOR_WRITE)
+								.createCompositeState(false)));
 	}
 
-	@Override
-	public String toString() {
-		return "LOGISTICS_LASER";
+	private LaserRenderType() {
+		super("", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 0, false, false, () -> {}, () -> {});
 	}
 }

@@ -9,7 +9,6 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 
 import logisticspipes.platform.RecipePlatform;
@@ -21,7 +20,7 @@ import logisticspipes.items.RemoteOrderer;
  */
 public class OrdererDyeRecipe extends CustomRecipe {
 
-	public static final RecipeSerializer<OrdererDyeRecipe> SERIALIZER = new SimpleCraftingRecipeSerializer<>(OrdererDyeRecipe::new);
+	public static final RecipeSerializer<OrdererDyeRecipe> SERIALIZER = new CustomRecipe.Serializer<>(OrdererDyeRecipe::new);
 
 	public OrdererDyeRecipe(CraftingBookCategory category) {
 		super(category);
@@ -55,17 +54,12 @@ public class OrdererDyeRecipe extends CustomRecipe {
 		}
 		if (orderer.isEmpty() || color == null) return ItemStack.EMPTY;
 		ItemStack result = orderer.copyWithCount(1);
-		result.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(variantFor(color)));
+		result.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(java.util.List.of((float) variantFor(color)), java.util.List.of(), java.util.List.of(), java.util.List.of()));
 		return result;
 	}
 
 	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return width * height >= 2;
-	}
-
-	@Override
-	public RecipeSerializer<?> getSerializer() {
+	public RecipeSerializer<? extends CustomRecipe> getSerializer() {
 		return SERIALIZER;
 	}
 }

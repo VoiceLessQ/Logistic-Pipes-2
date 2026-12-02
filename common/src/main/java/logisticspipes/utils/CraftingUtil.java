@@ -17,14 +17,15 @@ public class CraftingUtil {
     /** Uses the level's recipe manager so remote clients see the synced recipes too. */
     public static Collection<Recipe<?>> getRecipeList(@Nullable Level level) {
         RecipeManager manager;
-        if (level != null) {
-            manager = level.getRecipeManager();
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            manager = serverLevel.recipeAccess();
         } else {
             MinecraftServer server = PlatformHelper.INSTANCE.currentServer();
             if (server == null) return Collections.emptyList();
             manager = server.getRecipeManager();
         }
-        return manager.getAllRecipesFor(RecipeType.CRAFTING).stream()
+        return manager.getRecipes().stream()
+                .filter(holder -> holder.value().getType() == RecipeType.CRAFTING)
                 .map(holder -> (Recipe<?>) holder.value())
                 .collect(java.util.stream.Collectors.toList());
     }

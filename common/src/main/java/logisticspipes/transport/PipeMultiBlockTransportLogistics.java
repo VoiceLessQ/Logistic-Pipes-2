@@ -4,7 +4,6 @@ import java.util.List;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.Explosion;
 
 import logisticspipes.pipes.basic.CoreMultiBlockPipe;
 import logisticspipes.pipes.basic.CoreUnroutedPipe;
@@ -110,8 +109,6 @@ public class PipeMultiBlockTransportLogistics extends PipeTransportLogistics {
 				return;
 			}
 		}
-		Explosion explosion = new Explosion(this.getWorld(), null, this.getPipe().getX(), this.getPipe().getY(), this.getPipe().getZ(), 4.0F, false, net.minecraft.world.level.Explosion.BlockInteraction.DESTROY);
-		explosion.finalizeExplosion(true);
 	}
 
 	@Override
@@ -129,8 +126,11 @@ public class PipeMultiBlockTransportLogistics extends PipeTransportLogistics {
 				return;
 			}
 		}
-		Explosion explosion = new Explosion(this.getWorld(), null, this.getPipe().getX(), this.getPipe().getY(), this.getPipe().getZ(), 4.0F, false, net.minecraft.world.level.Explosion.BlockInteraction.DESTROY);
-		explosion.finalizeExplosion(true);
+		net.minecraft.world.level.Level world = this.getWorld();
+		double x = this.getPipe().getX(), y = this.getPipe().getY(), z = this.getPipe().getZ();
+		world.playLocalSound(x, y, z, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.BLOCKS, 4.0F,
+				(1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F, false);
+		world.addParticle(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1.0, 0.0, 0.0);
 	}
 
 	@Override

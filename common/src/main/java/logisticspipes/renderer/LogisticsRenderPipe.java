@@ -63,7 +63,7 @@ public class LogisticsRenderPipe implements BlockEntityRenderer<LogisticsTileGen
 	private final net.minecraft.client.model.geom.ModelPart signBoard;
 
 	public LogisticsRenderPipe(BlockEntityRendererProvider.Context context) {
-		signBoard = context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.createSignModelName(net.minecraft.world.level.block.state.properties.WoodType.OAK)).getChild("sign");
+		signBoard = context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.createStandingSignModelName(net.minecraft.world.level.block.state.properties.WoodType.OAK)).getChild("sign");
 	}
 
 	@Override

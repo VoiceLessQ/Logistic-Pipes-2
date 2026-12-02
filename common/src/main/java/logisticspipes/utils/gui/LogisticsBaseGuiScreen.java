@@ -168,7 +168,7 @@ public abstract class LogisticsBaseGuiScreen extends AbstractContainerScreen imp
 			super.render(guiGraphics, 0, 0, partialTicks);
 			// commit the host's batched text and items, then clear depth so overlay and popup draw over all of it
 			guiGraphics.flush();
-			com.mojang.blaze3d.systems.RenderSystem.clear(com.mojang.blaze3d.platform.GlConst.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+			com.mojang.blaze3d.systems.RenderSystem.clear(com.mojang.blaze3d.platform.GlConst.GL_DEPTH_BUFFER_BIT);
 			// super.renderBackground would also redraw this screen's renderBg over its buttons
 			if (!subGui.hasSubGui()) {
 				renderTransparentBackground(guiGraphics);

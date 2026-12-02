@@ -49,7 +49,7 @@ public class EntityModelFX extends Particle {
 		poseStack.translate(dx, dy, dz);
 
 		MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-		RenderType renderType = RenderType.entityTranslucentCull(texture);
+		RenderType renderType = RenderType.itemEntityTranslucentCull(texture);
 		VertexConsumer buffer = bufferSource.getBuffer(renderType);
 
 		BlockPos blockPos = new BlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
