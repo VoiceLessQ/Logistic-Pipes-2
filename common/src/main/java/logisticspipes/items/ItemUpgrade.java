@@ -67,7 +67,7 @@ public class ItemUpgrade extends LogisticsItem {
 	@Nonnull
 	public static Item getAndCheckUpgrade(ResourceLocation resource) {
 		Objects.requireNonNull(resource, "Resource for upgrade is null. Was the upgrade registered?");
-		return Objects.requireNonNull(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(resource), "Upgrade " + resource.toString() + " not found in Item registry");
+		return Objects.requireNonNull(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(resource), "Upgrade " + resource.toString() + " not found in Item registry");
 	}
 
 	public IPipeUpgrade getUpgradeForItem(@Nonnull ItemStack itemStack, IPipeUpgrade currentUpgrade) {

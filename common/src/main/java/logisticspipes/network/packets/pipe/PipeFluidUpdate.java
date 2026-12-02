@@ -38,7 +38,7 @@ public class PipeFluidUpdate extends CoordinatesPacket {
 		bits = input.readBitSet();
 		for (int i = 0; i < renderCache.length; i++) {
 			if (bits.get(i)) {
-				net.minecraft.world.level.material.Fluid fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.get(ResourceLocation.tryParse(input.readUTF()));
+				net.minecraft.world.level.material.Fluid fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(ResourceLocation.tryParse(input.readUTF()));
 				int amount = input.readInt();
 				// wire shape: id, amount, custom data only; other components never went over
 				renderCache[i] = new FluidIdentifierStack(FluidIdentifier.get(fluid, input.readCompoundTag(), null), amount);

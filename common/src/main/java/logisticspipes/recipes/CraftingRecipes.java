@@ -18,7 +18,7 @@ public class CraftingRecipes implements IRecipeProvider {
 
 	private void registerResetRecipes() {
 		for (ResourceLocation moduleResource : LPItems.modules.values()) {
-			final Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(moduleResource);
+			final Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(moduleResource);
 			if (item instanceof ItemModule) {
 				LogisticsModule module = ((ItemModule) item).getModuleForItem(new ItemStack(item), null, null, null);
 				if (module == null) continue;

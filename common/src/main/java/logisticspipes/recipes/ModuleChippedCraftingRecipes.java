@@ -54,13 +54,13 @@ public class ModuleChippedCraftingRecipes extends CraftingPartRecipes {
 
 	private void registerModuleRecipe(CraftingParts parts, RecipeType type, ResourceLocation recipeCategory, @Nonnull String moduleName, @Nullable String baseModuleName) {
 		final ResourceLocation moduleResource = LPItems.modules.get(moduleName);
-		Item module = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(moduleResource);
+		Item module = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(moduleResource);
 		if (module == null) return;
 		Item baseModule;
 		if (baseModuleName == null) {
 			baseModule = LPItems.blankModule.get();
 		} else {
-			baseModule = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(LPItems.modules.get(baseModuleName));
+			baseModule = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(LPItems.modules.get(baseModuleName));
 		}
 		if (baseModule == null) return;
 

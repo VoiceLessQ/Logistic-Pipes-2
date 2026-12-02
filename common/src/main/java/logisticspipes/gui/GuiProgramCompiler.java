@@ -109,7 +109,7 @@ public class GuiProgramCompiler extends LogisticsBaseGuiScreen {
 				ListTag list = compiler.getListTagForKey("compilerCategories");
 				ResourceLocation sel = getProgramListForSelectionIndex(list).get(index);
 
-				Item selItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(sel);
+				Item selItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(sel);
 				if (selItem != null) {
 					return TextUtil.translate(selItem.getDescriptionId());
 				}
@@ -268,7 +268,7 @@ public class GuiProgramCompiler extends LogisticsBaseGuiScreen {
 				nbtBase -> LogisticsProgramCompilerTileEntity.programByCategory.get(ResourceLocation.parse(((StringTag) nbtBase).getAsString()))
 						.stream())
 				.filter(it -> TextUtil.translate(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(it).getDescriptionId()).toLowerCase().contains(search.getText().toLowerCase()))
-				.sorted(Comparator.<ResourceLocation, Integer>comparing(o -> getSortingClass(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(o)))
+				.sorted(Comparator.<ResourceLocation, Integer>comparing(o -> getSortingClass(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(o)))
 						.<String>thenComparing(o -> TextUtil.translate(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(o).getDescriptionId()).toLowerCase())
 				)
 				.collect(Collectors.toList());

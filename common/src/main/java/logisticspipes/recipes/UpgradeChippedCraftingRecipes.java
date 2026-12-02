@@ -49,7 +49,7 @@ public class UpgradeChippedCraftingRecipes extends CraftingPartRecipes {
 	private void registerUpgradeRecipe(CraftingParts parts, RecipeType type, ResourceLocation recipeCategory, String upgradeName, int amount) {
 		ResourceLocation upgradeResource = LPItems.upgrades.get(upgradeName);
 		if (upgradeResource == null) return;
-		Item upgrade = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(upgradeResource);
+		Item upgrade = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(upgradeResource);
 		if (upgrade == null) return;
 
 		Ingredient programmer = programmerIngredient(upgradeResource.toString());

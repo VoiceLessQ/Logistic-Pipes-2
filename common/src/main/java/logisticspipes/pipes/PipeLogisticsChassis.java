@@ -227,7 +227,7 @@ public abstract class PipeLogisticsChassis extends CoreRoutedPipe
 				moduleStack = idStack.getItem().makeNormalStack(1);
 			} else {
 				ResourceLocation resourceLocation = LPItems.modules.get(module.getLPName());
-				Item item = BuiltInRegistries.ITEM.get(resourceLocation);
+				Item item = BuiltInRegistries.ITEM.getValue(resourceLocation);
 				if (item == null) return;
 				moduleStack = new ItemStack(item);
 			}

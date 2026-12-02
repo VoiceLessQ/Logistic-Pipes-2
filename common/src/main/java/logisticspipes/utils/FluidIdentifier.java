@@ -228,7 +228,7 @@ public class FluidIdentifier implements Comparable<FluidIdentifier>, ILPCCTypeHo
 	}
 
 	public Fluid getFluid() {
-		return net.minecraft.core.registries.BuiltInRegistries.FLUID.get(ResourceLocation.tryParse(fluidID));
+		return net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(ResourceLocation.tryParse(fluidID));
 	}
 
 	public boolean isEmptyFluid() {

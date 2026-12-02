@@ -354,27 +354,27 @@ public final class LPRegistries {
 	// these suppliers will compile. Stubs use placeholder suppliers for now.
 
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsPowerJunctionTileEntity>>     BE_POWER_JUNCTION    = BLOCK_ENTITIES.register("power_junction",
-			() -> BlockEntityType.Builder.of(LogisticsPowerJunctionTileEntity::new,    LPBlocks.powerJunction.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsPowerJunctionTileEntity::new, java.util.Set.of(LPBlocks.powerJunction.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsRFPowerProviderTileEntity>>   BE_POWER_PROVIDER_RF = BLOCK_ENTITIES.register("power_provider_rf",
-			() -> BlockEntityType.Builder.of(LogisticsRFPowerProviderTileEntity::new,  LPBlocks.powerProviderRF.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsRFPowerProviderTileEntity::new, java.util.Set.of(LPBlocks.powerProviderRF.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsIC2PowerProviderTileEntity>>  BE_POWER_PROVIDER_EU = BLOCK_ENTITIES.register("power_provider_ic2",
-			() -> BlockEntityType.Builder.of(LogisticsIC2PowerProviderTileEntity::new, LPBlocks.powerProviderEU.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsIC2PowerProviderTileEntity::new, java.util.Set.of(LPBlocks.powerProviderEU.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsSecurityTileEntity>>          BE_SECURITY_STATION  = BLOCK_ENTITIES.register("security_station",
-			() -> BlockEntityType.Builder.of(LogisticsSecurityTileEntity::new,         LPBlocks.securityStation.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsSecurityTileEntity::new, java.util.Set.of(LPBlocks.securityStation.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsCraftingTableTileEntity>>     BE_CRAFTING_TABLE    = BLOCK_ENTITIES.register("logistics_crafting_table",
-			() -> BlockEntityType.Builder.of(LogisticsCraftingTableTileEntity::new,    LPBlocks.crafter.get(), LPBlocks.crafterFuzzy.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsCraftingTableTileEntity::new, java.util.Set.of(LPBlocks.crafter.get(), LPBlocks.crafterFuzzy.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<logisticspipes.blocks.powertile.CreativePowerSourceTileEntity>> BE_CREATIVE_POWER_SOURCE = BLOCK_ENTITIES.register("creative_power_source",
-			() -> BlockEntityType.Builder.of(logisticspipes.blocks.powertile.CreativePowerSourceTileEntity::new, CREATIVE_POWER_SOURCE.get()).build(null));
+			() -> new BlockEntityType<>(logisticspipes.blocks.powertile.CreativePowerSourceTileEntity::new, java.util.Set.of(CREATIVE_POWER_SOURCE.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsTileGenericPipe>>             BE_PIPE              = BLOCK_ENTITIES.register("pipe",
-			() -> BlockEntityType.Builder.of(LogisticsTileGenericPipe::new,            LPBlocks.pipe.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsTileGenericPipe::new, java.util.Set.of(LPBlocks.pipe.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsTileGenericSubMultiBlock>>    BE_SUB_PIPE          = BLOCK_ENTITIES.register("sub_pipe",
-			() -> BlockEntityType.Builder.of(LogisticsTileGenericSubMultiBlock::new,   LPBlocks.subMultiblock.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsTileGenericSubMultiBlock::new, java.util.Set.of(LPBlocks.subMultiblock.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsStatisticsTileEntity>>        BE_STATISTICS_TABLE  = BLOCK_ENTITIES.register("statistics_table",
-			() -> BlockEntityType.Builder.of(LogisticsStatisticsTileEntity::new,       LPBlocks.statisticsTable.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsStatisticsTileEntity::new, java.util.Set.of(LPBlocks.statisticsTable.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsProgramCompilerTileEntity>>   BE_PROGRAM_COMPILER  = BLOCK_ENTITIES.register("program_compiler",
-			() -> BlockEntityType.Builder.of(LogisticsProgramCompilerTileEntity::new,  LPBlocks.programCompiler.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsProgramCompilerTileEntity::new, java.util.Set.of(LPBlocks.programCompiler.get())));
 	public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<LogisticsFrameTileEntity>>             BE_FRAME             = BLOCK_ENTITIES.register("frame",
-			() -> BlockEntityType.Builder.of(LogisticsFrameTileEntity::new,            LPBlocks.frame.get()).build(null));
+			() -> new BlockEntityType<>(LogisticsFrameTileEntity::new, java.util.Set.of(LPBlocks.frame.get())));
 
 	/** Loads this class so every entry is queued before the loader registers them. */
 	public static void init() {}
