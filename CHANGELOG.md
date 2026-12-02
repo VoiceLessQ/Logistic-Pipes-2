@@ -18,6 +18,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - Optional LP 0.9 beta recipes with the old crafted parts: `classicBetaRecipes`.
 
 ### Fixed
+- Server crash when a request ran before routing finished updating.
 - HUD glasses panels: see-through, black text, LP1 size and position.
 - Request monitor shows requests again, with working zoom.
 - Search and text fields in LP screens are visible.
