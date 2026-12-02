@@ -241,6 +241,7 @@ public final class LPClientChecks {
 					Screenshot.grab(mc.gameDirectory, "lpcheck_crafting_mk3_gui.png", mc.getMainRenderTarget(),
 							msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting mk3 gui screenshot: {}", msg.getString()));
 					closeScreen(mc);
+					checkChassisUpgradeGui(mc);
 					startGridCheck(mc);
 				}
 				case SETTLE_TICKS + 480 -> openRequestTable(mc);
@@ -1318,6 +1319,25 @@ public final class LPClientChecks {
 		if (mc.level.getBlockEntity(tubeBase.offset(5, 0, -2)) instanceof LogisticsTileGenericPipe tile
 				&& tile.pipe instanceof logisticspipes.pipes.PipeItemsCraftingLogisticsMk3 pipe) {
 			mc.setScreen(new logisticspipes.gui.GuiCraftingPipe(mc.player, pipe.getLogisticsModule(), false, 0, new int[0], false, false, 0, false));
+		}
+	}
+
+	private static void checkChassisUpgradeGui(Minecraft mc) {
+		if (!(mc.level.getBlockEntity(requestBase.offset(0, 0, 1)) instanceof LogisticsTileGenericPipe tile)
+				|| !(tile.pipe instanceof logisticspipes.pipes.PipeLogisticsChassis chassis)) {
+			result("chassis.upgradeGui", false, "no chassis at the request station");
+			return;
+		}
+		try {
+			var gui = new logisticspipes.gui.GuiChassisPipe(mc.player, chassis, true);
+			gui.init(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+			Field f = logisticspipes.gui.GuiChassisPipe.class.getDeclaredField("upgradeSlots");
+			f.setAccessible(true);
+			var slots = (net.minecraft.world.inventory.Slot[]) f.get(gui);
+			long buttons = gui.children().stream().filter(c -> c instanceof logisticspipes.utils.gui.SmallGuiButton).count();
+			result("chassis.upgradeGui", slots[0] != null && slots[1] != null && buttons == 3, "slots=" + slots[0] + "," + slots[1] + " buttons=" + buttons);
+		} catch (Exception e) {
+			result("chassis.upgradeGui", false, "init threw " + e);
 		}
 	}
 

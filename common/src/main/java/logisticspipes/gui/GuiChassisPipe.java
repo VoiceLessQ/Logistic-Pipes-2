@@ -54,6 +54,12 @@ public class GuiChassisPipe extends LogisticsBaseGuiScreen {
 		_moduleInventory = chassis.getModuleInventory();
 		//_previousGui = previousGui;
 		this.hasUpgradeModuleUpgrade = hasUpgradeModuleUpgrade;
+		int upgradeSlot = 0;
+		for (Slot slot : menu.slots) {
+			if (slot instanceof logisticspipes.utils.gui.UpgradeSlot) {
+				upgradeSlots[upgradeSlot++] = slot;
+			}
+		}
 
 		int playerInventoryWidth = 162;
 		int playerInventoryHeight = 76;
@@ -89,7 +95,7 @@ public class GuiChassisPipe extends LogisticsBaseGuiScreen {
 		int top = height / 2 - imageHeight / 2;
 
 		moduleConfigButtons.clear();
-		upgradeConfig = new net.minecraft.client.gui.components.Button[chassisPipe.getChassisSize() * 2];
+		upgradeConfig = new net.minecraft.client.gui.components.AbstractButton[chassisPipe.getChassisSize() * 2];
 		for (int i = 0; i < chassisPipe.getChassisSize(); i++) {
 			final int slot = i;
 			SmallGuiButton cfgBtn = new SmallGuiButton(i, left + 5, top + 12 + 20 * i, 10, 10, "!");
