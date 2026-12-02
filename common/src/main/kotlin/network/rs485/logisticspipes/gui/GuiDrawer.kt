@@ -62,6 +62,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.resources.ResourceLocation
 import java.lang.Float.min
+import net.minecraft.client.renderer.RenderType
 
 // Rendering ported to 1.20.1 GuiGraphics via SimpleGraphics.guiGraphics (set by BaseGuiContainer.render()).
 
@@ -131,7 +132,7 @@ object GuiDrawer {
             hovered -> BUTTON_SPRITE_HOVER
             else -> BUTTON_SPRITE
         }
-        gg.blitSprite(sprite, rect.roundedLeft, rect.roundedTop, rect.roundedWidth, rect.roundedHeight)
+        gg.blitSprite(RenderType::guiTextured, sprite, rect.roundedLeft, rect.roundedTop, rect.roundedWidth, rect.roundedHeight)
     }
 
     fun drawGuideBookFrame(rect: IRectangle, slider: IRectangle) {

@@ -115,7 +115,7 @@ class FontWrapper(private val font: IFont, private val fontName: String) {
             // Draw the glyph into the texture, set bits white and opaque
             val img = image!!
             for (i in 0 until glyph.width * glyph.height) {
-                img.setPixelRGBA(currentWidth + i % glyph.width, currentHeight + i / glyph.width, if (glyph.bitmap[i]) -1 else 0)
+                img.setPixel(currentWidth + i % glyph.width, currentHeight + i / glyph.width, if (glyph.bitmap[i]) -1 else 0)
             }
             // After allocation
             currentWidth += glyph.width.powerOf2()

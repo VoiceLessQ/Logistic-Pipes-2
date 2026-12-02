@@ -163,7 +163,7 @@ class LPFontRenderer(private val fontName: String) {
         val italicsOffset = if (italics) glyph.height * tan(0.2181662f) else 0f
         // Add character quad to the atlas page's buffer
         val matrix = gg.pose().last().pose()
-        val buffer = gg.bufferSource().getBuffer(RenderType.text(texture))
+        val buffer = gg.bufferSource.getBuffer(RenderType.text(texture))
         buffer.putVertex(matrix, x0 + italicsOffset, y0, color, u0, v0)
         buffer.putVertex(matrix, x0, y1, color, u0, v1)
         buffer.putVertex(matrix, x1, y1, color, u1, v1)
@@ -273,7 +273,7 @@ class LPFontRenderer(private val fontName: String) {
     private fun putHorizontalLine(gg: GuiGraphics, x: Float, y: Float, width: Float, thickness: Float, color: Int, italics: Boolean) {
         val italicsOffset = if (italics) thickness else 0f
         val matrix = gg.pose().last().pose()
-        val buffer = gg.bufferSource().getBuffer(RenderType.gui())
+        val buffer = gg.bufferSource.getBuffer(RenderType.gui())
         buffer.putVertex(matrix, x, y, color)
         buffer.putVertex(matrix, x, y + thickness, color)
         buffer.putVertex(matrix, x + width + italicsOffset, y + thickness, color)

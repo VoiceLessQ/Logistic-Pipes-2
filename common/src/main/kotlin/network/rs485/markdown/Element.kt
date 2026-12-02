@@ -75,7 +75,7 @@ class ItemLink(translationKey: String) : Link() {
                         it.getOrElse(1) { "broken_item" }
                 )
             }
-            val item: Item? = BuiltInRegistries.ITEM.get(resourceLocation)
+            val item: Item? = BuiltInRegistries.ITEM.getValue(resourceLocation)
             if(item == null) {
                 LogisticsPipes.log.error("Item doesn't exist: $translationKey")
             }

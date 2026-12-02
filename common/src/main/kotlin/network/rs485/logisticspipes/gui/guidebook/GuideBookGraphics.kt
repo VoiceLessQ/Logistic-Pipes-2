@@ -42,6 +42,7 @@ import logisticspipes.LPConstants
 import network.rs485.logisticspipes.util.IRectangle
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.renderer.RenderType
 
 /**
  * Guide book texture-atlas drawing, ported from LP1's [GuiDrawer.drawGuiTexturedRect]/`putTexturedQuad`
@@ -72,23 +73,7 @@ internal object GuideBookGraphics {
         color: Int = -1,
         blend: Boolean = true,
     ) {
-        if (blend) RenderSystem.enableBlend()
-        setShaderColor(color)
-        guiGraphics.blit(
-            GUI_ATLAS,
-            dst.roundedLeft,
-            dst.roundedTop,
-            dst.roundedWidth,
-            dst.roundedHeight,
-            src.left,
-            src.top,
-            src.roundedWidth,
-            src.roundedHeight,
-            ATLAS_SIZE,
-            ATLAS_SIZE,
-        )
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
-        if (blend) RenderSystem.disableBlend()
+        guiGraphics.blit(RenderType::guiTextured, GUI_ATLAS, dst.roundedLeft, dst.roundedTop, src.left, src.top, dst.roundedWidth, dst.roundedHeight, src.roundedWidth, src.roundedHeight, ATLAS_SIZE, ATLAS_SIZE, color)
     }
 
     /**
@@ -114,11 +99,11 @@ internal object GuideBookGraphics {
         val railWidth = slider.roundedWidth
         val railHeight = slider.roundedHeight
         // Top cap (1px), stretched horizontally.
-        guiGraphics.blit(GUI_ATLAS, railLeft, railTop, railWidth, 1, 96f, 64f, 16, 1, ATLAS_SIZE, ATLAS_SIZE)
+        guiGraphics.blit(RenderType::guiTextured, GUI_ATLAS, railLeft, railTop, 96f, 64f, railWidth, 1, 16, 1, ATLAS_SIZE, ATLAS_SIZE)
         // Middle, stretched both ways.
-        guiGraphics.blit(GUI_ATLAS, railLeft, railTop + 1, railWidth, railHeight - 2, 96f, 65f, 16, 14, ATLAS_SIZE, ATLAS_SIZE)
+        guiGraphics.blit(RenderType::guiTextured, GUI_ATLAS, railLeft, railTop + 1, 96f, 65f, railWidth, railHeight - 2, 16, 14, ATLAS_SIZE, ATLAS_SIZE)
         // Bottom cap (1px), stretched horizontally.
-        guiGraphics.blit(GUI_ATLAS, railLeft, railTop + railHeight - 1, railWidth, 1, 96f, 79f, 16, 1, ATLAS_SIZE, ATLAS_SIZE)
+        guiGraphics.blit(RenderType::guiTextured, GUI_ATLAS, railLeft, railTop + railHeight - 1, 96f, 79f, railWidth, 1, 16, 1, ATLAS_SIZE, ATLAS_SIZE)
         RenderSystem.disableBlend()
     }
 
@@ -140,7 +125,7 @@ internal object GuideBookGraphics {
             val w = minOf(tile, right - x)
             while (y < bottom) {
                 val h = minOf(tile, bottom - y)
-                guiGraphics.blit(GUI_DARK_PATTERN, x, y, 0.0f, 0.0f, w, h, tile, tile)
+                guiGraphics.blit(RenderType::guiTextured, GUI_DARK_PATTERN, x, y, 0.0f, 0.0f, w, h, tile, tile)
                 y += tile
             }
             x += tile
@@ -157,30 +142,22 @@ internal object GuideBookGraphics {
         val uf = u.toFloat()
         val vf = v.toFloat()
         // corners
-        g.blit(GUI_ATLAS, x, y, b, b, uf, vf, b, b, ATLAS_SIZE, ATLAS_SIZE)
-        g.blit(GUI_ATLAS, x + w - b, y, b, b, uf + srcW - b, vf, b, b, ATLAS_SIZE, ATLAS_SIZE)
-        g.blit(GUI_ATLAS, x, y + h - b, b, b, uf, vf + srcH - b, b, b, ATLAS_SIZE, ATLAS_SIZE)
-        g.blit(GUI_ATLAS, x + w - b, y + h - b, b, b, uf + srcW - b, vf + srcH - b, b, b, ATLAS_SIZE, ATLAS_SIZE)
+        g.blit(RenderType::guiTextured, GUI_ATLAS, x, y, uf, vf, b, b, b, b, ATLAS_SIZE, ATLAS_SIZE)
+        g.blit(RenderType::guiTextured, GUI_ATLAS, x + w - b, y, uf + srcW - b, vf, b, b, b, b, ATLAS_SIZE, ATLAS_SIZE)
+        g.blit(RenderType::guiTextured, GUI_ATLAS, x, y + h - b, uf, vf + srcH - b, b, b, b, b, ATLAS_SIZE, ATLAS_SIZE)
+        g.blit(RenderType::guiTextured, GUI_ATLAS, x + w - b, y + h - b, uf + srcW - b, vf + srcH - b, b, b, b, b, ATLAS_SIZE, ATLAS_SIZE)
         if (cw > 0) {
             // top and bottom edges
-            g.blit(GUI_ATLAS, x + b, y, cw, b, uf + b, vf, scw, b, ATLAS_SIZE, ATLAS_SIZE)
-            g.blit(GUI_ATLAS, x + b, y + h - b, cw, b, uf + b, vf + srcH - b, scw, b, ATLAS_SIZE, ATLAS_SIZE)
+            g.blit(RenderType::guiTextured, GUI_ATLAS, x + b, y, uf + b, vf, cw, b, scw, b, ATLAS_SIZE, ATLAS_SIZE)
+            g.blit(RenderType::guiTextured, GUI_ATLAS, x + b, y + h - b, uf + b, vf + srcH - b, cw, b, scw, b, ATLAS_SIZE, ATLAS_SIZE)
         }
         if (ch > 0) {
             // left and right edges
-            g.blit(GUI_ATLAS, x, y + b, b, ch, uf, vf + b, b, sch, ATLAS_SIZE, ATLAS_SIZE)
-            g.blit(GUI_ATLAS, x + w - b, y + b, b, ch, uf + srcW - b, vf + b, b, sch, ATLAS_SIZE, ATLAS_SIZE)
+            g.blit(RenderType::guiTextured, GUI_ATLAS, x, y + b, uf, vf + b, b, ch, b, sch, ATLAS_SIZE, ATLAS_SIZE)
+            g.blit(RenderType::guiTextured, GUI_ATLAS, x + w - b, y + b, uf + srcW - b, vf + b, b, ch, b, sch, ATLAS_SIZE, ATLAS_SIZE)
         }
         if (cw > 0 && ch > 0) {
-            g.blit(GUI_ATLAS, x + b, y + b, cw, ch, uf + b, vf + b, scw, sch, ATLAS_SIZE, ATLAS_SIZE)
+            g.blit(RenderType::guiTextured, GUI_ATLAS, x + b, y + b, uf + b, vf + b, cw, ch, scw, sch, ATLAS_SIZE, ATLAS_SIZE)
         }
-    }
-
-    private fun setShaderColor(color: Int) {
-        val a = (color ushr 24 and 0xFF) / 255.0f
-        val r = (color ushr 16 and 0xFF) / 255.0f
-        val g = (color ushr 8 and 0xFF) / 255.0f
-        val b = (color and 0xFF) / 255.0f
-        RenderSystem.setShaderColor(r, g, b, a)
     }
 }

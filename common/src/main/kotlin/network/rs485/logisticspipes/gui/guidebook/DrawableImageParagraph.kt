@@ -47,6 +47,7 @@ import logisticspipes.utils.gui.SimpleGraphics
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.ResourceLocation
 import java.io.IOException
+import net.minecraft.client.renderer.RenderType
 
 class DrawableImageParagraph(private val alternativeText: List<DrawableWord>, val image: DrawableImage) : DrawableParagraph() {
     override val relativeBody = MutableRectangle()
@@ -148,16 +149,7 @@ class DrawableImage(private var imageResource: ResourceLocation) : Drawable {
             )
             RenderSystem.enableBlend()
             RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
-            guiGraphics.blit(
-                imageResource,
-                absoluteBody.roundedLeft,
-                absoluteBody.roundedTop,
-                absoluteBody.roundedWidth,
-                absoluteBody.roundedHeight,
-                0.0f, 0.0f,
-                imageWidth, imageHeight,
-                imageWidth, imageHeight,
-            )
+            guiGraphics.blit(RenderType::guiTextured, imageResource, absoluteBody.roundedLeft, absoluteBody.roundedTop, 0.0f, 0.0f, absoluteBody.roundedWidth, absoluteBody.roundedHeight, imageWidth, imageHeight, imageWidth, imageHeight)
             RenderSystem.disableBlend()
             guiGraphics.disableScissor()
         } else {

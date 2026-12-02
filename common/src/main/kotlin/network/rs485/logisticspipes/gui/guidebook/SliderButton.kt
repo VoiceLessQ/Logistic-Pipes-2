@@ -27,6 +27,7 @@ import net.minecraft.client.gui.GuiGraphics
 import network.rs485.logisticspipes.util.Rectangle
 import network.rs485.logisticspipes.util.math.MutableRectangle
 import kotlin.math.roundToInt
+import net.minecraft.client.renderer.RenderType
 
 private const val minimumHeight = 16
 private val texture = Rectangle(96, 0, 12, 16)
@@ -66,9 +67,9 @@ class SliderButton(
         val sw = texture.roundedWidth
         val sh = texture.roundedHeight
         val atlas = GuideBookGraphics.ATLAS_SIZE
-        guiGraphics.blit(GuideBookGraphics.GUI_ATLAS, gx, gy, gw, 2, su, sv, sw, 2, atlas, atlas)
-        if (gh > 4) guiGraphics.blit(GuideBookGraphics.GUI_ATLAS, gx, gy + 2, gw, gh - 4, su, sv + 2, sw, sh - 4, atlas, atlas)
-        guiGraphics.blit(GuideBookGraphics.GUI_ATLAS, gx, gy + gh - 2, gw, 2, su, sv + sh - 2, sw, 2, atlas, atlas)
+        guiGraphics.blit(RenderType::guiTextured, GuideBookGraphics.GUI_ATLAS, gx, gy, su, sv, gw, 2, sw, 2, atlas, atlas)
+        if (gh > 4) guiGraphics.blit(RenderType::guiTextured, GuideBookGraphics.GUI_ATLAS, gx, gy + 2, su, sv + 2, gw, gh - 4, sw, sh - 4, atlas, atlas)
+        guiGraphics.blit(RenderType::guiTextured, GuideBookGraphics.GUI_ATLAS, gx, gy + gh - 2, su, sv + sh - 2, gw, 2, sw, 2, atlas, atlas)
         RenderSystem.disableBlend()
     }
 
