@@ -1542,6 +1542,91 @@ public class LPGameTests {
 		return (CoreRoutedPipe) ((LogisticsTileGenericPipe) helper.getBlockEntity(pos)).pipe;
 	}
 
+	public static List<String> remoteOrdererStation() {
+		return List.of(
+				"fill ~-1 ~-1 ~-1 ~3 ~2 ~4 stone hollow",
+				"setblock ~ ~ ~ chest{Items:[{Slot:0b,id:\"minecraft:iron_ingot\",Count:16b}]}",
+				"setblock ~ ~ ~1 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_chassis_mk1\",\"modules.listSize\":1,\"modules.listItem.0\":{\"slotted_module.slot\":0,\"slotted_module.name\":\"provider\"}}",
+				"setblock ~ ~ ~2 logisticspipes:power_junction",
+				"setblock ~ ~ ~3 logisticspipes:creative_power_source",
+				"setblock ~1 ~ ~1 " + TRANSPORT,
+				"setblock ~2 ~ ~1 logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_remote_orderer\"}");
+	}
+
+	public static String runCommands(ServerLevel level, BlockPos at, List<String> commands) {
+		CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPermission(4).withSuppressedOutput()
+				.withPosition(Vec3.atLowerCornerOf(at));
+		for (String command : commands) {
+			try {
+				if (level.getServer().getCommands().getDispatcher().execute(command, source) <= 0) return command;
+			} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+				return command + ": " + e.getMessage();
+			}
+		}
+		return null;
+	}
+
+	public static void forceStation(ServerLevel level, BlockPos base, boolean forced) {
+		net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(base.offset(-1, 0, -1)), new net.minecraft.world.level.ChunkPos(base.offset(3, 0, 4))).forEach(chunk -> {
+			level.setChunkForced(chunk.x, chunk.z, forced);
+			if (forced) level.getChunk(chunk.x, chunk.z);
+		});
+	}
+
+	public static void clearStation(ServerLevel level, BlockPos base) {
+		runCommands(level, base, List.of("fill ~-1 ~-1 ~-1 ~3 ~2 ~4 air"));
+	}
+
+	public static int countAt(ServerLevel level, BlockPos pos, Item item) {
+		if (!(level.getBlockEntity(pos) instanceof net.minecraft.world.Container container)) return -1;
+		int count = 0;
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			if (container.getItem(i).is(item)) count += container.getItem(i).getCount();
+		}
+		return count;
+	}
+
+	private static boolean stationRouted(ServerLevel level, BlockPos base) {
+		return level.getBlockEntity(base.offset(2, 0, 1)) instanceof LogisticsTileGenericPipe orderer && orderer.pipe instanceof CoreRoutedPipe from
+				&& level.getBlockEntity(base.offset(0, 0, 1)) instanceof LogisticsTileGenericPipe provider && provider.pipe instanceof CoreRoutedPipe to
+				&& routes(from, to);
+	}
+
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void ordererRequestUsesPacketDimension(GameTestHelper helper) {
+		ServerLevel overworld = helper.getLevel();
+		ServerLevel nether = overworld.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+		helper.assertTrue(nether != null, "no nether level");
+		BlockPos plot = helper.absolutePos(new BlockPos(1, 1, 1));
+		BlockPos base = new BlockPos(plot.getX(), 100, plot.getZ());
+		forceStation(nether, base, true);
+		for (ServerLevel level : List.of(overworld, nether)) {
+			String failed = runCommands(level, base, remoteOrdererStation());
+			helper.assertTrue(failed == null, level.dimension().location() + ": " + failed);
+		}
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(stationRouted(nether, base) && stationRouted(overworld, base), "orderer has no route to the provider yet"))
+				.thenIdle(20)
+				.thenExecute(() -> {
+					logisticspipes.network.packets.orderer.RequestSubmitPacket packet = logisticspipes.network.PacketHandler.getPacket(logisticspipes.network.packets.orderer.RequestSubmitPacket.class);
+					packet.setStack(ItemIdentifier.get(new ItemStack(Items.IRON_INGOT)).makeStack(4));
+					packet.setBlockPos(base.offset(2, 0, 1));
+					packet.setDimension(nether);
+					packet.processPacket(net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(overworld));
+				})
+				.thenWaitUntil(() -> {
+					int there = countAt(nether, base, Items.IRON_INGOT);
+					int here = countAt(overworld, base, Items.IRON_INGOT);
+					helper.assertTrue(there == 12 && here == 16, "iron left: nether " + there + " (expected 12), overworld " + here + " (expected 16)");
+				})
+				.thenExecute(() -> {
+					clearStation(overworld, base);
+					clearStation(nether, base);
+					forceStation(nether, base, false);
+				})
+				.thenSucceed();
+	}
+
 	private static boolean routes(CoreRoutedPipe from, CoreRoutedPipe to) {
 		List<List<logisticspipes.routing.ExitRoute>> table = from.getRouter().getRouteTable();
 		int id = to.getRouter().getSimpleID();

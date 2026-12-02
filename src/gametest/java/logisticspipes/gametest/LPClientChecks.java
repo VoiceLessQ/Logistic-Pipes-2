@@ -205,7 +205,10 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 432 -> pressSecurityWidgets(mc);
 				case SETTLE_TICKS + 437 -> checkSecurityStation(mc);
 				case SETTLE_TICKS + 441 -> finishRequestStation(mc);
-				case SETTLE_TICKS + 443 -> {
+				case SETTLE_TICKS + 443 -> startNetherStation(mc);
+				case SETTLE_TICKS + 508 -> submitNetherRequest(mc);
+				case SETTLE_TICKS + 588 -> checkNetherDelivery(mc);
+				case SETTLE_TICKS + 590 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
@@ -896,6 +899,44 @@ public final class LPClientChecks {
 
 	private static BlockPos requestBase;
 	private static logisticspipes.gui.orderer.GuiRequestTable requestGui;
+
+	private static final BlockPos NETHER_BASE = new BlockPos(4, 100, 4);
+
+	private static void startNetherStation(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) return;
+		server.execute(() -> {
+			var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+			if (nether == null) {
+				result("remoteOrderer.netherStation", false, "no nether level");
+				return;
+			}
+			LPGameTests.forceStation(nether, NETHER_BASE, true);
+			String failed = LPGameTests.runCommands(nether, NETHER_BASE, LPGameTests.remoteOrdererStation());
+			result("remoteOrderer.netherStation", failed == null, failed == null ? "built at " + NETHER_BASE : failed);
+		});
+	}
+
+	private static void submitNetherRequest(Minecraft mc) {
+		var iron = logisticspipes.utils.item.ItemIdentifier.get(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT)).makeStack(4);
+		logisticspipes.proxy.MainProxy.sendPacketToServer(logisticspipes.network.PacketHandler.getPacket(logisticspipes.network.packets.orderer.RequestSubmitPacket.class)
+				.setStack(iron).setBlockPos(NETHER_BASE.offset(2, 0, 1)).setDimension(net.minecraft.world.level.Level.NETHER.location()));
+	}
+
+	private static void checkNetherDelivery(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) return;
+		var playerDimension = mc.level.dimension();
+		server.execute(() -> {
+			var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+			if (nether == null) return;
+			int iron = LPGameTests.countAt(nether, NETHER_BASE, net.minecraft.world.item.Items.IRON_INGOT);
+			result("remoteOrderer.crossDimension", iron == 12 && playerDimension != net.minecraft.world.level.Level.NETHER,
+					"nether chest iron=" + iron + " (16 stocked, 4 requested), player in " + playerDimension.location());
+			LPGameTests.clearStation(nether, NETHER_BASE);
+			LPGameTests.forceStation(nether, NETHER_BASE, false);
+		});
+	}
 
 	/** Station D on the sky platform with a request table that has a crafting monitoring upgrade. */
 	private static void startRequestStation(Minecraft mc) {
