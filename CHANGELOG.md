@@ -6,7 +6,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ## [Unreleased]
 
-## [0.0.5] - 2026-10-22
+## [0.0.5] - 2026-12-02
 
 Final release for Minecraft 1.20.1 (runs on Forge and NeoForge). New work goes
 to the 1.21.1 Universal jar.
