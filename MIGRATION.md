@@ -24,9 +24,9 @@ A high-level checkpoint of where the Forge 1.12.2 → NeoForge 1.20.1 port stand
 
 ## Deferred
 
-- **Third-party mod integrations** — BuildCraft, IndustrialCraft 2, Thermal (Dynamics/Expansion), NEI, EnderStorage, IronChest, OpenComputers, MCMultiPart. The 1.12-era stub layer was **removed** (their dummy behavior is constant-folded at the former call sites); re-adding any of these on a modern MC means a fresh integration against that mod's current API, not reviving the stubs. Live today: JEI, Applied Energistics 2 (items and fluids), CC: Tweaked, Storage Drawers and The One Probe.
-- **Legacy data fixers** — no upgrade path from 1.12.2 worlds; start a fresh 1.20.1 save.
-- **Fabric loader support** — planned after the NeoForge port reaches feature parity (via Architectury).
+- **Third-party mod integrations** — BuildCraft, IndustrialCraft 2, Thermal (Dynamics/Expansion), NEI, IronChest, OpenComputers, MCMultiPart. The 1.12-era stub layer was **removed** (their dummy behavior is constant-folded at the former call sites); re-adding any of these on a modern MC means a fresh integration against that mod's current API, not reviving the stubs. Live today: JEI, Applied Energistics 2 (items and fluids), CC: Tweaked, Storage Drawers, The One Probe and EnderStorage (which loader has which is in the README).
+- **Legacy data fixers** — no upgrade path from 1.12.2 worlds; start a fresh save.
+- **Fabric on 1.20.1**: not planned. On 1.21.1 one universal jar covers NeoForge, Forge and Fabric (MultiLoader layout, merged with Forgix); see the README.
 
 ## Forward-port surface (1.21+)
 
