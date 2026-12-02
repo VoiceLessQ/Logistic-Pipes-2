@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/) where practical.
 
-## [Unreleased]
+## [0.1.2] - 2026-12-02
 
 ### Fixed
 - Client crash when opening a chassis pipe that has the Upgrade Module upgrade; its upgrade config buttons work again.
