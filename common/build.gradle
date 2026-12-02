@@ -66,8 +66,8 @@ dependencies {
     compileOnly "net.neoforged:mergetool:${mergetool_version}:api"
     compileOnly "org.ow2.asm:asm:${asm_version}"
     compileOnly "org.ow2.asm:asm-util:${asm_version}"
-    compileOnly "mezz.jei:jei-1.21.1-common-api:19.21.1.312"
-    compileOnly("cc.tweaked:cc-tweaked-1.21.1-core-api:1.120.2") { transitive = false }
+    compileOnly "mezz.jei:jei-1.21.4-common-api:20.0.0.4"
+    compileOnly("cc.tweaked:cc-tweaked-1.21.4-core-api:1.115.1") { transitive = false }
     compileOnly("maven.modrinth:storagedrawers:px0CCB06") { transitive = false }
     apiCompileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_version}"
     apiCompileOnly "org.jetbrains.kotlin:kotlin-stdlib-jdk8:${kotlin_version}"
