@@ -6,12 +6,22 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-10-22
+
+Final release for Minecraft 1.20.1 (runs on Forge and NeoForge). New work goes
+to the 1.21.1 Universal jar.
+
 ### Added
-- Crafting Logistics Pipe Mk2 and Mk3 are back as an option: turn on `craftingPipeMk2Mk3` to craft them. Mk2 pulls up to 64 items per action, Mk3 up to 128 and holds ingredients while the machine is full. Extraction upgrades still add on top.
-- LP 0.9's beta recipes are back as an option: turn on `classicBetaRecipes` to craft pipes, modules, chassis, upgrades and machine blocks from the old crafted parts (Micro Servo, Routing Logic Processor and six more) instead of the Logistics Programmer.
+- Optional Crafting Pipe Mk2 (64 items) and Mk3 (128, holds ingredients): `craftingPipeMk2Mk3`.
+- Optional LP 0.9 beta recipes with the old crafted parts: `classicBetaRecipes`.
 
 ### Fixed
-- Pipes touching more than one block (such as a machine and a power junction) find their inventory or tank again; before, fluid providers and crafters there sat idle.
+- Server crash when a request ran before routing finished updating.
+- Pipes touching several blocks find their inventory or tank again.
+- Breaking a high-speed tube from any of its blocks drops it.
+- A Remote Orderer works from another dimension again.
+- Pipes are back to their normal blast resistance.
+- Forge no longer lists the mod's resources as an incompatible pack.
 
 ## [0.0.4] - 2026-10-13
 
