@@ -171,7 +171,7 @@ public class MissingMappingHandler {
 		}
 	}
 
-	private static void fixItemsInCompound(CompoundTag tag) {
+	static void fixItemsInCompound(CompoundTag tag) {
 		if (!tag.contains("Items", Tag.TAG_LIST)) return;
 		ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
 		for (int i = 0; i < items.size(); i++) {

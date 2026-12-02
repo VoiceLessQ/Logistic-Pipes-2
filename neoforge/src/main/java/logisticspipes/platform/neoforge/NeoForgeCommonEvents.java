@@ -103,7 +103,7 @@ public final class NeoForgeCommonEvents {
 
 	@SubscribeEvent
 	public void onChunkDataLoad(ChunkDataEvent.Load event) {
-		LPDataFixer.INSTANCE.onChunkLoad(event.getData());
+		LPDataFixer.INSTANCE.onChunkLoad(event.getData().blockEntities());
 	}
 
 	@SubscribeEvent

@@ -8,6 +8,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+
+import logisticspipes.LPConstants;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -65,6 +67,12 @@ public class ClientProxy implements IProxy {
 	public interface BlockEntityRendererSink {
 
 		<T extends BlockEntity> void register(BlockEntityType<? extends T> type, BlockEntityRendererProvider<T> provider);
+	}
+
+	public static void registerSpecialModels(java.util.function.BiConsumer<ResourceLocation, com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.special.SpecialModelRenderer.Unbaked>> sink) {
+		sink.accept(ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "pipe"), logisticspipes.renderer.LogisticsPipeItemRenderer.Unbaked.MAP_CODEC);
+		sink.accept(ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "solid_block"), logisticspipes.renderer.LogisticsSolidBlockItemRenderer.Unbaked.MAP_CODEC);
+		sink.accept(ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "fluid_window"), logisticspipes.renderer.FluidContainerWindowRenderer.Unbaked.MAP_CODEC);
 	}
 
 	public static void registerBlockEntityRenderers(BlockEntityRendererSink sink) {

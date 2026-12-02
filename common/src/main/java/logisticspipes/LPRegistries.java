@@ -1,12 +1,18 @@
 package logisticspipes;
 
+import java.util.Collection;
+import java.util.function.Supplier;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import logisticspipes.platform.Registrar;
 import logisticspipes.platform.RegistryEntry;
@@ -125,11 +131,42 @@ public final class LPRegistries {
 
 	private LPRegistries() {}
 
+	private static ResourceLocation registering;
+
 	public static final Registrar<Block> BLOCKS =
-			RegistryPlatform.INSTANCE.create(Registries.BLOCK);
+			tracked(RegistryPlatform.INSTANCE.create(Registries.BLOCK));
 
 	public static final Registrar<Item> ITEMS =
-			RegistryPlatform.INSTANCE.create(Registries.ITEM);
+			tracked(RegistryPlatform.INSTANCE.create(Registries.ITEM));
+
+	private static <R> Registrar<R> tracked(Registrar<R> delegate) {
+		return new Registrar<>() {
+			@Override
+			public <T extends R> RegistryEntry<R, T> register(String name, Supplier<? extends T> factory) {
+				return delegate.register(name, () -> {
+					registering = ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, name);
+					try {
+						return factory.get();
+					} finally {
+						registering = null;
+					}
+				});
+			}
+
+			@Override
+			public Collection<RegistryEntry<R, ? extends R>> getEntries() {
+				return delegate.getEntries();
+			}
+		};
+	}
+
+	public static Item.Properties itemProperties() {
+		return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, registering));
+	}
+
+	public static BlockBehaviour.Properties blockProperties() {
+		return BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, registering));
+	}
 
 	public static final Registrar<BlockEntityType<?>> BLOCK_ENTITIES =
 			RegistryPlatform.INSTANCE.create(Registries.BLOCK_ENTITY_TYPE);
@@ -229,7 +266,7 @@ public final class LPRegistries {
 	public static final RegistryEntry<Item, LogisticsSolidBlockItem> ITEM_CRAFTER           = ITEMS.register("crafting_table",    () -> new LogisticsSolidBlockItem(LPBlocks.crafter.get()));
 	public static final RegistryEntry<Item, LogisticsSolidBlockItem> ITEM_CRAFTER_FUZZY     = ITEMS.register("crafting_table_fuzzy", () -> new LogisticsSolidBlockItem(LPBlocks.crafterFuzzy.get()));
 	public static final RegistryEntry<Item, LogisticsSolidBlockItem> ITEM_STATISTICS_TABLE  = ITEMS.register("statistics_table",  () -> new LogisticsSolidBlockItem(LPBlocks.statisticsTable.get()));
-	public static final RegistryEntry<Item, Item> ITEM_CREATIVE_POWER_SOURCE = ITEMS.register("creative_power_source", () -> new net.minecraft.world.item.BlockItem(CREATIVE_POWER_SOURCE.get(), new Item.Properties()));
+	public static final RegistryEntry<Item, Item> ITEM_CREATIVE_POWER_SOURCE = ITEMS.register("creative_power_source", () -> new net.minecraft.world.item.BlockItem(CREATIVE_POWER_SOURCE.get(), itemProperties().useBlockDescriptionPrefix()));
 	public static final RegistryEntry<Item, LogisticsSolidBlockItem> ITEM_POWER_PROVIDER_RF = ITEMS.register("power_provider_rf", () -> new LogisticsSolidBlockItem(LPBlocks.powerProviderRF.get()));
 	public static final RegistryEntry<Item, LogisticsSolidBlockItem> ITEM_POWER_PROVIDER_EU = ITEMS.register("power_provider_eu", () -> new LogisticsSolidBlockItem(LPBlocks.powerProviderEU.get()));
 	public static final RegistryEntry<Item, LogisticsSolidBlockItem> ITEM_POWER_PROVIDER_MJ = ITEMS.register("power_provider_mj", () -> new LogisticsSolidBlockItem(LPBlocks.powerProviderMJ.get()));

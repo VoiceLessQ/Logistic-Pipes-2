@@ -28,7 +28,7 @@ public class LogisticsFluidContainer extends LogisticsItem implements IItemAdvan
 	static int capacity = 8000;
 
 	public LogisticsFluidContainer() {
-		super(new net.minecraft.world.item.Item.Properties().stacksTo(1));
+		super(logisticspipes.LPRegistries.itemProperties().stacksTo(1));
 	}
 
 	@Override

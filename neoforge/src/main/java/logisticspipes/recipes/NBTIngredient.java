@@ -30,7 +30,7 @@ public class NBTIngredient implements ICustomIngredient {
 			.xmap(list -> new NBTIngredient(list.toArray(new ItemStack[0])), ing -> List.of(ing.matchingStacks));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, NBTIngredient> STREAM_CODEC =
-			ItemStack.LIST_STREAM_CODEC.map(
+			ItemStack.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()).map(
 					list -> new NBTIngredient(list.toArray(new ItemStack[0])),
 					ing -> List.of(ing.matchingStacks));
 
@@ -63,8 +63,8 @@ public class NBTIngredient implements ICustomIngredient {
 
 	@Nonnull
 	@Override
-	public Stream<ItemStack> getItems() {
-		return Arrays.stream(matchingStacks);
+	public Stream<net.minecraft.core.Holder<net.minecraft.world.item.Item>> items() {
+		return Arrays.stream(matchingStacks).map(ItemStack::getItemHolder);
 	}
 
 	@Override
@@ -87,7 +87,7 @@ public class NBTIngredient implements ICustomIngredient {
 				}
 			}
 		}
-		return Ingredient.EMPTY;
+		throw new IllegalArgumentException("NBT ingredient without items");
 	}
 
 }

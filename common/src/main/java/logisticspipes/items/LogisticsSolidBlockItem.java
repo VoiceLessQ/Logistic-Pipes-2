@@ -20,7 +20,7 @@ public class LogisticsSolidBlockItem extends BlockItem implements ILogisticsItem
 	private final LogisticsSolidBlock.Type type;
 
 	public LogisticsSolidBlockItem(LogisticsSolidBlock block) {
-		super(block, new net.minecraft.world.item.Item.Properties());
+		super(block, logisticspipes.LPRegistries.itemProperties().useBlockDescriptionPrefix());
 		type = block.getType();
 		updateItemMap.put(type.getMeta(), this);
 	}

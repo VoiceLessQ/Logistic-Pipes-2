@@ -1,5 +1,4 @@
 {
-	"parent": "minecraft:builtin/entity",
 	"display": {
 		"thirdperson_righthand": {
 			"rotation": [ 10, -45, 170 ],

@@ -12,6 +12,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -22,8 +23,6 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
 import logisticspipes.LPRegistries;
-import logisticspipes.items.ItemLogisticsPipe;
-import logisticspipes.items.LogisticsSolidBlockItem;
 import logisticspipes.pipes.basic.LogisticsBlockGenericPipe;
 import logisticspipes.proxy.side.ClientProxy;
 import logisticspipes.textures.TextureRegistrar;
@@ -59,8 +58,7 @@ public final class NeoForgeClientEvents {
 		modBus.addListener(NeoForgeClientEvents::onRegisterRenderers);
 		modBus.addListener(NeoForgeClientEvents::onRegisterClientExtensions);
 		modBus.addListener(NeoForgeClientEvents::onTextureAtlasStitched);
-		modBus.addListener(NeoForgeFluidContainerModel::registerGeometryLoaders);
-		modBus.addListener(NeoForgeFluidContainerModel::registerItemColors);
+		modBus.addListener((RegisterSpecialModelRendererEvent event) -> ClientProxy.registerSpecialModels(event::register));
 	}
 
 	/** Game-bus render and screen hooks; called from common setup's enqueued work. */
@@ -85,13 +83,6 @@ public final class NeoForgeClientEvents {
 	}
 
 	private static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
-		BuiltInRegistries.ITEM.forEach(item -> {
-			if (item instanceof ItemLogisticsPipe) {
-				event.registerItem(NeoForgeClientExtensions.PIPE_ITEM, item);
-			} else if (item instanceof LogisticsSolidBlockItem) {
-				event.registerItem(NeoForgeClientExtensions.SOLID_BLOCK_ITEM, item);
-			}
-		});
 		BuiltInRegistries.BLOCK.forEach(block -> {
 			if (block instanceof LogisticsBlockGenericPipe) {
 				event.registerBlock(NeoForgeClientExtensions.PIPE_BLOCK, block);

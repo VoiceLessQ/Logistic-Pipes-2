@@ -28,7 +28,7 @@ public class ItemHUDArmor extends Item implements IHUDArmor, ILogisticsItem {
 			ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "hud"));
 
 	public ItemHUDArmor() {
-		super(new Properties().stacksTo(1).component(DataComponents.EQUIPPABLE,
+		super(logisticspipes.LPRegistries.itemProperties().stacksTo(1).component(DataComponents.EQUIPPABLE,
 				Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setAsset(HUD_ASSET).build()));
 	}
 

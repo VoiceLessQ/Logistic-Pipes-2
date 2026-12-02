@@ -54,7 +54,7 @@ public class NeoForgePlatformHelper implements PlatformHelper {
 
 	@Override
 	public float digSpeed(Player player, BlockState state, BlockPos pos) {
-		return player.getDigSpeed(state, pos);
+		return player.getDestroySpeed(state, pos);
 	}
 
 	@Override
@@ -79,7 +79,7 @@ public class NeoForgePlatformHelper implements PlatformHelper {
 
 	@Override
 	public ItemStack cloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-		return state.getCloneItemStack(target, level, pos, player);
+		return state.getCloneItemStack(pos, level, false, player);
 	}
 
 	@Override

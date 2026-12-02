@@ -20,7 +20,7 @@ import logisticspipes.LPRegistries;
 public class CreativePowerSourceBlock extends Block implements EntityBlock {
 
 	public CreativePowerSourceBlock() {
-		super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.0F).sound(SoundType.METAL));
+		super(logisticspipes.LPRegistries.blockProperties().mapColor(MapColor.COLOR_RED).strength(1.0F).sound(SoundType.METAL));
 	}
 
 	@Override

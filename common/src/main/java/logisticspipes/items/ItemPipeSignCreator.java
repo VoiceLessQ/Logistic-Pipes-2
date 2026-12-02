@@ -31,7 +31,7 @@ public class ItemPipeSignCreator extends LogisticsItem {
 	//private TextureAtlasSprite[] itemIcon = new TextureAtlasSprite[2];
 
 	public ItemPipeSignCreator() {
-		super(new Item.Properties().stacksTo(1).durability(250));
+		super(logisticspipes.LPRegistries.itemProperties().stacksTo(1).durability(250));
 	}
 
 	@Nonnull

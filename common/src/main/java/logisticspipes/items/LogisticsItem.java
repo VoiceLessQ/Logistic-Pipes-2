@@ -34,7 +34,7 @@ import network.rs485.logisticspipes.util.TextUtil;
 public class LogisticsItem extends Item implements ILogisticsItem {
 
 	public LogisticsItem() {
-		super(new Item.Properties()); // creative tab registration handled via event in 1.20.1
+		super(logisticspipes.LPRegistries.itemProperties()); // creative tab registration handled via event in 1.20.1
 	}
 
 	protected LogisticsItem(Item.Properties properties) {

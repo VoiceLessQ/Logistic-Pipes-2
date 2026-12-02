@@ -25,4 +25,8 @@ public class LPDataFixer {
 		missingMappingHandler.onChunkLoad(chunkData);
 	}
 
+	public void onChunkLoad(java.util.List<CompoundTag> blockEntities) {
+		blockEntities.forEach(MissingMappingHandler::fixItemsInCompound);
+	}
+
 }

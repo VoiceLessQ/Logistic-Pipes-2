@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 public class ItemDisk extends LogisticsItem {
 
 	public ItemDisk() {
-		super(new net.minecraft.world.item.Item.Properties().stacksTo(1));
+		super(logisticspipes.LPRegistries.itemProperties().stacksTo(1));
 	}
 
 	public int getMaxStackSize(@Nonnull ItemStack stack) {

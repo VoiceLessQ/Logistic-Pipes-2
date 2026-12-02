@@ -23,7 +23,7 @@ public class ItemLogisticsProgrammer extends LogisticsItem {
 	public static final String RECIPE_TARGET = "LogisticsRecipeTarget";
 
 	public ItemLogisticsProgrammer() {
-		super(new Item.Properties());
+		super(logisticspipes.LPRegistries.itemProperties());
 	}
 
 	// LP1 setContainerItem(this): the programmer stays in the grid, program included.
