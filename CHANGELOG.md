@@ -4,7 +4,10 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/) where practical.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-02
+
+For Minecraft 1.21.1. One Universal jar for NeoForge, Forge and Fabric; has
+everything from 0.0.5 for 1.20.1.
 
 ### Added
 - Universal jar: one single jar runs on NeoForge, Forge and Fabric. NeoForge/Forge need Kotlin for Forge; Fabric needs Fabric API and Fabric Language Kotlin.
