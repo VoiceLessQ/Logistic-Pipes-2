@@ -10,6 +10,8 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 - Pipes and machine blocks are shaded again, placed and in inventories, instead of flat; routed pipe items have the red and grey corners back.
 - Request table and high speed tube items show their own shape in inventories.
 - Creative tab no longer lists the MJ and EU power supplier upgrades.
+- Power providers keep their stored energy when the world reloads.
+- Pipes with a disconnection, opaque or power supplier upgrade no longer cause block updates on every world save.
 
 ## [0.1.2] - 2026-12-02
 

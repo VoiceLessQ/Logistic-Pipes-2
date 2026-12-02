@@ -132,6 +132,16 @@ public class LPGameTests {
 	}
 
 	@GameTest(template = "empty")
+	public static void powerProviderKeepsEnergyOnReload(GameTestHelper helper) {
+		SharedGameTests.powerProviderKeepsEnergyOnReload(helper);
+	}
+
+	@GameTest(template = "empty")
+	public static void upgradeSaveLeavesNeighboursAlone(GameTestHelper helper) {
+		SharedGameTests.upgradeSaveLeavesNeighboursAlone(helper);
+	}
+
+	@GameTest(template = "empty")
 	public static void creativeTabNameFromRegistry(GameTestHelper helper) {
 		SharedGameTests.creativeTabNameFromRegistry(helper);
 	}

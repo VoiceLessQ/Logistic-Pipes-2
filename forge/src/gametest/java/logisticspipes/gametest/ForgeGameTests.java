@@ -114,6 +114,16 @@ public class ForgeGameTests {
 	}
 
 	@GameTest(template = "logisticspipes:empty")
+	public static void powerProviderKeepsEnergyOnReload(GameTestHelper helper) {
+		SharedGameTests.powerProviderKeepsEnergyOnReload(helper);
+	}
+
+	@GameTest(template = "logisticspipes:empty")
+	public static void upgradeSaveLeavesNeighboursAlone(GameTestHelper helper) {
+		SharedGameTests.upgradeSaveLeavesNeighboursAlone(helper);
+	}
+
+	@GameTest(template = "logisticspipes:empty")
 	public static void creativeTabNameFromRegistry(GameTestHelper helper) {
 		SharedGameTests.creativeTabNameFromRegistry(helper);
 	}

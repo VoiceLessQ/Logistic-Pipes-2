@@ -276,6 +276,16 @@ public class FabricGameTests {
 	}
 
 	@GameTest(template = EMPTY)
+	public void powerProviderKeepsEnergyOnReload(GameTestHelper helper) {
+		SharedGameTests.powerProviderKeepsEnergyOnReload(helper);
+	}
+
+	@GameTest(template = EMPTY)
+	public void upgradeSaveLeavesNeighboursAlone(GameTestHelper helper) {
+		SharedGameTests.upgradeSaveLeavesNeighboursAlone(helper);
+	}
+
+	@GameTest(template = EMPTY)
 	public void creativeTabNameFromRegistry(GameTestHelper helper) {
 		SharedGameTests.creativeTabNameFromRegistry(helper);
 	}

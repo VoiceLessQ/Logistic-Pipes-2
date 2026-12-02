@@ -229,7 +229,9 @@ public abstract class LogisticsPowerProviderTileEntity extends LogisticsSolidTil
 	@Override
 	protected void loadAdditional(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
 		super.loadAdditional(nbt, registries);
-		if (nbt.get("internalStorage") instanceof FloatTag) { // support for old float
+		if (nbt.contains("internalStorageDouble")) {
+			internalStorage = nbt.getDouble("internalStorageDouble");
+		} else if (nbt.get("internalStorage") instanceof FloatTag) { // support for old float
 			internalStorage = nbt.getFloat("internalStorage");
 		} else {
 			internalStorage = nbt.getDouble("internalStorage");

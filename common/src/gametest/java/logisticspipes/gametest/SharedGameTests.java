@@ -167,6 +167,42 @@ public final class SharedGameTests {
 		helper.succeed();
 	}
 
+	public static void powerProviderKeepsEnergyOnReload(GameTestHelper helper) {
+		BlockPos first = new BlockPos(1, 2, 1);
+		BlockPos second = new BlockPos(3, 2, 1);
+		helper.setBlock(first, LPBlocks.powerProviderRF.get());
+		helper.setBlock(second, LPBlocks.powerProviderRF.get());
+		var registries = helper.getLevel().registryAccess();
+		if (!(helper.getBlockEntity(first) instanceof logisticspipes.blocks.powertile.LogisticsRFPowerProviderTileEntity source)
+				|| !(helper.getBlockEntity(second) instanceof logisticspipes.blocks.powertile.LogisticsRFPowerProviderTileEntity target)) {
+			throw new net.minecraft.gametest.framework.GameTestAssertException("no power provider block entity");
+		}
+		source.addEnergy(5000);
+		CompoundTag saved = source.saveWithoutMetadata(registries);
+		helper.assertTrue(saved.getDouble("internalStorageDouble") == 5000, "saved power " + saved.getDouble("internalStorageDouble"));
+		target.loadWithComponents(saved, registries);
+		double reloaded = target.saveWithoutMetadata(registries).getDouble("internalStorageDouble");
+		helper.assertTrue(reloaded == 5000, "power after reload " + reloaded);
+		helper.succeed();
+	}
+
+	public static void upgradeSaveLeavesNeighboursAlone(GameTestHelper helper) {
+		LogisticsTileGenericPipe tile = placeBasicPipe(helper);
+		BlockPos wire = PIPE.east();
+		BlockPos support = wire.below();
+		helper.setBlock(support, Blocks.STONE);
+		helper.setBlock(wire, Blocks.REDSTONE_WIRE);
+		((logisticspipes.pipes.basic.CoreRoutedPipe) tile.pipe).getOriginalUpgradeManager().getInv()
+				.setItem(0, new ItemStack(logisticspipes.LPRegistries.UPGRADE_DISCONNECTION.get()));
+		helper.runAfterDelay(20, () -> {
+			helper.getLevel().setBlock(helper.absolutePos(support), Blocks.AIR.defaultBlockState(), 18);
+			helper.assertBlockPresent(Blocks.REDSTONE_WIRE, wire);
+			tile.saveWithoutMetadata(helper.getLevel().registryAccess());
+			helper.assertBlockPresent(Blocks.REDSTONE_WIRE, wire);
+			helper.succeed();
+		});
+	}
+
 	/** Phase 5 item: a creative power source fills an adjacent RF power provider. */
 	public static void creativeSourceFillsRFProvider(GameTestHelper helper) {
 		BlockPos provider = new BlockPos(1, 2, 2);
