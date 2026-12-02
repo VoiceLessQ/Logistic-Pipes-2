@@ -169,9 +169,9 @@ public final class LPRegistries {
 						// Exclude BC (MJ) and IC2 (EU) power items — those mods are not ported to 1.20.1.
 						java.util.Set<String> hidden = java.util.Set.of(
 								"power_provider_eu", "power_provider_mj",
-								"power_supplier_mj",
-								"power_supplier_eu_lv", "power_supplier_eu_mv",
-								"power_supplier_eu_hv", "power_supplier_eu_ev");
+								"upgrade_power_supplier_mj",
+								"upgrade_power_supplier_eu_lv", "upgrade_power_supplier_eu_mv",
+								"upgrade_power_supplier_eu_hv", "upgrade_power_supplier_eu_ev");
 						boolean classicBeta = Configs.getClassicBetaRecipes();
 						ITEMS.getEntries().stream()
 								.filter(reg -> !hidden.contains(reg.getId().getPath()))

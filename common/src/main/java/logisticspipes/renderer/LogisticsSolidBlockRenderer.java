@@ -161,7 +161,7 @@ public class LogisticsSolidBlockRenderer<T extends BlockEntity> implements Block
 				|| LogisticsNewSolidBlockWorldRenderer.block.isEmpty()) return;
 
 		LPRenderStateImpl rs = (LPRenderStateImpl) SimpleServiceLocator.cclProxy.getRenderState();
-		VertexConsumer buffer = buffers.getBuffer(RenderType.cutoutMipped());
+		VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
 		rs.bind(buffer, pose.last().pose(), pose.last().normal(), light, overlay);
 		rs.reset();
 

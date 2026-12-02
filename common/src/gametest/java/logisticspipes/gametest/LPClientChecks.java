@@ -105,6 +105,7 @@ public final class LPClientChecks {
 					checkOrdererColours(mc);
 					checkFluidContainerModel(mc);
 					checkItemSprites(mc);
+					checkPipeItemForms(mc);
 					checkModuleGuis(mc);
 					checkSlotFinder(mc);
 					startParticleCheck(mc);
@@ -1996,5 +1997,37 @@ public final class LPClientChecks {
 		} finally {
 			SimpleGraphics.guiGraphics = previous;
 		}
+	}
+
+	private static void checkPipeItemForms(Minecraft mc) {
+		StringBuilder bad = new StringBuilder();
+		for (String id : new String[] { "pipe_basic", "pipe_transport_basic", "pipe_request_table", "pipe_hs_line", "pipe_hs_curve" }) {
+			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:" + id));
+			if (!(item instanceof logisticspipes.items.ItemLogisticsPipe pipeItem)) {
+				bad.append(id).append(" missing; ");
+				continue;
+			}
+			List<logisticspipes.renderer.newpipe.RenderEntry> entries = new ArrayList<>();
+			logisticspipes.renderer.newpipe.LogisticsNewRenderPipe.fillItemRenderList(entries, pipeItem.getDummyPipe(), true);
+			if (entries.isEmpty()) bad.append(id).append(" empty; ");
+			boolean red = false;
+			for (var entry : entries) {
+				var box = entry.getModel().bounds().toAABB();
+				if (box.minX < -0.01 || box.minY < -0.01 || box.minZ < -0.01 || box.maxX > 1.01 || box.maxY > 1.01 || box.maxZ > 1.01) {
+					bad.append(id).append(" outside the unit cube; ");
+					break;
+				}
+				for (var op : entry.getOperations()) {
+					if (op == logisticspipes.renderer.newpipe.LogisticsNewRenderPipe.inactiveTexture) red = true;
+				}
+			}
+			if (red != id.equals("pipe_basic")) bad.append(id).append(" red corners=").append(red).append("; ");
+		}
+		net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
+		for (var stack : logisticspipes.LPRegistries.LP_TAB.get().getDisplayItems()) {
+			String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+			if (path.endsWith("_mj") || path.contains("_eu")) bad.append("tab lists ").append(path).append("; ");
+		}
+		result("items.pipeForms", bad.length() == 0, bad.length() == 0 ? "pipe, tube and request table item forms, no MJ/EU items in the tab" : bad.toString());
 	}
 }

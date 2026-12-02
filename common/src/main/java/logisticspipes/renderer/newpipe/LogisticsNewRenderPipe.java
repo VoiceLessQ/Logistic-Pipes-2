@@ -673,10 +673,73 @@ public class LogisticsNewRenderPipe implements IHighlightPlacementRenderer {
 		fillObjectsToRenderList(objectsToRender, pipeTile.pipe, pipeTile, renderState);
 	}
 
-	/** Tile-free overload for item (BEWLR) rendering. Pass the dummyPipe directly;
-	 *  neighbour-dependent adjustments fall back to unit bounds when no tile exists. */
-	public static void fillObjectsToRenderList(List<RenderEntry> objectsToRender, CoreUnroutedPipe pipe, PipeRenderState renderState) {
-		fillObjectsToRenderList(objectsToRender, pipe, null, renderState);
+	public static void fillItemRenderList(List<RenderEntry> objectsToRender, CoreUnroutedPipe pipe, boolean startRed) {
+		if (pipe instanceof logisticspipes.pipes.PipeBlockRequestTable) {
+			TextureTransformation icon = blockSprite("blocks/requesttable/requesttexture");
+			LogisticsNewSolidBlockWorldRenderer.BlockRotation rotation = LogisticsNewSolidBlockWorldRenderer.BlockRotation.ZERO;
+			List<IModel3D> parts = new ArrayList<>();
+			parts.add(LogisticsNewSolidBlockWorldRenderer.block.get(rotation));
+			for (LogisticsNewSolidBlockWorldRenderer.CoverSides side : LogisticsNewSolidBlockWorldRenderer.CoverSides.values()) {
+				parts.add(LogisticsNewSolidBlockWorldRenderer.texturePlate_Outer.get(side).get(rotation));
+			}
+			for (IModel3D part : parts) {
+				objectsToRender.add(new RenderEntry(part.copy().apply(new LPTranslation(-0.5, -0.5, -0.5)).apply(new LPScale(0.625)).apply(new LPTranslation(0.5, 0.5, 0.5)), icon));
+			}
+		} else if (pipe.getSpecialRenderer() != null) {
+			ArrayList<RenderEntry> special = new ArrayList<>();
+			pipe.getSpecialRenderer().renderToList(null, special);
+			AABB bb = null;
+			for (RenderEntry entry : special) {
+				AABB part = entry.getModel().bounds().toAABB();
+				bb = bb == null ? part : bb.minmax(part);
+			}
+			if (bb == null) return;
+			double size = Math.max(Math.max(bb.getXsize(), bb.getYsize()), bb.getZsize());
+			List<IModel3D> scaled = new ArrayList<>();
+			bb = null;
+			for (RenderEntry entry : special) {
+				IModel3D model = entry.getModel().copy().apply(new LPScale(0.95 / size));
+				AABB part = model.bounds().toAABB();
+				bb = bb == null ? part : bb.minmax(part);
+				scaled.add(model);
+			}
+			LPTranslation center = new LPTranslation(0.5 - (bb.maxX + bb.minX) / 2, 0.5 - (bb.maxY + bb.minY) / 2, 0.5 - (bb.maxZ + bb.minZ) / 2);
+			TextureTransformation blank = blockSprite("blocks/blank_pipe");
+			for (IModel3D model : scaled) {
+				objectsToRender.add(new RenderEntry(model.apply(center), blank));
+			}
+		} else {
+			int red = 0;
+			boolean toggle = startRed;
+			for (Corner corner : Corner.values()) {
+				boolean inactive = pipe.isRoutedPipe() && (toggle ? (red == 0 || red == 3) : (red == 1 || red == 2));
+				for (IModel3D model : LogisticsNewRenderPipe.corners_M.get(corner)) {
+					objectsToRender.add(new RenderEntry(model, inactive ? LogisticsNewRenderPipe.inactiveTexture : LogisticsNewRenderPipe.basicPipeTexture));
+				}
+				red++;
+				if (red > 3) {
+					red -= 4;
+					toggle = !toggle;
+				}
+			}
+			for (Edge edge : Edge.values()) {
+				objectsToRender.add(new RenderEntry(LogisticsNewRenderPipe.edges.get(edge), LogisticsNewRenderPipe.basicPipeTexture));
+			}
+			TextureTransformation icon = Textures.LPnewPipeIconProvider.getIcon(pipe.getTextureIndex());
+			if (icon != null) {
+				for (Direction dir : Direction.values()) {
+					for (IModel3D model : LogisticsNewRenderPipe.texturePlate_Outer.get(dir)) {
+						objectsToRender.add(new RenderEntry(model, new LPUVTransformationList(new LPUVScale(12f / 16, 12f / 16), icon)));
+					}
+				}
+			}
+		}
+	}
+
+	private static TextureTransformation blockSprite(String path) {
+		return SimpleServiceLocator.cclProxy.createIconTransformer(net.minecraft.client.Minecraft.getInstance()
+				.getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
+				.apply(ResourceLocation.fromNamespaceAndPath("logisticspipes", path)));
 	}
 
 	private static void fillObjectsToRenderList(List<RenderEntry> objectsToRender, CoreUnroutedPipe pipe, LogisticsTileGenericPipe pipeTile, PipeRenderState renderState) {

@@ -88,17 +88,6 @@ public class TextureMatrix {
 		}
 	}
 
-	/** Item-renderer entry: only sets textureIndex (no router/world access). */
-	public void refreshStatesForItem(CoreUnroutedPipe pipe) {
-		textureIndex = pipe.getTextureIndex();
-		isRouted = pipe.isRoutedPipe();
-		isRoutedInDir = new boolean[6];
-		isSubPowerInDir = new boolean[6];
-		hasPowerUpgrade = false;
-		hasPower = true;
-		dirty = true;
-	}
-
 	public boolean isRoutedInDir(Direction dir) {
 		if (dir == null) {
 			return false;

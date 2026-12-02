@@ -187,6 +187,7 @@ public final class LPModel3DImpl implements IModel3D {
 		final float b = (colour & 0xff) / 255.0f;
 
 		float[] uv = new float[2];
+		final org.joml.Vector3f n = new org.joml.Vector3f();
 		for (LPQuadData src : quads) {
 			LPQuadData q = src;
 			if (!positional.isEmpty()) {
@@ -209,12 +210,14 @@ public final class LPModel3DImpl implements IModel3D {
 					finalV = ltt.mapV(uv[1]);
 				}
 				if (pose != null) {
+					n.set(q.nx[i], q.ny[i], q.nz[i]);
+					if (nrm != null) nrm.transform(n).normalize();
 					buf.addVertex(pose, q.x[i], q.y[i], q.z[i])
 						.setColor(r, g, b, a)
 						.setUv(finalU, finalV)
 						.setOverlay(overlay)
 						.setLight(light)
-						.setNormal(q.nx[i], q.ny[i], q.nz[i])
+						.setNormal(n.x, n.y, n.z)
 						;
 				} else {
 					buf.addVertex(q.x[i], q.y[i], q.z[i])
