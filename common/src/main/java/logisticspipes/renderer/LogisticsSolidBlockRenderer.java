@@ -33,7 +33,7 @@ import network.rs485.logisticspipes.world.DoubleCoordinates;
 /**
  * Shared BlockEntityRenderer for all LP solid blocks. Reuses the OBJ-parsed 3D body
  * and 5 cover plates loaded by {@link LogisticsNewSolidBlockWorldRenderer} and renders
- * them to the cutoutMipped buffer via {@link LPRenderStateImpl}.
+ * them to the entity cutout buffer via {@link LPRenderStateImpl}.
  *
  * <p>Each {@link LogisticsSolidBlock.Type} maps to a sprite at
  * {@code logisticspipes:solid_block/<name>} which is used as the plate texture.</p>
@@ -105,7 +105,7 @@ public class LogisticsSolidBlockRenderer<T extends BlockEntity> implements Block
 				|| LogisticsNewSolidBlockWorldRenderer.block.isEmpty()) return;
 
 		LPRenderStateImpl rs = (LPRenderStateImpl) SimpleServiceLocator.cclProxy.getRenderState();
-		VertexConsumer buffer = buffers.getBuffer(RenderType.cutoutMipped());
+		VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutout(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
 		rs.bind(buffer, pose.last().pose(), pose.last().normal(), light, overlay);
 		rs.reset();
 

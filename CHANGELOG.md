@@ -7,7 +7,7 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 ## [Unreleased]
 
 ### Fixed
-- Pipe and machine block items are shaded in inventories instead of flat; routed pipe items have the red and grey corners back.
+- Pipes and machine blocks are shaded again, placed and in inventories, instead of flat; routed pipe items have the red and grey corners back.
 - Request table and high speed tube items show their own shape in inventories.
 - Creative tab no longer lists the MJ and EU power supplier upgrades.
 

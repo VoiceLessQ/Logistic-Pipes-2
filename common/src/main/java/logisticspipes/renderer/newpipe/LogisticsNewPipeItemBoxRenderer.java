@@ -60,7 +60,7 @@ public class LogisticsNewPipeItemBoxRenderer {
 		if (SimpleServiceLocator.cclProxy.getRenderState() instanceof logisticspipes.proxy.object3d.impl.LPRenderStateImpl) {
 			logisticspipes.proxy.object3d.impl.LPRenderStateImpl rs =
 				(logisticspipes.proxy.object3d.impl.LPRenderStateImpl) SimpleServiceLocator.cclProxy.getRenderState();
-			VertexConsumer buffer = bufferSource.getBuffer(RenderType.cutoutMipped());
+			VertexConsumer buffer = bufferSource.getBuffer(RenderType.entityCutout(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
 			rs.bind(buffer, poseStack.last().pose(), poseStack.last().normal(), packedLight, packedOverlay);
 		}
 		SimpleServiceLocator.cclProxy.getRenderState().reset();

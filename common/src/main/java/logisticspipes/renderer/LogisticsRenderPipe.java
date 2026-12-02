@@ -84,7 +84,7 @@ public class LogisticsRenderPipe implements BlockEntityRenderer<LogisticsTileGen
 				logisticspipes.proxy.object3d.impl.LPRenderStateImpl rs =
 					(logisticspipes.proxy.object3d.impl.LPRenderStateImpl) SimpleServiceLocator.cclProxy.getRenderState();
 				com.mojang.blaze3d.vertex.VertexConsumer buffer =
-					bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.cutoutMipped());
+					bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.entityCutout(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
 				rs.bind(buffer, poseStack.last().pose(), poseStack.last().normal(), packedLight, packedOverlay);
 				rs.bufferSource = bufferSource;
 			}
@@ -177,7 +177,7 @@ public class LogisticsRenderPipe implements BlockEntityRenderer<LogisticsTileGen
 		logisticspipes.proxy.object3d.impl.LPRenderStateImpl rs =
 				(logisticspipes.proxy.object3d.impl.LPRenderStateImpl) SimpleServiceLocator.cclProxy.getRenderState();
 		com.mojang.blaze3d.vertex.VertexConsumer buffer =
-				bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.cutoutMipped());
+				bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.entityCutout(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
 		rs.bind(buffer, poseStack.last().pose(), poseStack.last().normal(), packedLight, packedOverlay);
 		rs.reset();
 
@@ -253,7 +253,7 @@ public class LogisticsRenderPipe implements BlockEntityRenderer<LogisticsTileGen
 					rs.pose = poseStack.last().pose();
 					rs.normal = poseStack.last().normal();
 					// signs drew with other RenderTypes, which ended the batch the pipe buffer belonged to
-					rs.buffer = bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.cutoutMipped());
+					rs.buffer = bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.entityCutout(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS));
 				}
 				// The Request Table is an isPipeBlock() pipe: LogisticsNewRenderPipe skips it and
 				// the 1.12 ISimpleBlockRenderingHandler that drew its block body was never ported,
