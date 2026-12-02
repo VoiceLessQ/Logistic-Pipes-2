@@ -5,8 +5,11 @@ import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -108,6 +111,10 @@ public class ClientProxy implements IProxy {
 
 	@Override
 	public LogisticsTileGenericPipe getPipeInDimensionAt(ResourceLocation dimension, int x, int y, int z, Player player) {
+		// integrated server: packet handlers for a ServerPlayer need the server level
+		if (player instanceof ServerPlayer serverPlayer) {
+			return getPipe(serverPlayer.server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension)), x, y, z);
+		}
 		Level level = Minecraft.getInstance().level;
 		if (level == null) return null;
 		if (!level.dimension().location().equals(dimension)) return null;
