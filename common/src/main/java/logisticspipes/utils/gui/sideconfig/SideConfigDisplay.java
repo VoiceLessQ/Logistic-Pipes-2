@@ -257,7 +257,7 @@ public abstract class SideConfigDisplay {
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
 		RenderUtil.bindBlockTexture();
-		RenderSystem.setShader(GameRenderer::getPositionTexShader);
+		RenderSystem.setShader(net.minecraft.client.renderer.CoreShaders.POSITION_TEX);
 
 		Tesselator tes = Tesselator.getInstance();
 		BufferBuilder buf = tes.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
@@ -382,7 +382,7 @@ public abstract class SideConfigDisplay {
 		com.mojang.blaze3d.platform.GlStateManager._clear(0x00000100 /* GL_DEPTH_BUFFER_BIT */);
 		// Swap in custom perspective projection matrix
 		RenderSystem.backupProjectionMatrix();
-		RenderSystem.setProjectionMatrix(toJoml(camera.getProjectionMatrix()), VertexSorting.DISTANCE_TO_ORIGIN);
+		RenderSystem.setProjectionMatrix(toJoml(camera.getProjectionMatrix()), com.mojang.blaze3d.ProjectionType.PERSPECTIVE);
 		// Load view matrix into the modelview stack
 		org.joml.Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
 		modelViewStack.pushMatrix();

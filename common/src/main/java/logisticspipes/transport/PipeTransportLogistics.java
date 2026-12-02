@@ -109,11 +109,11 @@ public class PipeTransportLogistics {
 		if (tile != null && chunk != null) {
 			// items are crossing a chunk boundary, mark both chunks modified
 			if (container.getBlockPos().getX() >> 4 != tile.getBlockPos().getX() >> 4 || container.getBlockPos().getZ() >> 4 != tile.getBlockPos().getZ() >> 4) {
-				chunk.setUnsaved(true);
+				chunk.markUnsaved();
 				if (tile instanceof LogisticsTileGenericPipe && ((LogisticsTileGenericPipe) tile).pipe != null && ((LogisticsTileGenericPipe) tile).pipe.transport != null && ((LogisticsTileGenericPipe) tile).pipe.transport.chunk != null) {
-					((LogisticsTileGenericPipe) tile).pipe.transport.chunk.setUnsaved(true);
+					((LogisticsTileGenericPipe) tile).pipe.transport.chunk.markUnsaved();
 				} else {
-					getWorld().getChunkAt(tile.getBlockPos()).setUnsaved(true);
+					getWorld().getChunkAt(tile.getBlockPos()).markUnsaved();
 				}
 			}
 		}

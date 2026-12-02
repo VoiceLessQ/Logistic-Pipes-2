@@ -43,20 +43,6 @@ public class LogisticsFluidContainer extends LogisticsItem implements IItemAdvan
 
 	@Override
 	@Nonnull
-	public String getDescriptionId(@Nonnull ItemStack stack) {
-		FluidIdentifierStack fluidStack = SimpleServiceLocator.logisticsFluidManager.getFluidFromContainer(ItemIdentifierStack.getFromStack(stack));
-		if (fluidStack != null) {
-			// Fluid.getDescriptionId() removed in 1.20.1; use FluidStack.getDisplayName()
-			String s = FluidPlatform.INSTANCE.displayName(fluidStack).getString();
-			if (s != null) {
-				return s;
-			}
-		}
-		return super.getDescriptionId(stack);
-	}
-
-	@Override
-	@Nonnull
 	public net.minecraft.network.chat.Component getName(@Nonnull ItemStack itemstack) {
 		FluidIdentifierStack fluidStack = SimpleServiceLocator.logisticsFluidManager.getFluidFromContainer(ItemIdentifierStack.getFromStack(itemstack));
 		if (fluidStack != null) {

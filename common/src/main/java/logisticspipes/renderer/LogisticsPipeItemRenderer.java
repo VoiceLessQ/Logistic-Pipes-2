@@ -5,13 +5,15 @@ import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.serialization.MapCodec;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,33 +25,21 @@ import logisticspipes.renderer.newpipe.LogisticsNewRenderPipe;
 import logisticspipes.renderer.newpipe.RenderEntry;
 
 /**
- * BEWLR that draws a pipe item using the same OBJ geometry pipeline as the in-world
+ * Special item model that draws a pipe item using the same OBJ geometry pipeline as the in-world
  * {@link LogisticsRenderPipe}, so inventory icons show the 3D pipe body instead of a sprite.
  */
-public class LogisticsPipeItemRenderer extends BlockEntityWithoutLevelRenderer {
+public class LogisticsPipeItemRenderer implements SpecialModelRenderer<Item> {
 
-	private static LogisticsPipeItemRenderer INSTANCE;
-
-	public static LogisticsPipeItemRenderer instance() {
-		if (INSTANCE == null) {
-			Minecraft mc = Minecraft.getInstance();
-			INSTANCE = new LogisticsPipeItemRenderer(
-				mc.getBlockEntityRenderDispatcher(),
-				mc.getEntityModels());
-		}
-		return INSTANCE;
-	}
-
-	public LogisticsPipeItemRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher dispatcher,
-			net.minecraft.client.model.geom.EntityModelSet modelSet) {
-		super(dispatcher, modelSet);
+	@Override
+	public Item extractArgument(ItemStack stack) {
+		return stack.getItem();
 	}
 
 	@Override
-	public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack pose,
-			MultiBufferSource buffers, int light, int overlay) {
-		if (!(stack.getItem() instanceof ItemLogisticsPipe)) return;
-		ItemLogisticsPipe item = (ItemLogisticsPipe) stack.getItem();
+	public void render(Item argument, ItemDisplayContext ctx, PoseStack pose,
+			MultiBufferSource buffers, int light, int overlay, boolean foil) {
+		if (!(argument instanceof ItemLogisticsPipe)) return;
+		ItemLogisticsPipe item = (ItemLogisticsPipe) argument;
 		CoreUnroutedPipe dummyPipe = item.getDummyPipe();
 		if (dummyPipe == null) return;
 		if (!SimpleServiceLocator.cclProxy.isActivated()) return;
@@ -77,6 +67,21 @@ public class LogisticsPipeItemRenderer extends BlockEntityWithoutLevelRenderer {
 			rs.draw();
 		} finally {
 			pose.popPose();
+		}
+	}
+
+	public record Unbaked() implements SpecialModelRenderer.Unbaked {
+
+		public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(new Unbaked());
+
+		@Override
+		public MapCodec<Unbaked> type() {
+			return MAP_CODEC;
+		}
+
+		@Override
+		public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
+			return new LogisticsPipeItemRenderer();
 		}
 	}
 }

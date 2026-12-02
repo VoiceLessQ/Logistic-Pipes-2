@@ -348,7 +348,7 @@ public class LogisticsHUDRenderer {
 		RenderSystem.enableBlend();
 		RenderSystem.defaultBlendFunc();
 		if (!lasers.isEmpty()) {
-			RenderSystem.setShader(GameRenderer::getPositionColorShader);
+			RenderSystem.setShader(net.minecraft.client.renderer.CoreShaders.POSITION_COLOR);
 			Tesselator tes = Tesselator.getInstance();
 			// The pose origin is the interpolated camera, not the player's feet as in 1.12.
 			net.minecraft.world.phys.Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();

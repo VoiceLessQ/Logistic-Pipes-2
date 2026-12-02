@@ -749,7 +749,7 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 	@Environment(EnvType.CLIENT)
 	@Nonnull
 	public ItemStack getPickedResult(BlockState state, HitResult target, net.minecraft.world.level.LevelReader levelReader, BlockPos pos, Player player) {
-		ItemStack pick = getCloneItemStack(levelReader, pos, state);
+		ItemStack pick = getCloneItemStack(levelReader, pos, state, false);
 		if (!pick.isEmpty()) {
 			return pick;
 		}

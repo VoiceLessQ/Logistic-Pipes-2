@@ -1,51 +1,55 @@
 package logisticspipes.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.MapCodec;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 import logisticspipes.items.LogisticsSolidBlockItem;
 
 /**
- * BEWLR that draws an LP solid block item using the same OBJ geometry as
+ * Special item model that draws an LP solid block item using the same OBJ geometry as
  * {@link LogisticsSolidBlockRenderer}. Vanilla ItemRenderer pre-applies the
  * {@code -0.5,-0.5,-0.5} centring translation before invoking this renderer, so
  * the shared draw path can be used unmodified.
  */
-public class LogisticsSolidBlockItemRenderer extends BlockEntityWithoutLevelRenderer {
+public class LogisticsSolidBlockItemRenderer implements SpecialModelRenderer<Item> {
 
-	private static LogisticsSolidBlockItemRenderer INSTANCE;
-
-	public static LogisticsSolidBlockItemRenderer instance() {
-		if (INSTANCE == null) {
-			Minecraft mc = Minecraft.getInstance();
-			INSTANCE = new LogisticsSolidBlockItemRenderer(
-					mc.getBlockEntityRenderDispatcher(),
-					mc.getEntityModels());
-		}
-		return INSTANCE;
-	}
-
-	public LogisticsSolidBlockItemRenderer(BlockEntityRenderDispatcher dispatcher, EntityModelSet modelSet) {
-		super(dispatcher, modelSet);
+	@Override
+	public Item extractArgument(ItemStack stack) {
+		return stack.getItem();
 	}
 
 	@Override
-	public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack pose,
-			MultiBufferSource buffers, int light, int overlay) {
-		if (!(stack.getItem() instanceof LogisticsSolidBlockItem)) return;
-		LogisticsSolidBlockItem item = (LogisticsSolidBlockItem) stack.getItem();
+	public void render(Item argument, ItemDisplayContext ctx, PoseStack pose,
+			MultiBufferSource buffers, int light, int overlay, boolean foil) {
+		if (!(argument instanceof LogisticsSolidBlockItem)) return;
+		LogisticsSolidBlockItem item = (LogisticsSolidBlockItem) argument;
 		pose.pushPose();
 		try {
 			LogisticsSolidBlockRenderer.renderSolid(item.getType(), pose, buffers, light, overlay);
 		} finally {
 			pose.popPose();
+		}
+	}
+
+	public record Unbaked() implements SpecialModelRenderer.Unbaked {
+
+		public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(new Unbaked());
+
+		@Override
+		public MapCodec<Unbaked> type() {
+			return MAP_CODEC;
+		}
+
+		@Override
+		public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
+			return new LogisticsSolidBlockItemRenderer();
 		}
 	}
 }

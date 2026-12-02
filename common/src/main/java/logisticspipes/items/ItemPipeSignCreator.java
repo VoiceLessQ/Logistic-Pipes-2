@@ -34,11 +34,6 @@ public class ItemPipeSignCreator extends LogisticsItem {
 		super(new Item.Properties().stacksTo(1).durability(250));
 	}
 
-	@Override
-	public boolean isEnchantable(@Nonnull ItemStack stack) {
-		return false;
-	}
-
 	@Nonnull
 	@Override
 	public InteractionResult useOn(net.minecraft.world.item.context.UseOnContext _ctx) {

@@ -813,12 +813,12 @@ public class LogisticsNewRenderPipe implements IHighlightPlacementRenderer {
 							double toAdd;
 							if (dir.ordinal() % 2 == 1) {
 								toAdd = 1 + (bound / LPConstants.PIPE_MIN_POS);
-								model2 = model2.apply(new LPScale(dir.getNormal().getX() != 0 ? toAdd : 1, dir.getNormal().getY() != 0 ? toAdd : 1, dir.getNormal().getZ() != 0 ? toAdd : 1));
+								model2 = model2.apply(new LPScale(dir.getUnitVec3i().getX() != 0 ? toAdd : 1, dir.getUnitVec3i().getY() != 0 ? toAdd : 1, dir.getUnitVec3i().getZ() != 0 ? toAdd : 1));
 							} else {
 								bound = 1 - bound;
 								toAdd = 1 + (bound / LPConstants.PIPE_MIN_POS);
-								model2 = model2.apply(new LPScale(dir.getNormal().getX() != 0 ? toAdd : 1, dir.getNormal().getY() != 0 ? toAdd : 1, dir.getNormal().getZ() != 0 ? toAdd : 1));
-								model2 = model2.apply(new LPTranslation(dir.getNormal().getX() * bound, dir.getNormal().getY() * bound, dir.getNormal().getZ() * bound));
+								model2 = model2.apply(new LPScale(dir.getUnitVec3i().getX() != 0 ? toAdd : 1, dir.getUnitVec3i().getY() != 0 ? toAdd : 1, dir.getUnitVec3i().getZ() != 0 ? toAdd : 1));
+								model2 = model2.apply(new LPTranslation(dir.getUnitVec3i().getX() * bound, dir.getUnitVec3i().getY() * bound, dir.getUnitVec3i().getZ() * bound));
 							}
 							model2 = model2.apply(new LPTranslation(min));
 							LogisticsNewRenderPipe.scaleMap.put(key, model2);

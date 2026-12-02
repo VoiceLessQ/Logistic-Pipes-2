@@ -267,9 +267,9 @@ public class GuiProgramCompiler extends LogisticsBaseGuiScreen {
 		return StreamSupport.stream(list.spliterator(), false).flatMap(
 				nbtBase -> LogisticsProgramCompilerTileEntity.programByCategory.get(ResourceLocation.parse(((StringTag) nbtBase).getAsString()))
 						.stream())
-				.filter(it -> TextUtil.translate(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(it).getDescriptionId()).toLowerCase().contains(search.getText().toLowerCase()))
+				.filter(it -> TextUtil.translate(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(it).getDescriptionId()).toLowerCase().contains(search.getText().toLowerCase()))
 				.sorted(Comparator.<ResourceLocation, Integer>comparing(o -> getSortingClass(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(o)))
-						.<String>thenComparing(o -> TextUtil.translate(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(o).getDescriptionId()).toLowerCase())
+						.<String>thenComparing(o -> TextUtil.translate(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(o).getDescriptionId()).toLowerCase())
 				)
 				.collect(Collectors.toList());
 	}
@@ -347,7 +347,7 @@ public class GuiProgramCompiler extends LogisticsBaseGuiScreen {
 		super.renderLabels(guiGraphics, par1, par2);
 		if (compiler.getCurrentTask() != null) {
 			guiGraphics.drawString(font, TextUtil.translate("gui.compiler.processing"), 10, 39, 0x000000, false);
-			Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(compiler.getCurrentTask());
+			Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(compiler.getCurrentTask());
 			String name;
 			if (item != null) {
 				name = item.getDescriptionId();

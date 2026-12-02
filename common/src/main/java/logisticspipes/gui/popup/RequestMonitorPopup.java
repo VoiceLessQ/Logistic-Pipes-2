@@ -219,7 +219,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 			target.clear();
 			target.bindWrite(true);
 			RenderSystem.setProjectionMatrix(new org.joml.Matrix4f().setOrtho(0.0F, imgWidth, imgHeight, 0.0F, 1000.0F, 21000.0F),
-					com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
+					com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC);
 			modelView.pushMatrix();
 			modelView.identity();
 			modelView.translate(0.0F, 0.0F, -11000.0F);
