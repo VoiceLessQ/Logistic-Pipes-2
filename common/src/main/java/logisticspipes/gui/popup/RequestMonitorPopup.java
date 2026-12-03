@@ -214,7 +214,9 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		GuiGraphics oldStored = getGuiGraphics();
 		com.mojang.blaze3d.pipeline.TextureTarget target = new com.mojang.blaze3d.pipeline.TextureTarget(imgWidth, imgHeight, true);
 		org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
+		com.mojang.blaze3d.pipeline.RenderTarget mainTarget = minecraft.mainRenderTarget;
 		try {
+			minecraft.mainRenderTarget = target;
 			target.setClearColor(0.15F, 0.15F, 0.15F, 1.0F);
 			target.clear();
 			target.bindWrite(true);
@@ -238,13 +240,13 @@ public class RequestMonitorPopup extends SubGuiScreen {
 				SimpleGraphics.drawVerticalLine(anchorX + 8, anchorY - 17, anchorY, Color.GREEN, 1);
 			}
 			renderLinkedOrderListLines(list, anchorX, anchorY);
-			RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+			logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 			String s = Integer.toString(orderId);
 			int badgeY = list.isEmpty() ? anchorY + 18 : anchorY - 40;
 			gg.blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, anchorX - 5, badgeY, 0.0f, 202.0f, 26, 26, 256, 256);
 			gg.drawString(minecraft.font, s, anchorX + 9 - minecraft.font.width(s) / 2, badgeY + 10, 16777215, true);
 			renderLinkedOrderListItems(list, anchorX, anchorY, Integer.MIN_VALUE / 2, Integer.MIN_VALUE / 2);
-			RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+			logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 			RenderSystem.enableBlend();
 			gg.flush();
 
@@ -260,8 +262,9 @@ public class RequestMonitorPopup extends SubGuiScreen {
 			storedGuiGraphics = oldStored;
 			SimpleGraphics.guiGraphics = oldStored;
 			modelView.popMatrix();
+			minecraft.mainRenderTarget = mainTarget;
 			target.destroyBuffers();
-			Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+			mainTarget.bindWrite(true);
 		}
 	}
 
@@ -303,7 +306,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		int leftSide = ((width - xSize) / 2);
 		int topSide = ((height - ySize) / 2);
 
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, leftSide, topSide, 0.0f, 0.0f, xSize, ySize, 256, 256);
 		// LP1 masked the map to the frame's hole with depth; clip to it instead
 		getGuiGraphics().enableScissor(leftSide + 22, topSide + 23, leftSide + 234, topSide + 164);
@@ -325,13 +328,13 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		int moveBackgroundX = (mapX - minX) % 16;
 		int moveBackgroundY = (mapY - minY) % 16;
 		TextureAtlasSprite stone = getTexture(Blocks.STONE);
-		RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 		for (int yVar = 0; yVar * 16 - moveBackgroundY < zoom.bottomRenderBorder; yVar++) {
 			for (int xVar = 0; xVar * 16 - moveBackgroundX < zoom.rightRenderBorder; xVar++) {
 				getGuiGraphics().blitSprite(RenderType::guiTextured, stone, innerLeftSide + xVar * 16 - moveBackgroundX, innerTopSide + yVar * 16 - moveBackgroundY, 16, 16);
 			}
 		}
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
 		RenderSystem.disableBlend();
 		LinkedLogisticsOrderList list = _table.watchedRequests.get(orderId).getValue2();
@@ -344,7 +347,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 			drawProgressPoint(innerLeftSide - mapX + 110, innerTopSide - mapY - 197 + pos, 0xff00ff00);
 		}
 
-		RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 		String s = Integer.toString(orderId);
 		if (!list.isEmpty()) {
 			getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, innerLeftSide - mapX + 97, innerTopSide - mapY - 220, 0.0f, 202.0f, 26, 26, 256, 256);
@@ -365,7 +368,7 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		leftSide *= zoom.zoom;
 		topSide *= zoom.zoom;
 
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, leftSide, topSide, 0.0f, 0.0f, xSize, ySize, 256, 256);
 	}
 
@@ -375,14 +378,14 @@ public class RequestMonitorPopup extends SubGuiScreen {
 		yPos += 13;
 		for (IOrderInfoProvider aList : list) {
 			if (aList.isInProgress()) {
-				RenderSystem.setShaderColor(0.1F, 0.9F, 0.1F, 1.0F);
+				logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.1F, 0.9F, 0.1F, 1.0F);
 			} else {
-				RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+				logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 			}
 			// GL_LIGHTING removed — use shaders
 			RenderSystem.setShaderTexture(0, RequestMonitorPopup.achievementTextures);
 			getGuiGraphics().blit(RenderType::guiTextured, RequestMonitorPopup.achievementTextures, startLeft - 5, yPos - 5, 0.0f, 202.0f, 26, 26, 256, 256);
-			RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+			logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 			renderItemAt(aList.getAsDisplayItem(), startLeft, yPos);
 			if (aList.isInProgress() && aList.getMachineProgress() != 0) {
 				getGuiGraphics().fill(startLeft - 4, yPos + 20, startLeft + 20, yPos + 24, 0xff000000);

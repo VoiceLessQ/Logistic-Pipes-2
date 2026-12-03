@@ -1,4 +1,5 @@
 {
+	"textures": {"particle": "logisticspipes:blocks/pipes/pipemodel"},
 	"display": {
 		"thirdperson_righthand": {
 			"rotation": [ 10, -45, 170 ],

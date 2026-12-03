@@ -226,9 +226,9 @@ public class HudChassisPipe extends BasicHUDGui {
 			RenderSystem.enableBlend();
 
 			if (shifted || hover || isSlotSelected(position)) {
-				RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1F);
+				logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1F);
 			} else {
-				RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.5F);
+				logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 0.5F);
 			}
 
 			net.minecraft.client.gui.GuiGraphics gg = logisticspipes.utils.gui.SimpleGraphics.guiGraphics;
@@ -262,9 +262,9 @@ public class HudChassisPipe extends BasicHUDGui {
 			if (inv.getIDStackInSlot(position) == null && shouldDisplayButton(position)) {
 				RenderSystem.enableBlend();
 				if (shifted) {
-					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+					logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 				} else {
-					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.3F);
+					logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 0.3F);
 				}
 				Minecraft mc = Minecraft.getInstance();
 				net.minecraft.client.gui.GuiGraphics gg2 = logisticspipes.utils.gui.SimpleGraphics.guiGraphics;

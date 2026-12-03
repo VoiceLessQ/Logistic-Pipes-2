@@ -29,6 +29,11 @@ public final class SimpleGraphics {
 
 	public static net.minecraft.client.gui.GuiGraphics guiGraphics = null;
 
+	public static void setShaderColor(float red, float green, float blue, float alpha) {
+		if (guiGraphics != null) guiGraphics.flush();
+		com.mojang.blaze3d.systems.RenderSystem.setShaderColor(red, green, blue, alpha);
+	}
+
 	private SimpleGraphics() {}
 
 	/**

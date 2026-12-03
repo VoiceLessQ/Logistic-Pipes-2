@@ -208,7 +208,7 @@ public final class LPGuiGraphics {
 
 	private static void doDrawSlotBackground(Minecraft mc, int x, int y, ResourceLocation slotDiskTexture) {
 		LPGuiGraphics.zLevel = 0;
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		net.minecraft.client.gui.GuiGraphics gg = SimpleGraphics.guiGraphics;
 		gg.blit(RenderType::guiTextured, slotDiskTexture, x, y, 0.0f, 0.0f, 18, 18, 18, 18);
 		// 1-pixel darker inset border so the slot visually separates from the panel on light backgrounds.
@@ -254,7 +254,7 @@ public final class LPGuiGraphics {
 
 	public static void drawLockBackground(Minecraft mc, int x, int y) {
 		LPGuiGraphics.zLevel = 0;
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		RenderSystem.enableBlend();
 		SimpleGraphics.guiGraphics.blit(RenderType::guiTextured, LPGuiGraphics.LOCK_ICON, x, y, 0.0f, 0.0f, 14, 15, 14, 15);
 		RenderSystem.disableBlend();
@@ -262,7 +262,7 @@ public final class LPGuiGraphics {
 
 	private static void drawTexture16by16(Minecraft mc, int x, int y, ResourceLocation tex) {
 		LPGuiGraphics.zLevel = 0;
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		RenderSystem.enableBlend();
 		SimpleGraphics.guiGraphics.blit(RenderType::guiTextured, tex, x, y, 0.0f, 0.0f, 16, 16, 16, 16);
 		RenderSystem.disableBlend();
@@ -279,7 +279,7 @@ public final class LPGuiGraphics {
 	/** LP1's glColor4b HUD tint: day darkens to 64/127, alpha is 0..127 like the signed byte. */
 	public static void setHudColor(boolean day, int alpha) {
 		float c = day ? 64 / 127F : 1F;
-		RenderSystem.setShaderColor(c, c, c, alpha / 127F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(c, c, c, alpha / 127F);
 	}
 
 	public static void drawGuiBackGround(Minecraft mc, int guiLeft, int guiTop, int right, int bottom, float zLevel, boolean resetColor) {
@@ -288,7 +288,7 @@ public final class LPGuiGraphics {
 
 	public static void drawGuiBackGround(Minecraft mc, int guiLeft, int guiTop, int right, int bottom, float zLevel, boolean resetColor, boolean displayTop, boolean displayLeft, boolean displayBottom, boolean displayRight) {
 		if (resetColor) {
-			RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+			logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		}
 		net.minecraft.client.gui.GuiGraphics gg = SimpleGraphics.guiGraphics;
 		if (gg == null) return;

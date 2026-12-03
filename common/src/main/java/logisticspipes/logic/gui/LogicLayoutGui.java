@@ -137,7 +137,7 @@ public class LogicLayoutGui extends LogisticsBaseGuiScreen {
 		int leftSide = ((width - imageWidth) / 2);
 		int topSide = ((height - imageHeight) / 2);
 
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		guiGraphics.blit(RenderType::guiTextured, LogicLayoutGui.achievementTextures, leftSide, topSide, 0.0f, 0.0f, 256, 202, 256, 256);
 
 		topPos = (int) (topPos * 1 / zoom.zoom);
@@ -148,7 +148,7 @@ public class LogicLayoutGui extends LogisticsBaseGuiScreen {
 		topSide *= 1 / zoom.zoom;
 
 		RenderSystem.disableBlend();
-		RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 		RenderSystem.enableBlend();
 
 		topPos = (int) (topPos * zoom.zoom);
@@ -158,7 +158,7 @@ public class LogicLayoutGui extends LogisticsBaseGuiScreen {
 		leftSide *= zoom.zoom;
 		topSide *= zoom.zoom;
 
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		guiGraphics.blit(RenderType::guiTextured, LogicLayoutGui.achievementTextures, leftSide, topSide, 0.0f, 0.0f, 256, 202, 256, 256);
 	}
 
@@ -168,14 +168,14 @@ public class LogicLayoutGui extends LogisticsBaseGuiScreen {
 		yPos += 13;
 		for (IOrderInfoProvider aList : list) {
 			if (aList.isInProgress()) {
-				RenderSystem.setShaderColor(0.1F, 0.9F, 0.1F, 1.0F);
+				logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.1F, 0.9F, 0.1F, 1.0F);
 			} else {
-				RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+				logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 			}
 			// GL_LIGHTING removed — use shaders
 			RenderSystem.setShaderTexture(0, LogicLayoutGui.achievementTextures);
 			guiGraphics.blit(RenderType::guiTextured, LogicLayoutGui.achievementTextures, startLeft - 5, yPos - 5, 0.0f, 202.0f, 26, 26, 256, 256);
-			RenderSystem.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
+			logisticspipes.utils.gui.SimpleGraphics.setShaderColor(0.7F, 0.7F, 0.7F, 1.0F);
 			//renderItemAt(aList.getAsDisplayItem(), startLeft, yPos);
 			if (aList.isInProgress() && aList.getMachineProgress() != 0) {
 				guiGraphics.fill(startLeft - 4, yPos + 20, startLeft + 20, yPos + 24, 0xff000000);

@@ -511,7 +511,7 @@ public class LogisticsHUDRenderer {
 			drawBlockInfo(mc, stack, textData, dProgress);
 			gg.flush();
 		} finally {
-			RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+			logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 			RenderSystem.enableDepthTest();
 			logisticspipes.utils.gui.SimpleGraphics.guiGraphics = previous;
 			ggPose.popPose();
@@ -529,9 +529,9 @@ public class LogisticsHUDRenderer {
 		width = Math.max(32, width + 15);
 		int left = (int) ((-0.5 * (width - 32)) * dProgress) - 16;
 		int top = (int) ((-0.5 * (heigth - 32)) * dProgress) - 16;
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 96 / 127F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 96 / 127F);
 		LPGuiGraphics.drawGuiBackGround(mc, left, top, (int) ((0.5 * (width - 32)) * dProgress) + 16, (int) ((0.5 * (heigth - 32)) * dProgress) + 16, 0, false);
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+		logisticspipes.utils.gui.SimpleGraphics.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		if (dProgress < 1.0D) return;
 		gg.pose().pushPose();
 		gg.pose().translate(left, top, 0.0F);
