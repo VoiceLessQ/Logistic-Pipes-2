@@ -145,7 +145,7 @@ public final class SharedGameTests {
 				grid.add(stack);
 			}
 			CraftingInput input = CraftingInput.of(3, 3, grid);
-			RecipeHolder<CraftingRecipe> holder = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
+			RecipeHolder<CraftingRecipe> holder = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
 					.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no recipe for " + count + " remote orderers"));
 			ItemStack result = holder.value().assemble(input, level.registryAccess());
 			helper.assertTrue(result.is(LPItems.remoteOrderer.get()), count + " orderers -> " + result + " via " + holder.id());
@@ -260,7 +260,7 @@ public final class SharedGameTests {
 		}
 		LogisticsTileGenericPipe tile = placeBasicPipe(helper);
 		BlockPos turtle = PIPE.east();
-		helper.setBlock(turtle, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+		helper.setBlock(turtle, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.computerCraftModID, "turtle_normal")));
 		int east = net.minecraft.core.Direction.EAST.ordinal();
 		helper.runAfterDelay(5, () -> {
@@ -314,7 +314,7 @@ public final class SharedGameTests {
 			return;
 		}
 		BlockPos pos = new BlockPos(1, 2, 1);
-		helper.setBlock(pos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+		helper.setBlock(pos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.storagedrawersModID, "oak_full_drawers_2")).defaultBlockState());
 		logisticspipes.interfaces.IInventoryUtil util = hidingInventoryUtil(helper, pos, network.rs485.logisticspipes.inventory.ProviderMode.DEFAULT);
 		helper.assertTrue(util instanceof network.rs485.logisticspipes.proxy.StorageDrawersInventoryHandler, "handler " + util);
@@ -374,7 +374,7 @@ public final class SharedGameTests {
 		player.setGameMode(GameType.SURVIVAL);
 		for (String name : new String[] { "frame", "power_junction", "security_station", "crafting_table", "crafting_table_fuzzy",
 				"statistics_table", "power_provider_rf", "power_provider_eu", "power_provider_mj", "program_compiler" }) {
-			net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+			net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
 					net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, name));
 			BlockState state = block.defaultBlockState();
 			helper.assertTrue(state.getDestroySpeed(helper.getLevel(), abs) == 6.0F, name + " hardness " + state.getDestroySpeed(helper.getLevel(), abs));
@@ -403,24 +403,24 @@ public final class SharedGameTests {
 		orderer.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
 		CraftingInput dyeInput = CraftingInput.of(2, 1, List.of(orderer, new ItemStack(Items.BLACK_DYE)));
-		RecipeHolder<CraftingRecipe> dye = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, dyeInput, level)
+		RecipeHolder<CraftingRecipe> dye = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, dyeInput, level)
 				.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no orderer dye recipe"));
 		ItemStack black = dye.value().assemble(dyeInput, level.registryAccess());
 		var model = black.get(DataComponents.CUSTOM_MODEL_DATA);
-		helper.assertTrue(model != null && model.value() == 1, "black dye -> " + model + " via " + dye.id());
+		helper.assertTrue(model != null && model.getFloat(0) == 1, "black dye -> " + model + " via " + dye.id());
 		helper.assertTrue(black.has(DataComponents.CUSTOM_DATA), "dyed orderer lost its link");
 
 		CraftingInput resetInput = CraftingInput.of(1, 1, List.of(black));
-		RecipeHolder<CraftingRecipe> reset = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, resetInput, level)
+		RecipeHolder<CraftingRecipe> reset = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, resetInput, level)
 				.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no reset for a dyed orderer"));
 		ItemStack clean = reset.value().assemble(resetInput, level.registryAccess());
 		helper.assertTrue(!clean.has(DataComponents.CUSTOM_DATA), "reset kept the link");
 		helper.assertTrue(java.util.Objects.equals(clean.get(DataComponents.CUSTOM_MODEL_DATA), model), "reset lost the colour: " + clean);
 
 		ItemStack white = black.copy();
-		white.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(16));
+		white.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(List.of((float) 16), List.of(), List.of(), List.of()));
 		CraftingInput mixed = CraftingInput.of(2, 1, List.of(black, white));
-		helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, mixed, level).isEmpty(), "mixed colours matched a recipe");
+		helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, mixed, level).isEmpty(), "mixed colours matched a recipe");
 		helper.succeed();
 	}
 
@@ -438,13 +438,13 @@ public final class SharedGameTests {
 				.get(logisticspipes.blocks.LogisticsProgramCompilerTileEntity.ProgrammCategories.FLUID);
 		for (Item pipe : new Item[] { LPItems.pipeFluidRequest.get(), LPItems.pipeFluidProvider.get(), LPItems.pipeFluidSatellite.get(),
 				LPItems.pipeFluidInsertion.get(), LPItems.pipeFluidExtractor.get() }) {
-			CraftingRecipe recipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream().map(RecipeHolder::value)
-					.filter(r -> r.getResultItem(level.registryAccess()).is(pipe)).findFirst().orElse(null);
+			CraftingRecipe recipe = craftingRecipes(level)
+					.filter(r -> resultOf(r, level).is(pipe)).findFirst().orElse(null);
 			helper.assertTrue(recipe != null, "no crafting recipe for " + pipe);
 			// dedicated servers send recipes to the client (and JEI) through the serializer
 			CraftingRecipe synced = networkRoundTrip(recipe, level.registryAccess());
-			helper.assertTrue(synced.getResultItem(level.registryAccess()).is(pipe)
-					&& synced.getIngredients().size() == recipe.getIngredients().size(), "recipe for " + pipe + " changed over the network");
+			helper.assertTrue(resultOf(synced, level).is(pipe)
+					&& slots(synced).size() == slots(recipe).size(), "recipe for " + pipe + " changed over the network");
 			helper.assertTrue(programs != null && programs.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(pipe)),
 					"no FLUID program for " + pipe);
 		}
@@ -478,7 +478,7 @@ public final class SharedGameTests {
 	public static void itemIdentifierKeepsComponents(GameTestHelper helper) {
 		var registries = helper.getLevel().registryAccess();
 		ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
-		sword.enchant(registries.registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SHARPNESS), 3);
+		sword.enchant(registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 3);
 		sword.set(DataComponents.CUSTOM_NAME, Component.literal("lpgametest"));
 		sword.setDamageValue(5);
 		ItemStack potion = PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS);
@@ -1168,29 +1168,29 @@ public final class SharedGameTests {
 	}
 
 	public static void craftingMk2Mk3RecipesOffByDefault(GameTestHelper helper) {
-		var recipes = helper.getLevel().getRecipeManager();
+		var recipes = helper.getLevel().recipeAccess();
 		for (String name : List.of("pipe/pipe_crafting_mk2", "pipe/pipe_crafting_mk3")) {
-			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name)).isEmpty(), name + " loaded with craftingPipeMk2Mk3 off");
+			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name))).isEmpty(), name + " loaded with craftingPipeMk2Mk3 off");
 		}
 		helper.succeed();
 	}
 
 	public static void classicBetaRecipesFollowConfig(GameTestHelper helper) {
-		var recipes = helper.getLevel().getRecipeManager();
+		var recipes = helper.getLevel().recipeAccess();
 		boolean on = logisticspipes.config.Configs.getClassicBetaRecipes();
 		for (String name : List.of("beta/component_route_processor", "beta/pipe_basic", "beta/pipe_chassis_mk1", "beta/module_item_sink")) {
-			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name)).isPresent() == on, name + " loaded: " + !on + ", classicBetaRecipes " + on);
+			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name))).isPresent() == on, name + " loaded: " + !on + ", classicBetaRecipes " + on);
 		}
 		for (String name : List.of("pipe_basic", "disk", "pipe_chassis_mk1", "module_item_sink")) {
-			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name)).isPresent() != on, name + " loaded: " + on + ", classicBetaRecipes " + on);
+			helper.assertTrue(recipes.byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("logisticspipes", name))).isPresent() != on, name + " loaded: " + on + ", classicBetaRecipes " + on);
 		}
-		var access = helper.getLevel().registryAccess();
 		java.util.Set<Item> covered = new java.util.HashSet<>();
-		recipes.getRecipes().stream().filter(h -> h.id().getPath().startsWith("beta/")).forEach(h -> covered.add(h.value().getResultItem(access).getItem()));
+		recipes.getRecipes().stream().filter(h -> h.id().location().getPath().startsWith("beta/") && h.value() instanceof CraftingRecipe)
+				.forEach(h -> covered.add(resultOf((CraftingRecipe) h.value(), helper.getLevel()).getItem()));
 		recipes.getRecipes().stream()
-				.filter(h -> h.id().getNamespace().equals("logisticspipes") && !h.id().getPath().startsWith("beta/") && !h.id().getPath().endsWith("_beta"))
+				.filter(h -> h.id().location().getNamespace().equals("logisticspipes") && !h.id().location().getPath().startsWith("beta/") && !h.id().location().getPath().endsWith("_beta"))
 				.filter(h -> h.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe || h.value() instanceof net.minecraft.world.item.crafting.ShapelessRecipe)
-				.forEach(h -> helper.assertTrue(!covered.contains(h.value().getResultItem(access).getItem()), h.id() + " still loaded next to its beta recipe"));
+				.forEach(h -> helper.assertTrue(!covered.contains(resultOf((CraftingRecipe) h.value(), helper.getLevel()).getItem()), h.id().location() + " still loaded next to its beta recipe"));
 		helper.succeed();
 	}
 
@@ -1393,8 +1393,8 @@ public final class SharedGameTests {
 		helper.assertTrue(program.toString().equals(target), "programmer flashed with '" + target + "', expected " + program);
 		ServerLevel level = helper.getLevel();
 		Item pipe = LPItems.pipeProvider.get();
-		CraftingRecipe recipe = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream().map(RecipeHolder::value)
-				.filter(r -> r.getResultItem(level.registryAccess()).is(pipe)).findFirst()
+		CraftingRecipe recipe = craftingRecipes(level)
+				.filter(r -> resultOf(r, level).is(pipe)).findFirst()
 				.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no crafting recipe for " + pipe));
 		CraftingInput flashed = programmerGrid(recipe, programmer);
 		helper.assertTrue(recipe.matches(flashed, level), "flashed programmer does not fit the " + pipe + " recipe");
@@ -1407,14 +1407,30 @@ public final class SharedGameTests {
 		helper.assertFalse(recipe.matches(blank, level), "blank programmer fits the " + pipe + " recipe");
 	}
 
+	private static java.util.stream.Stream<CraftingRecipe> craftingRecipes(ServerLevel level) {
+		return level.recipeAccess().getRecipes().stream().map(RecipeHolder::value)
+				.filter(r -> r instanceof CraftingRecipe).map(r -> (CraftingRecipe) r);
+	}
+
+	private static ItemStack resultOf(CraftingRecipe recipe, ServerLevel level) {
+		if (!(recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe) && !(recipe instanceof net.minecraft.world.item.crafting.ShapelessRecipe)) return ItemStack.EMPTY;
+		return recipe.assemble(CraftingInput.EMPTY, level.registryAccess());
+	}
+
+	private static List<java.util.Optional<net.minecraft.world.item.crafting.Ingredient>> slots(CraftingRecipe recipe) {
+		if (recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped) return shaped.getIngredients();
+		return recipe.placementInfo().ingredients().stream().map(java.util.Optional::of).toList();
+	}
+
 	private static CraftingInput programmerGrid(CraftingRecipe recipe, ItemStack programmer) {
 		int width = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getWidth() : 3;
 		int height = recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getHeight() : 3;
 		List<ItemStack> grid = new ArrayList<>();
-		for (var ingredient : recipe.getIngredients()) {
-			if (ingredient.isEmpty()) grid.add(ItemStack.EMPTY);
-			else if (ingredient.getItems().length > 0 && ingredient.getItems()[0].is(LPItems.logisticsProgrammer.get())) grid.add(programmer.copyWithCount(1));
-			else grid.add(ingredient.getItems()[0].copy());
+		for (var slot : slots(recipe)) {
+			Item first = slot.flatMap(ingredient -> ingredient.items().findFirst()).map(net.minecraft.core.Holder::value).orElse(null);
+			if (first == null) grid.add(ItemStack.EMPTY);
+			else if (first == LPItems.logisticsProgrammer.get()) grid.add(programmer.copyWithCount(1));
+			else grid.add(new ItemStack(first));
 		}
 		while (grid.size() < width * height) grid.add(ItemStack.EMPTY);
 		return CraftingInput.of(width, height, grid);

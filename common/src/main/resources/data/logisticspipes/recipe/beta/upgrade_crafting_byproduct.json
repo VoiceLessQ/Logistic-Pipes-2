@@ -19,15 +19,9 @@
     "RgR"
   ],
   "key": {
-    "C": {
-      "item": "logisticspipes:component_logic_expander"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "g": {
-      "tag": "minecraft:planks"
-    }
+    "C": "logisticspipes:component_logic_expander",
+    "R": "minecraft:redstone",
+    "g": "#minecraft:planks"
   },
   "result": {
     "id": "logisticspipes:upgrade_crafting_byproduct"

@@ -19,15 +19,9 @@
     "r"
   ],
   "key": {
-    "B": {
-      "item": "logisticspipes:pipe_request"
-    },
-    "U": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "r": {
-      "item": "logisticspipes:component_logic_expander"
-    }
+    "B": "logisticspipes:pipe_request",
+    "U": "logisticspipes:component_route_processor",
+    "r": "logisticspipes:component_logic_expander"
   },
   "result": {
     "id": "logisticspipes:pipe_request_mk2"

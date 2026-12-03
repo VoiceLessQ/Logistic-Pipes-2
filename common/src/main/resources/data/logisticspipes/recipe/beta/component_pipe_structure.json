@@ -19,9 +19,7 @@
     "I I"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    }
+    "I": "minecraft:iron_ingot"
   },
   "result": {
     "id": "logisticspipes:component_pipe_structure"

@@ -19,18 +19,10 @@
     " p "
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "E": {
-      "item": "minecraft:ender_pearl"
-    },
-    "p": {
-      "item": "logisticspipes:component_micro_packager"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "P": "logisticspipes:pipe_basic",
+    "E": "minecraft:ender_pearl",
+    "p": "logisticspipes:component_micro_packager",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:pipe_inventory_system_connector"

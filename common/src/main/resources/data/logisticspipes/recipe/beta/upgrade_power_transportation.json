@@ -19,18 +19,10 @@
     "PRP"
   ],
   "key": {
-    "C": {
-      "item": "logisticspipes:component_logic_expander"
-    },
-    "P": {
-      "item": "minecraft:paper"
-    },
-    "R": {
-      "item": "logisticspipes:component_focus_lense"
-    },
-    "G": {
-      "item": "minecraft:glowstone"
-    }
+    "C": "logisticspipes:component_logic_expander",
+    "P": "minecraft:paper",
+    "R": "logisticspipes:component_focus_lense",
+    "G": "minecraft:glowstone"
   },
   "result": {
     "id": "logisticspipes:upgrade_power_transportation",

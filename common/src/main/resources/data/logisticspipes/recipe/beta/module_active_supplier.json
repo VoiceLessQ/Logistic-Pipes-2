@@ -14,12 +14,8 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "logisticspipes:module_passive_supplier"
-    },
-    {
-      "item": "logisticspipes:component_logic_expander"
-    }
+    "logisticspipes:module_passive_supplier",
+    "logisticspipes:component_logic_expander"
   ],
   "result": {
     "id": "logisticspipes:module_active_supplier"

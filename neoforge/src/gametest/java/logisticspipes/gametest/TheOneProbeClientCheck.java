@@ -47,7 +47,7 @@ final class TheOneProbeClientCheck {
 	/** Stands the player on top of {@code pipe}, sneaking (extended mode), looking down, probe in hand, so TOP's own overlay shows the LP lines. */
 	static void lookAtPipe(Minecraft mc, BlockPos pipe) {
 		mc.options.keyShift.setDown(true);
-		ItemStack probe = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("theoneprobe", "probe")));
+		ItemStack probe = new ItemStack(BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath("theoneprobe", "probe")));
 		double x = pipe.getX() + 0.5, y = pipe.getY() + 1, z = pipe.getZ() + 0.5;
 		LPClientChecks.onServer(mc.getSingleplayerServer(), () -> {
 			ServerPlayer sp = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());

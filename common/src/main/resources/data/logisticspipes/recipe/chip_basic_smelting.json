@@ -1,6 +1,6 @@
 {
   "type": "minecraft:smelting",
-  "ingredient": {"item": "logisticspipes:chip_basic_raw"},
+  "ingredient": "logisticspipes:chip_basic_raw",
   "result": {"id": "logisticspipes:chip_basic"},
   "experience": 0.5,
   "cookingtime": 200

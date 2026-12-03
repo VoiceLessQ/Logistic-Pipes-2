@@ -9,8 +9,8 @@
   ],
   "pattern": ["c", "t"],
   "key": {
-    "c": {"item": "logisticspipes:chip_basic"},
-    "t": {"item": "logisticspipes:crafting_table"}
+    "c": "logisticspipes:chip_basic",
+    "t": "logisticspipes:crafting_table"
   },
   "result": {"id": "logisticspipes:crafting_table_fuzzy"}
 }

@@ -19,18 +19,10 @@
     " m "
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "p": {
-      "item": "logisticspipes:component_micro_packager"
-    },
-    "m": {
-      "item": "logisticspipes:component_micro_servo"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "P": "logisticspipes:pipe_basic",
+    "p": "logisticspipes:component_micro_packager",
+    "m": "logisticspipes:component_micro_servo",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:pipe_provider"

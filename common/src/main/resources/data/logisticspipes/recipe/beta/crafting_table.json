@@ -19,18 +19,10 @@
     "wSw"
   ],
   "key": {
-    "w": {
-      "tag": "minecraft:planks"
-    },
-    "C": {
-      "item": "minecraft:crafting_table"
-    },
-    "S": {
-      "item": "minecraft:chest"
-    },
-    "G": {
-      "item": "logisticspipes:component_logic_expander"
-    }
+    "w": "#minecraft:planks",
+    "C": "minecraft:crafting_table",
+    "S": "minecraft:chest",
+    "G": "logisticspipes:component_logic_expander"
   },
   "result": {
     "id": "logisticspipes:crafting_table"

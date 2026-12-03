@@ -19,15 +19,9 @@
     "igi"
   ],
   "key": {
-    "i": {
-      "tag": "c:dyes/black"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "g": {
-      "item": "minecraft:gold_nugget"
-    }
+    "i": "#c:dyes/black",
+    "r": "minecraft:redstone",
+    "g": "minecraft:gold_nugget"
   },
   "result": {
     "id": "logisticspipes:disk"

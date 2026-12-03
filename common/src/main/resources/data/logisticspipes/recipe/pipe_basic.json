@@ -12,12 +12,8 @@
     "p"
   ],
   "key": {
-    "f": {
-      "item": "logisticspipes:chip_fpga"
-    },
-    "p": {
-      "item": "logisticspipes:pipe_transport_basic"
-    }
+    "f": "logisticspipes:chip_fpga",
+    "p": "logisticspipes:pipe_transport_basic"
   },
   "result": {
     "id": "logisticspipes:pipe_basic"

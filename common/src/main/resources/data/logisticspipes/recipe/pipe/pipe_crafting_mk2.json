@@ -11,9 +11,9 @@
   ],
   "pattern": ["u", "p", "r"],
   "key": {
-    "u": {"item": "logisticspipes:upgrade_item_extraction"},
-    "p": {"item": "logisticspipes:pipe_crafting"},
-    "r": {"item": "minecraft:redstone"}
+    "u": "logisticspipes:upgrade_item_extraction",
+    "p": "logisticspipes:pipe_crafting",
+    "r": "minecraft:redstone"
   },
   "result": {"id": "logisticspipes:pipe_crafting_mk2", "count": 1}
 }

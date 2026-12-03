@@ -6,21 +6,11 @@
     "sls"
   ],
   "key": {
-    "s": {
-      "tag": "c:sands"
-    },
-    "d": {
-      "tag": "c:gems/diamond"
-    },
-    "g": {
-      "tag": "c:ingots/gold"
-    },
-    "r": {
-      "tag": "c:dusts/redstone"
-    },
-    "l": {
-      "tag": "c:gems/lapis"
-    }
+    "s": "#c:sands",
+    "d": "#c:gems/diamond",
+    "g": "#c:ingots/gold",
+    "r": "#c:dusts/redstone",
+    "l": "#c:gems/lapis"
   },
   "result": {
     "id": "logisticspipes:chip_fpga_raw",

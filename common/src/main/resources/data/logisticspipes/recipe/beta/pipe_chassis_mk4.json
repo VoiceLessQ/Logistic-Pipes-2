@@ -19,15 +19,9 @@
     "ggg"
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    },
-    "g": {
-      "item": "minecraft:gold_ingot"
-    }
+    "P": "logisticspipes:pipe_basic",
+    "i": "minecraft:iron_ingot",
+    "g": "minecraft:gold_ingot"
   },
   "result": {
     "id": "logisticspipes:pipe_chassis_mk4"

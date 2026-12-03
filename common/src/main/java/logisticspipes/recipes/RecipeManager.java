@@ -142,22 +142,22 @@ public class RecipeManager {
 				String patternStr = pattern.toString();
 				if (!patternStr.contains(String.valueOf(index.getIndex()))) continue;
 
-				JsonObject key = new JsonObject();
+				com.google.gson.JsonElement key;
 				if (index.getValue() instanceof String) {
 					// Ore dict name to a c: tag, or "item:<id>" when no common tag exists.
 					String mapped = oreDictToTag((String) index.getValue());
 					if (mapped.startsWith("item:")) {
-						key.addProperty("item", mapped.substring("item:".length()));
+						key = new com.google.gson.JsonPrimitive(mapped.substring("item:".length()));
 					} else {
-						key.addProperty("tag", mapped);
+						key = new com.google.gson.JsonPrimitive("#" + mapped);
 					}
 				} else if (index.getValue() instanceof ItemStack) {
 					ItemStack stack = (ItemStack) index.getValue();
-					key.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+					key = new com.google.gson.JsonPrimitive(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
 				} else if (index.getValue() instanceof Item) {
-					key.addProperty("item", BuiltInRegistries.ITEM.getKey((Item) index.getValue()).toString());
+					key = new com.google.gson.JsonPrimitive(BuiltInRegistries.ITEM.getKey((Item) index.getValue()).toString());
 				} else if (index.getValue() instanceof Block) {
-					key.addProperty("item", BuiltInRegistries.ITEM.getKey(Item.BY_BLOCK.get((Block) index.getValue())).toString());
+					key = new com.google.gson.JsonPrimitive(BuiltInRegistries.ITEM.getKey(Item.BY_BLOCK.get((Block) index.getValue())).toString());
 				} else if (RecipePlatform.INSTANCE.nbtIngredientJson(index.getValue()) instanceof JsonObject nbtJson) {
 					key = nbtJson;
 				} else {

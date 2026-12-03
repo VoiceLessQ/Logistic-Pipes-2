@@ -18,12 +18,8 @@
     "iPi"
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    }
+    "P": "logisticspipes:pipe_basic",
+    "i": "minecraft:iron_ingot"
   },
   "result": {
     "id": "logisticspipes:pipe_chassis_mk2"

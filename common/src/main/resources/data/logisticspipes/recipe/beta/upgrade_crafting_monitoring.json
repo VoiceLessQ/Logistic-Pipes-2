@@ -19,24 +19,12 @@
     "RPR"
   ],
   "key": {
-    "L": {
-      "tag": "c:dyes/blue"
-    },
-    "a": {
-      "tag": "c:dyes/green"
-    },
-    "b": {
-      "tag": "c:dyes/yellow"
-    },
-    "C": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "P": {
-      "item": "logisticspipes:pipe_crafting"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "L": "#c:dyes/blue",
+    "a": "#c:dyes/green",
+    "b": "#c:dyes/yellow",
+    "C": "logisticspipes:component_route_processor",
+    "P": "logisticspipes:pipe_crafting",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:upgrade_crafting_monitoring"

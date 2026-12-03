@@ -19,15 +19,9 @@
     "i"
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "g": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "i": {
-      "item": "logisticspipes:component_micro_packager"
-    }
+    "P": "logisticspipes:pipe_basic",
+    "g": "logisticspipes:component_route_processor",
+    "i": "logisticspipes:component_micro_packager"
   },
   "result": {
     "id": "logisticspipes:pipe_request"

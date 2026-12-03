@@ -19,12 +19,8 @@
     " b "
   ],
   "key": {
-    "b": {
-      "tag": "c:dyes/white"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    }
+    "b": "#c:dyes/white",
+    "I": "minecraft:iron_ingot"
   },
   "result": {
     "id": "logisticspipes:upgrade_opaque"

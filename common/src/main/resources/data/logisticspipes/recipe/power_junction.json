@@ -9,11 +9,11 @@
   ],
   "pattern": [" c ", "rfr", "ibi"],
   "key": {
-    "c": {"item": "logisticspipes:chip_basic"},
-    "r": {"item": "minecraft:redstone"},
-    "f": {"item": "logisticspipes:frame"},
-    "i": {"tag": "c:ingots/iron"},
-    "b": {"item": "minecraft:redstone_block"}
+    "c": "logisticspipes:chip_basic",
+    "r": "minecraft:redstone",
+    "f": "logisticspipes:frame",
+    "i": "#c:ingots/iron",
+    "b": "minecraft:redstone_block"
   },
   "result": {"id": "logisticspipes:power_junction"}
 }

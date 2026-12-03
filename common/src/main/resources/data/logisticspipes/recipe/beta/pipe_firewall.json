@@ -19,15 +19,9 @@
     "n n"
   ],
   "key": {
-    "n": {
-      "item": "minecraft:nether_bricks"
-    },
-    "l": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "p": {
-      "item": "logisticspipes:pipe_basic"
-    }
+    "n": "minecraft:nether_bricks",
+    "l": "logisticspipes:component_route_processor",
+    "p": "logisticspipes:pipe_basic"
   },
   "result": {
     "id": "logisticspipes:pipe_firewall"

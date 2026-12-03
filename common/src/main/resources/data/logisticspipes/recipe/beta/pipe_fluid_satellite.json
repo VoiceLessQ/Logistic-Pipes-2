@@ -19,15 +19,9 @@
     " c "
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_fluid_basic"
-    },
-    "c": {
-      "item": "logisticspipes:component_micro_capsulator"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "P": "logisticspipes:pipe_fluid_basic",
+    "c": "logisticspipes:component_micro_capsulator",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:pipe_fluid_satellite"

@@ -19,18 +19,10 @@
     "PrP"
   ],
   "key": {
-    "C": {
-      "item": "logisticspipes:component_logic_expander"
-    },
-    "P": {
-      "item": "minecraft:paper"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "s": {
-      "tag": "c:slime_balls"
-    }
+    "C": "logisticspipes:component_logic_expander",
+    "P": "minecraft:paper",
+    "r": "minecraft:redstone",
+    "s": "#c:slime_balls"
   },
   "result": {
     "id": "logisticspipes:upgrade_sneaky"

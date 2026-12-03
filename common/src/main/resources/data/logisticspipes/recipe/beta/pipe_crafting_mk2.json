@@ -33,15 +33,9 @@
     "r"
   ],
   "key": {
-    "B": {
-      "item": "logisticspipes:pipe_crafting"
-    },
-    "U": {
-      "item": "logisticspipes:component_logic_expander"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "B": "logisticspipes:pipe_crafting",
+    "U": "logisticspipes:component_logic_expander",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:pipe_crafting_mk2"

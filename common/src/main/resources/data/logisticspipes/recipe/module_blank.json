@@ -13,15 +13,9 @@
     "g"
   ],
   "key": {
-    "r": {
-      "tag": "c:dusts/redstone"
-    },
-    "p": {
-      "item": "minecraft:paper"
-    },
-    "g": {
-      "tag": "c:nuggets/gold"
-    }
+    "r": "#c:dusts/redstone",
+    "p": "minecraft:paper",
+    "g": "#c:nuggets/gold"
   },
   "result": {
     "id": "logisticspipes:module_blank"

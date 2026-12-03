@@ -57,7 +57,7 @@ public class NBTIngredient implements ICustomIngredient {
 				.encodeStart(JsonOps.INSTANCE, this)
 				.getOrThrow()
 				.getAsJsonObject();
-		obj.addProperty("type", NBTIngredient.ID.toString());
+		obj.addProperty("neoforge:ingredient_type", NBTIngredient.ID.toString());
 		return obj;
 	}
 

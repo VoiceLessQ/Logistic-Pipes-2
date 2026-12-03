@@ -19,15 +19,9 @@
     "PrP"
   ],
   "key": {
-    "C": {
-      "item": "logisticspipes:component_logic_expander"
-    },
-    "P": {
-      "item": "minecraft:paper"
-    },
-    "r": {
-      "item": "minecraft:quartz"
-    }
+    "C": "logisticspipes:component_logic_expander",
+    "P": "minecraft:paper",
+    "r": "minecraft:quartz"
   },
   "result": {
     "id": "logisticspipes:upgrade_fuzzy"

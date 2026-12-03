@@ -19,15 +19,9 @@
     "RbR"
   ],
   "key": {
-    "C": {
-      "item": "logisticspipes:component_micro_capsulator"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "b": {
-      "item": "minecraft:glass_bottle"
-    }
+    "C": "logisticspipes:component_micro_capsulator",
+    "R": "minecraft:redstone",
+    "b": "minecraft:glass_bottle"
   },
   "result": {
     "id": "logisticspipes:upgrade_fluid_crafting"

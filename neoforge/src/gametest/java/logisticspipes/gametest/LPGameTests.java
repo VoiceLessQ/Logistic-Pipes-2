@@ -265,7 +265,7 @@ public class LPGameTests {
 		net.neoforged.neoforge.items.IItemHandler driveInv = helper.getLevel().getCapability(
 				net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, helper.absolutePos(drive), null);
 		helper.assertTrue(driveInv != null, "drive has no item handler");
-		ItemStack storageCell = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+		ItemStack storageCell = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.appliedenergisticsModID, "item_storage_cell_1k")));
 		helper.assertTrue(driveInv.insertItem(0, storageCell, false).isEmpty(), "drive refused the 1k cell");
 
@@ -310,7 +310,7 @@ public class LPGameTests {
 		net.neoforged.neoforge.items.IItemHandler driveInv = helper.getLevel().getCapability(
 				net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, helper.absolutePos(drive), null);
 		helper.assertTrue(driveInv != null, "drive has no item handler");
-		ItemStack storageCell = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+		ItemStack storageCell = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.appliedenergisticsModID, "fluid_storage_cell_1k")));
 		helper.assertTrue(driveInv.insertItem(0, storageCell, false).isEmpty(), "drive refused the fluid cell");
 
@@ -344,7 +344,7 @@ public class LPGameTests {
 			return;
 		}
 		SharedGameTests.placeBasicPipe(helper);
-		helper.setBlock(SharedGameTests.PIPE.east(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+		helper.setBlock(SharedGameTests.PIPE.east(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.enderStorageModID, "ender_chest")));
 		// NeoForge's FakePlayer drops openMenu(provider, extraData), which CCL uses; record the menu instead
 		net.minecraft.world.inventory.AbstractContainerMenu[] opened = new net.minecraft.world.inventory.AbstractContainerMenu[1];
@@ -583,7 +583,7 @@ public class LPGameTests {
 	}
 
 	private static BlockState aeBlock(String path) {
-		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
 				net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(LPConstants.appliedenergisticsModID, path)).defaultBlockState();
 	}
 

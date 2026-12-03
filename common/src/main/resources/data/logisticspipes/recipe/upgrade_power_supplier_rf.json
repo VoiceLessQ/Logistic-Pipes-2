@@ -9,11 +9,11 @@
   ],
   "pattern": ["pjp", "gug", "pcp"],
   "key": {
-    "p": {"item": "minecraft:paper"},
-    "j": {"item": "logisticspipes:power_junction"},
-    "g": {"tag": "c:ingots/gold"},
-    "u": {"item": "logisticspipes:upgrade_power_transportation"},
-    "c": {"tag": "c:ingots/copper"}
+    "p": "minecraft:paper",
+    "j": "logisticspipes:power_junction",
+    "g": "#c:ingots/gold",
+    "u": "logisticspipes:upgrade_power_transportation",
+    "c": "#c:ingots/copper"
   },
   "result": {"id": "logisticspipes:upgrade_power_supplier_rf"}
 }

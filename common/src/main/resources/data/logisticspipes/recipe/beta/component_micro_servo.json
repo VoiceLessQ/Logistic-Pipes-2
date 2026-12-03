@@ -19,12 +19,8 @@
     "IrI"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "I": "minecraft:iron_ingot",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:component_micro_servo",

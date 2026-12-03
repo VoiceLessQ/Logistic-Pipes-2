@@ -310,8 +310,8 @@ public final class LPClientChecks {
 		StringBuilder bad = new StringBuilder();
 		for (int v = 0; v <= 16; v++) {
 			net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(logisticspipes.LPItems.remoteOrderer.get());
-			if (v > 0) stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(v));
-			String tex = mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0).getParticleIcon().contents().name().getPath();
+			if (v > 0) stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(List.of((float) v), List.of(), List.of(), List.of()));
+			String tex = particleTexture(mc, stack);
 			if (!tex.equals("items/remote_orderer/" + v)) bad.append(v).append("->").append(tex).append(' ');
 		}
 		result("orderer.colourModels", bad.length() == 0, bad.length() == 0 ? "17 variants" : bad.toString());
@@ -322,10 +322,19 @@ public final class LPClientChecks {
 		var water = new logisticspipes.utils.FluidIdentifierStack(hooks.water(), 1000);
 		net.minecraft.world.item.ItemStack filled = logisticspipes.proxy.SimpleServiceLocator.logisticsFluidManager.getFluidContainer(water).makeNormalStack();
 		net.minecraft.world.item.ItemStack empty = new net.minecraft.world.item.ItemStack(logisticspipes.LPItems.fluidContainer.get());
-		String filledTex = mc.getItemRenderer().getModel(filled, mc.level, mc.player, 0).getParticleIcon().contents().name().getPath();
-		String emptyTex = mc.getItemRenderer().getModel(empty, mc.level, mc.player, 0).getParticleIcon().contents().name().getPath();
-		result("fluidContainer.model", filledTex.equals("block/water_still") && emptyTex.equals("items/liquids/empty"),
+		var window = new logisticspipes.renderer.FluidContainerWindowRenderer();
+		var filledFluid = window.extractArgument(filled);
+		String filledTex = filledFluid == null ? "none" : logisticspipes.platform.ClientFluidPlatform.INSTANCE.stillTexture(filledFluid).getPath();
+		String emptyTex = particleTexture(mc, empty);
+		result("fluidContainer.model", filledTex.equals("block/water_still") && window.extractArgument(empty) == null && emptyTex.equals("items/liquids/empty"),
 				"filled=" + filledTex + " empty=" + emptyTex);
+	}
+
+	private static String particleTexture(Minecraft mc, net.minecraft.world.item.ItemStack stack) {
+		var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
+		mc.getItemModelResolver().updateForTopItem(state, stack, net.minecraft.world.item.ItemDisplayContext.GUI, false, mc.level, mc.player, 0);
+		if (state.isEmpty()) return "empty";
+		return state.pickParticleIcon(net.minecraft.util.RandomSource.create()).contents().name().getPath();
 	}
 
 	private static void checkItemSprites(Minecraft mc) {
@@ -335,10 +344,10 @@ public final class LPClientChecks {
 			net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
 			if (!id.getNamespace().equals(LPConstants.LP_MOD_ID)) continue;
 			count++;
-			net.minecraft.client.resources.model.BakedModel model = mc.getItemRenderer().getModel(new net.minecraft.world.item.ItemStack(item), mc.level, mc.player, 0);
-			List<net.minecraft.client.renderer.block.model.BakedQuad> quads = new java.util.ArrayList<>(model.getQuads(null, null, net.minecraft.util.RandomSource.create()));
-			for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) quads.addAll(model.getQuads(null, side, net.minecraft.util.RandomSource.create()));
-			if (quads.stream().anyMatch(q -> q.getSprite().contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))) bad.append(id.getPath()).append(' ');
+			var model = mc.getModelManager().getItemModel(id);
+			if (model instanceof net.minecraft.client.renderer.item.MissingItemModel) bad.append(id.getPath()).append("(no definition) ");
+			else if (model instanceof net.minecraft.client.renderer.item.BlockModelWrapper
+					&& particleTexture(mc, new net.minecraft.world.item.ItemStack(item)).equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation().getPath())) bad.append(id.getPath()).append(' ');
 		}
 		result("items.sprites", bad.length() == 0, bad.length() == 0 ? count + " items" : bad.toString());
 	}
@@ -490,16 +499,16 @@ public final class LPClientChecks {
 			String curve = placePipe(sp, "pipe_hs_curve", b.offset(-4, 0, 0), "HSTube");
 			String gain = placePipe(sp, "pipe_hs_gain", b.offset(4, 0, 0), "HSTube");
 			result("tubes.placed", curve == null && gain == null, "curve=" + (curve == null ? "ok" : curve) + " gain=" + (gain == null ? "ok" : gain));
-			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY() + 5, b.getZ() + 7.5, 180f, 35f);
+			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY() + 5, b.getZ() + 7.5, java.util.Set.of(), 180f, 35f, false);
 		});
 	}
 
 	/** Uses the pipe item from {@code stand} on the floor three blocks north, like a player would. */
 	private static String placePipe(net.minecraft.server.level.ServerPlayer sp, String id, BlockPos stand, String classPrefix) {
-		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:" + id));
+		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:" + id));
 		var stack = new net.minecraft.world.item.ItemStack(item);
 		if (stack.isEmpty()) return "item missing";
-		sp.teleportTo(sp.serverLevel(), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 180f, 30f);
+		sp.teleportTo(sp.serverLevel(), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, java.util.Set.of(), 180f, 30f, false);
 		sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
 		BlockPos floor = stand.offset(0, -1, -3);
 		var hit = new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
@@ -563,7 +572,7 @@ public final class LPClientChecks {
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 12, b.getY(), b.getZ() - 12, b.getX() + 12, b.getY() + 4, b.getZ() + 12));
 			sp.getAbilities().flying = true;
 			sp.onUpdateAbilities();
-			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:pipe_hs_" + name));
+			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:pipe_hs_" + name));
 			List<String> placed = new ArrayList<>();
 			java.util.Set<BlockPos> seen = new java.util.HashSet<>();
 			int cell = 0;
@@ -572,7 +581,7 @@ public final class LPClientChecks {
 				cell++;
 				BlockPos stand = target.relative(dir.getOpposite(), 3);
 				var stack = new net.minecraft.world.item.ItemStack(item);
-				sp.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, dir.toYRot() + 20f, 30f);
+				sp.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, java.util.Set.of(), dir.toYRot() + 20f, 30f, false);
 				sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
 				BlockPos floor = target.below();
 				var hit = new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
@@ -598,7 +607,7 @@ public final class LPClientChecks {
 			}
 			long distinct = placed.stream().map(e -> e.substring(e.indexOf('=') + 1)).filter(e -> !e.startsWith("none")).distinct().count();
 			result(check, distinct == 4, String.join(" ", placed));
-			sp.teleportTo(level, b.getX() + 0.5, b.getY() + 19, b.getZ() + 0.5, 180f, 90f);
+			sp.teleportTo(level, b.getX() + 0.5, b.getY() + 19, b.getZ() + 0.5, java.util.Set.of(), 180f, 90f, false);
 		});
 	}
 
@@ -611,7 +620,7 @@ public final class LPClientChecks {
 			if (sp == null) return;
 			BlockPos b = ringBase;
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 12, b.getY() - 1, b.getZ() - 12, b.getX() + 12, b.getY() + 4, b.getZ() + 12));
-			if (last) sp.teleportTo(sp.serverLevel(), ringReturn.x, ringReturn.y, ringReturn.z, ringYaw, ringPitch);
+			if (last) sp.teleportTo(sp.serverLevel(), ringReturn.x, ringReturn.y, ringReturn.z, java.util.Set.of(), ringYaw, ringPitch, false);
 		});
 	}
 
@@ -642,10 +651,10 @@ public final class LPClientChecks {
 			requestBlock(sp, b.offset(-2, 0, -1), "logisticspipes:power_junction{powerLevel:1000000}");
 			result("glasses.placed", front == null && back == null && sat == null,
 					"front=" + (front == null ? "ok" : front) + " back=" + (back == null ? "ok" : back) + " satellite=" + (sat == null ? "ok" : sat));
-			var glasses = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:hud_glasses")));
+			var glasses = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:hud_glasses")));
 			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, glasses);
 			// eye 1.62 above the floor, front provider centre 4 blocks north and 1.12 lower
-			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY(), b.getZ() + 2.5, 180f, 15.6f);
+			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY(), b.getZ() + 2.5, java.util.Set.of(), 180f, 15.6f, false);
 		});
 	}
 
@@ -677,7 +686,7 @@ public final class LPClientChecks {
 			}
 			result("sign.placed", ok, "provider at " + at);
 			// eye 1.62 above the floor, pipe centre 1.5 blocks north and 1.12 lower
-			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY(), b.getZ(), 180f, 36.7f);
+			sp.teleportTo(sp.serverLevel(), b.getX() + 0.5, b.getY(), b.getZ(), java.util.Set.of(), 180f, 36.7f, false);
 		});
 	}
 
@@ -765,10 +774,10 @@ public final class LPClientChecks {
 			png = added.iterator().next();
 			try (var in = new java.io.FileInputStream(new java.io.File(shots, png));
 					var image = com.mojang.blaze3d.platform.NativeImage.read(in)) {
-				int clear = image.getPixelRGBA(0, 0), other = 0;
+				int clear = image.getPixel(0, 0), other = 0;
 				for (int y = 0; y < image.getHeight(); y++) {
 					for (int x = 0; x < image.getWidth(); x++) {
-						if (image.getPixelRGBA(x, y) != clear) other++;
+						if (image.getPixel(x, y) != clear) other++;
 					}
 				}
 				drawnTree = other > 500;
@@ -842,7 +851,7 @@ public final class LPClientChecks {
 			for (int y = y0; y < y1; y++) {
 				for (int x = x0; x < x1; x++) {
 					total++;
-					if ((image.getPixelRGBA(x, y) & 0xFFFFFF) == 0) black++;
+					if ((image.getPixel(x, y) & 0xFFFFFF) == 0) black++;
 				}
 			}
 		}
@@ -916,7 +925,7 @@ public final class LPClientChecks {
 			for (int y = y0; y < y1; y++) {
 				for (int x = x0; x < x1; x++) {
 					total++;
-					if ((image.getPixelRGBA(x, y) & 0xFFFFFF) == 0) black++;
+					if ((image.getPixel(x, y) & 0xFFFFFF) == 0) black++;
 				}
 			}
 		}
@@ -1020,7 +1029,7 @@ public final class LPClientChecks {
 	/** The request table's client half reads the synced client recipe list; it must hold LP's own recipes. */
 	private static void checkClientRecipeList(Minecraft mc) {
 		var recipes = logisticspipes.utils.CraftingUtil.getRecipeList(mc.level);
-		long pipes = recipes.stream().filter(r -> r.getResultItem(mc.level.registryAccess()).is(logisticspipes.LPItems.pipeBasic.get())).count();
+		long pipes = recipes.stream().filter(r -> (r instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped && shaped.assemble(net.minecraft.world.item.crafting.CraftingInput.EMPTY, mc.level.registryAccess()).is(logisticspipes.LPItems.pipeBasic.get()))).count();
 		result("recipes.clientList", pipes > 0, recipes.size() + " crafting recipes, " + pipes + " for pipe_basic");
 	}
 
@@ -1081,7 +1090,7 @@ public final class LPClientChecks {
 					+ (placed instanceof LogisticsTileGenericPipe tile ? String.valueOf(tile.pipe) : String.valueOf(placed)));
 			// eye 1.62 above the floor, table centre 2.5 blocks north and 1.12 lower
 			sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
-			sp.teleportTo(sp.serverLevel(), r.getX() + 2.5, r.getY(), r.getZ() + 4, 180f, 24f);
+			sp.teleportTo(sp.serverLevel(), r.getX() + 2.5, r.getY(), r.getZ() + 4, java.util.Set.of(), 180f, 24f, false);
 		});
 	}
 
@@ -1180,8 +1189,8 @@ public final class LPClientChecks {
 		try (var in = new java.io.FileInputStream(after[0]); var image = com.mojang.blaze3d.platform.NativeImage.read(in)) {
 			for (int y = 0; y < image.getHeight(); y++) {
 				for (int x = 0; x < image.getWidth(); x++) {
-					int p = image.getPixelRGBA(x, y);
-					int r = p & 0xFF, g = (p >> 8) & 0xFF, b = (p >> 16) & 0xFF;
+					int p = image.getPixel(x, y);
+					int b = p & 0xFF, g = (p >> 8) & 0xFF, r = (p >> 16) & 0xFF;
 					total++;
 					// clear colour is 0.15 grey (38,38,38)
 					if (Math.abs(r - 38) > 6 || Math.abs(g - 38) > 6 || Math.abs(b - 38) > 6) drawn++;
@@ -1210,14 +1219,14 @@ public final class LPClientChecks {
 			// the frame's top band is plain (198,198,198) in gui_border.png
 			for (int y = (int) ((top + 3) * scale); y < (int) ((top + 15) * scale); y++) {
 				for (int x = x0; x < x1; x++) {
-					int p = image.getPixelRGBA(x, y);
+					int p = image.getPixel(x, y);
 					bandTotal++;
 					if (Math.abs((p & 0xFF) - 198) < 8 && Math.abs(((p >> 8) & 0xFF) - 198) < 8 && Math.abs(((p >> 16) & 0xFF) - 198) < 8) band++;
 				}
 			}
 			for (int y = y0; y < y1; y++) {
 				for (int x = x0; x < x1; x++) {
-					int p = image.getPixelRGBA(x, y);
+					int p = image.getPixel(x, y);
 					int a = p & 0xFF, g = (p >> 8) & 0xFF, c = (p >> 16) & 0xFF;
 					total++;
 					int max = Math.max(a, Math.max(g, c)), min = Math.min(a, Math.min(g, c));
@@ -1280,7 +1289,7 @@ public final class LPClientChecks {
 			sp.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(logisticspipes.LPItems.pipeCraftingMk3.get()));
 			sp.getInventory().selected = 2;
 			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
-					new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:hud_glasses"))));
+					new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:hud_glasses"))));
 		});
 	}
 
@@ -1292,7 +1301,7 @@ public final class LPClientChecks {
 			if (sp == null) return;
 			BlockPos b = tubeBase;
 			// eye 1.62 above the floor, pipe centres 4 blocks north and 1.12 lower
-			sp.teleportTo(sp.serverLevel(), b.getX() + 4.5, b.getY(), b.getZ() + 2.5, 180f, 15.6f);
+			sp.teleportTo(sp.serverLevel(), b.getX() + 4.5, b.getY(), b.getZ() + 2.5, java.util.Set.of(), 180f, 15.6f, false);
 		});
 	}
 
@@ -1391,7 +1400,7 @@ public final class LPClientChecks {
 				table.matrix.clearGrid();
 			}
 			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
-			if (sp != null) sp.teleportTo(sp.serverLevel(), requestBase.getX() + 2.5, requestBase.getY(), requestBase.getZ() + 4, 180f, 24f);
+			if (sp != null) sp.teleportTo(sp.serverLevel(), requestBase.getX() + 2.5, requestBase.getY(), requestBase.getZ() + 4, java.util.Set.of(), 180f, 24f, false);
 		});
 	}
 
@@ -1472,7 +1481,7 @@ public final class LPClientChecks {
 				sp.getInventory().selected = savedSelected;
 			}
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 10, b.getY() - 1, b.getZ() - 10, b.getX() + 10, b.getY() + 6, b.getZ() + 6));
-			sp.teleportTo(sp.serverLevel(), tubeReturn.x, tubeReturn.y, tubeReturn.z, tubeYaw, tubePitch);
+			sp.teleportTo(sp.serverLevel(), tubeReturn.x, tubeReturn.y, tubeReturn.z, java.util.Set.of(), tubeYaw, tubePitch, false);
 		});
 	}
 
@@ -1537,7 +1546,7 @@ public final class LPClientChecks {
 		try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
 			for (int y = y0; y < y1; y++) {
 				for (int x = x0; x < x1; x++) {
-					int p = image.getPixelRGBA(x, y);
+					int p = image.getPixel(x, y);
 					total++;
 					if (Math.max(p & 0xFF, Math.max((p >> 8) & 0xFF, (p >> 16) & 0xFF)) > 160) bright++;
 				}
@@ -1566,7 +1575,7 @@ public final class LPClientChecks {
 			BlockPos b = tubeBase;
 			sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 10, b.getY() - 1, b.getZ() - 10, b.getX() + 10, b.getY() + 6, b.getZ() + 6));
-			sp.teleportTo(sp.serverLevel(), tubeReturn.x, tubeReturn.y, tubeReturn.z, tubeYaw, tubePitch);
+			sp.teleportTo(sp.serverLevel(), tubeReturn.x, tubeReturn.y, tubeReturn.z, java.util.Set.of(), tubeYaw, tubePitch, false);
 		});
 	}
 
@@ -1689,7 +1698,7 @@ public final class LPClientChecks {
 			}
 
 			@Override
-			public void blit(net.minecraft.resources.ResourceLocation texture, int x, int y, float u, float v, int width, int height, int texWidth, int texHeight) {
+			public void blit(java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> type, net.minecraft.resources.ResourceLocation texture, int x, int y, float u, float v, int width, int height, int texWidth, int texHeight) {
 				bars.add(height);
 			}
 		};
@@ -1762,7 +1771,7 @@ public final class LPClientChecks {
 				var glyph = font.getGlyphs().get(c);
 				int[] want = inkBox(glyph.getWidth(), glyph.getHeight(), (x, y) -> glyph.getBitmap().get(y * glyph.getWidth() + x));
 				int left = (FONT_X + k * FONT_STEP - 2) * scale, top = (FONT_Y - 4) * scale;
-				int[] got = inkBox(FONT_STEP, 24, (x, y) -> bright(image.getPixelRGBA(left + x * scale + scale / 2, top + y * scale + scale / 2)));
+				int[] got = inkBox(FONT_STEP, 24, (x, y) -> bright(image.getPixel(left + x * scale + scale / 2, top + y * scale + scale / 2)));
 				if (want == null || got == null || want[2] - want[0] != got[2] - got[0] || want[3] - want[1] != got[3] - got[1]) {
 					bad.add(c + " box want=" + java.util.Arrays.toString(want) + " got=" + java.util.Arrays.toString(got));
 					continue;
@@ -1771,7 +1780,7 @@ public final class LPClientChecks {
 				for (int y = 0; y <= want[3] - want[1]; y++) {
 					for (int x = 0; x <= want[2] - want[0]; x++) {
 						boolean bit = glyph.getBitmap().get((want[1] + y) * glyph.getWidth() + want[0] + x);
-						boolean px = bright(image.getPixelRGBA(left + (got[0] + x) * scale + scale / 2, top + (got[1] + y) * scale + scale / 2));
+						boolean px = bright(image.getPixel(left + (got[0] + x) * scale + scale / 2, top + (got[1] + y) * scale + scale / 2));
 						if (bit != px) mismatches++;
 					}
 				}
@@ -1821,7 +1830,7 @@ public final class LPClientChecks {
 			requestBlock(sp, s.east(), "logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_supplier\"}");
 			requestBlock(sp, s.south(2), "logisticspipes:security_station");
 			sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
-			sp.teleportTo(sp.serverLevel(), s.getX() + 1.5, s.getY(), s.getZ() + 4.5, 180f, 20f);
+			sp.teleportTo(sp.serverLevel(), s.getX() + 1.5, s.getY(), s.getZ() + 4.5, java.util.Set.of(), 180f, 20f, false);
 			result("slotFinder.placed", sp.serverLevel().getBlockEntity(s.east()) instanceof LogisticsTileGenericPipe tile
 					&& tile.pipe instanceof logisticspipes.pipes.PipeItemsSupplierLogistics, (ender ? "ender chest" : "chest") + " at " + s);
 		});
@@ -2002,7 +2011,7 @@ public final class LPClientChecks {
 	private static void checkPipeItemForms(Minecraft mc) {
 		StringBuilder bad = new StringBuilder();
 		for (String id : new String[] { "pipe_basic", "pipe_transport_basic", "pipe_request_table", "pipe_hs_line", "pipe_hs_curve" }) {
-			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:" + id));
+			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:" + id));
 			if (!(item instanceof logisticspipes.items.ItemLogisticsPipe pipeItem)) {
 				bad.append(id).append(" missing; ");
 				continue;

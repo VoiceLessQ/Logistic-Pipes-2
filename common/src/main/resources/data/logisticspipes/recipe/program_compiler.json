@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [" c ", "rfr", "ili"],
   "key": {
-    "c": {"item": "logisticspipes:chip_basic"},
-    "r": {"item": "minecraft:redstone"},
-    "f": {"item": "logisticspipes:frame"},
-    "i": {"tag": "c:ingots/iron"},
-    "l": {"tag": "c:gems/lapis"}
+    "c": "logisticspipes:chip_basic",
+    "r": "minecraft:redstone",
+    "f": "logisticspipes:frame",
+    "i": "#c:ingots/iron",
+    "l": "#c:gems/lapis"
   },
   "result": {"id": "logisticspipes:program_compiler"}
 }

@@ -19,15 +19,9 @@
     "c"
   ],
   "key": {
-    "I": {
-      "item": "logisticspipes:pipe_fluid_basic"
-    },
-    "w": {
-      "item": "logisticspipes:component_micro_servo"
-    },
-    "c": {
-      "item": "logisticspipes:component_micro_capsulator"
-    }
+    "I": "logisticspipes:pipe_fluid_basic",
+    "w": "logisticspipes:component_micro_servo",
+    "c": "logisticspipes:component_micro_capsulator"
   },
   "result": {
     "id": "logisticspipes:pipe_fluid_extractor"

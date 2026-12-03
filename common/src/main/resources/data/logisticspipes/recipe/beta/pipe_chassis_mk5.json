@@ -18,12 +18,8 @@
     "P"
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_chassis_mk4"
-    },
-    "d": {
-      "item": "logisticspipes:component_route_processor"
-    }
+    "P": "logisticspipes:pipe_chassis_mk4",
+    "d": "logisticspipes:component_route_processor"
   },
   "result": {
     "id": "logisticspipes:pipe_chassis_mk5"

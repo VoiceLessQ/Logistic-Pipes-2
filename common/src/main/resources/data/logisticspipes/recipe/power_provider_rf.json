@@ -9,11 +9,11 @@
   ],
   "pattern": ["pjp", "gbg", "pcp"],
   "key": {
-    "p": {"item": "minecraft:paper"},
-    "j": {"item": "logisticspipes:power_junction"},
-    "g": {"tag": "c:ingots/gold"},
-    "b": {"item": "minecraft:redstone_block"},
-    "c": {"tag": "c:ingots/copper"}
+    "p": "minecraft:paper",
+    "j": "logisticspipes:power_junction",
+    "g": "#c:ingots/gold",
+    "b": "minecraft:redstone_block",
+    "c": "#c:ingots/copper"
   },
   "result": {"id": "logisticspipes:power_provider_rf"}
 }

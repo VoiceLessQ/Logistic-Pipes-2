@@ -19,15 +19,9 @@
     "PrP"
   ],
   "key": {
-    "C": {
-      "item": "logisticspipes:component_logic_expander"
-    },
-    "P": {
-      "item": "minecraft:paper"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "C": "logisticspipes:component_logic_expander",
+    "P": "minecraft:paper",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:upgrade_sneaky_combination"

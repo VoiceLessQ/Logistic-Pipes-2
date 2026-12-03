@@ -18,15 +18,9 @@
     " b "
   ],
   "key": {
-    "l": {
-      "tag": "c:dyes/blue"
-    },
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "b": {
-      "item": "minecraft:bucket"
-    }
+    "l": "#c:dyes/blue",
+    "P": "logisticspipes:pipe_basic",
+    "b": "minecraft:bucket"
   },
   "result": {
     "id": "logisticspipes:pipe_fluid_supplier"

@@ -18,12 +18,8 @@
     "B"
   ],
   "key": {
-    "B": {
-      "item": "logisticspipes:module_enchantment_sink"
-    },
-    "U": {
-      "item": "logisticspipes:component_logic_expander"
-    }
+    "B": "logisticspipes:module_enchantment_sink",
+    "U": "logisticspipes:component_logic_expander"
   },
   "result": {
     "id": "logisticspipes:module_enchantment_sink_mk2"

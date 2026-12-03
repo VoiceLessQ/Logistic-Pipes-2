@@ -19,21 +19,11 @@
     "PTP"
   ],
   "key": {
-    "B": {
-      "item": "minecraft:glowstone"
-    },
-    "P": {
-      "item": "minecraft:iron_ingot"
-    },
-    "E": {
-      "item": "logisticspipes:component_focus_lense"
-    },
-    "T": {
-      "tag": "c:ingots/copper"
-    },
-    "R": {
-      "tag": "c:ingots/gold"
-    }
+    "B": "minecraft:glowstone",
+    "P": "minecraft:iron_ingot",
+    "E": "logisticspipes:component_focus_lense",
+    "T": "#c:ingots/copper",
+    "R": "#c:ingots/gold"
   },
   "result": {
     "id": "logisticspipes:power_provider_rf"

@@ -19,21 +19,11 @@
     " P "
   ],
   "key": {
-    "C": {
-      "tag": "c:dyes/blue"
-    },
-    "G": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "P": {
-      "item": "logisticspipes:component_micro_packager"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "B": {
-      "item": "logisticspipes:module_blank"
-    }
+    "C": "#c:dyes/blue",
+    "G": "logisticspipes:component_route_processor",
+    "P": "logisticspipes:component_micro_packager",
+    "r": "minecraft:redstone",
+    "B": "logisticspipes:module_blank"
   },
   "result": {
     "id": "logisticspipes:module_quick_sort"

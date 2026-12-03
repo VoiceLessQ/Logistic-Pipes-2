@@ -9,9 +9,9 @@
   ],
   "pattern": ["iri", "rgr", "iri"],
   "key": {
-    "i": {"tag": "c:ingots/iron"},
-    "r": {"item": "minecraft:redstone"},
-    "g": {"tag": "c:nuggets/gold"}
+    "i": "#c:ingots/iron",
+    "r": "minecraft:redstone",
+    "g": "#c:nuggets/gold"
   },
   "result": {"id": "logisticspipes:disk"}
 }

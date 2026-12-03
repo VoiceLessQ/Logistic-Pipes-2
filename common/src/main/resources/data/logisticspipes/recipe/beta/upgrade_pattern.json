@@ -19,24 +19,12 @@
     "riR"
   ],
   "key": {
-    "r": {
-      "tag": "c:dyes/red"
-    },
-    "y": {
-      "tag": "c:dyes/yellow"
-    },
-    "C": {
-      "item": "logisticspipes:component_logic_expander"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "h": {
-      "item": "minecraft:hopper"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    }
+    "r": "#c:dyes/red",
+    "y": "#c:dyes/yellow",
+    "C": "logisticspipes:component_logic_expander",
+    "R": "minecraft:redstone",
+    "h": "minecraft:hopper",
+    "i": "minecraft:iron_ingot"
   },
   "result": {
     "id": "logisticspipes:upgrade_pattern"

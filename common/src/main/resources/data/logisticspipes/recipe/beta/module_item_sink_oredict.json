@@ -18,12 +18,8 @@
     "B"
   ],
   "key": {
-    "B": {
-      "item": "logisticspipes:module_item_sink_mod"
-    },
-    "U": {
-      "item": "minecraft:book"
-    }
+    "B": "logisticspipes:module_item_sink_mod",
+    "U": "minecraft:book"
   },
   "result": {
     "id": "logisticspipes:module_item_sink_oredict"

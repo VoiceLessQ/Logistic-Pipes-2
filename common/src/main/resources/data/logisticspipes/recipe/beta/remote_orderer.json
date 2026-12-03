@@ -19,12 +19,8 @@
     "DD"
   ],
   "key": {
-    "g": {
-      "item": "minecraft:glass"
-    },
-    "D": {
-      "item": "logisticspipes:component_route_processor"
-    }
+    "g": "minecraft:glass",
+    "D": "logisticspipes:component_route_processor"
   },
   "result": {
     "id": "logisticspipes:remote_orderer"

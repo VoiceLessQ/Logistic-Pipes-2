@@ -9,11 +9,11 @@
   ],
   "pattern": ["r r", "gfg", "qnq"],
   "key": {
-    "r": {"item": "minecraft:redstone"},
-    "g": {"item": "minecraft:gold_ingot"},
-    "f": {"item": "logisticspipes:chip_fpga"},
-    "q": {"item": "minecraft:paper"},
-    "n": {"item": "minecraft:gold_nugget"}
+    "r": "minecraft:redstone",
+    "g": "minecraft:gold_ingot",
+    "f": "logisticspipes:chip_fpga",
+    "q": "minecraft:paper",
+    "n": "minecraft:gold_nugget"
   },
   "result": {"id": "logisticspipes:upgrade_module_upgrade", "count": 1}
 }

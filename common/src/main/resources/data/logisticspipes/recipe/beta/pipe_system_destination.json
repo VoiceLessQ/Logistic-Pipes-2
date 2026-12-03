@@ -19,15 +19,9 @@
     "P"
   ],
   "key": {
-    "U": {
-      "tag": "c:dyes/red"
-    },
-    "B": {
-      "item": "logisticspipes:pipe_provider"
-    },
-    "P": {
-      "item": "logisticspipes:component_micro_packager"
-    }
+    "U": "#c:dyes/red",
+    "B": "logisticspipes:pipe_provider",
+    "P": "logisticspipes:component_micro_packager"
   },
   "result": {
     "id": "logisticspipes:pipe_system_destination"

@@ -9,11 +9,11 @@
   ],
   "pattern": ["r r", "gbg", "qnq"],
   "key": {
-    "r": {"item": "minecraft:redstone"},
-    "g": {"item": "minecraft:gold_ingot"},
-    "b": {"item": "logisticspipes:chip_basic"},
-    "q": {"item": "minecraft:paper"},
-    "n": {"item": "minecraft:gold_nugget"}
+    "r": "minecraft:redstone",
+    "g": "minecraft:gold_ingot",
+    "b": "logisticspipes:chip_basic",
+    "q": "minecraft:paper",
+    "n": "minecraft:gold_nugget"
   },
   "result": {"id": "logisticspipes:upgrade_action_speed", "count": 1}
 }

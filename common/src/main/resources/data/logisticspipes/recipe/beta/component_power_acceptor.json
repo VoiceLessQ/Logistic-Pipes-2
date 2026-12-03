@@ -19,15 +19,9 @@
     "RII"
   ],
   "key": {
-    "L": {
-      "item": "logisticspipes:component_focus_lense"
-    },
-    "I": {
-      "tag": "c:nuggets/iron"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "L": "logisticspipes:component_focus_lense",
+    "I": "#c:nuggets/iron",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:component_power_acceptor"

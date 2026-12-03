@@ -18,12 +18,8 @@
     "T"
   ],
   "key": {
-    "T": {
-      "item": "logisticspipes:crafting_table"
-    },
-    "Q": {
-      "item": "minecraft:quartz"
-    }
+    "T": "logisticspipes:crafting_table",
+    "Q": "minecraft:quartz"
   },
   "result": {
     "id": "logisticspipes:crafting_table_fuzzy"

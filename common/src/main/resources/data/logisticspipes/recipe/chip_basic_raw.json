@@ -5,12 +5,8 @@
     "gs"
   ],
   "key": {
-    "s": {
-      "tag": "c:sands"
-    },
-    "g": {
-      "tag": "c:ingots/copper"
-    }
+    "s": "#c:sands",
+    "g": "#c:ingots/copper"
   },
   "result": {
     "id": "logisticspipes:chip_basic_raw",

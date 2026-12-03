@@ -18,21 +18,11 @@
     "rBr"
   ],
   "key": {
-    "C": {
-      "tag": "c:dyes/black"
-    },
-    "D": {
-      "tag": "c:dyes/purple"
-    },
-    "G": {
-      "item": "logisticspipes:component_micro_packager"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "B": {
-      "item": "logisticspipes:module_blank"
-    }
+    "C": "#c:dyes/black",
+    "D": "#c:dyes/purple",
+    "G": "logisticspipes:component_micro_packager",
+    "r": "minecraft:redstone",
+    "B": "logisticspipes:module_blank"
   },
   "result": {
     "id": "logisticspipes:module_terminus"

@@ -9,10 +9,10 @@
   ],
   "pattern": [" g ", "rfr", " i "],
   "key": {
-    "g": {"item": "logisticspipes:chip_advanced"},
-    "r": {"item": "minecraft:redstone"},
-    "f": {"item": "logisticspipes:frame"},
-    "i": {"tag": "c:ingots/iron"}
+    "g": "logisticspipes:chip_advanced",
+    "r": "minecraft:redstone",
+    "f": "logisticspipes:frame",
+    "i": "#c:ingots/iron"
   },
   "result": {"id": "logisticspipes:statistics_table"}
 }

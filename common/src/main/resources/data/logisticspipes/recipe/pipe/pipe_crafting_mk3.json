@@ -9,9 +9,9 @@
   ],
   "pattern": ["u", "p", "c"],
   "key": {
-    "u": {"item": "logisticspipes:upgrade_item_stack_extraction"},
-    "p": {"item": "logisticspipes:pipe_crafting_mk2"},
-    "c": {"item": "minecraft:chest"}
+    "u": "logisticspipes:upgrade_item_stack_extraction",
+    "p": "logisticspipes:pipe_crafting_mk2",
+    "c": "minecraft:chest"
   },
   "result": {"id": "logisticspipes:pipe_crafting_mk3", "count": 1}
 }

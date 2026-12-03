@@ -13,15 +13,9 @@
     "iri"
   ],
   "key": {
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "r": {
-      "tag": "c:dusts/redstone"
-    },
-    "g": {
-      "tag": "c:glass_blocks"
-    }
+    "i": "#c:ingots/iron",
+    "r": "#c:dusts/redstone",
+    "g": "#c:glass_blocks"
   },
   "result": {
     "id": "logisticspipes:pipe_transport_basic",

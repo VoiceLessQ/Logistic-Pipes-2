@@ -18,12 +18,8 @@
     "B"
   ],
   "key": {
-    "E": {
-      "item": "minecraft:enchanted_book"
-    },
-    "B": {
-      "item": "logisticspipes:module_item_sink"
-    }
+    "E": "minecraft:enchanted_book",
+    "B": "logisticspipes:module_item_sink"
   },
   "result": {
     "id": "logisticspipes:module_enchantment_sink"

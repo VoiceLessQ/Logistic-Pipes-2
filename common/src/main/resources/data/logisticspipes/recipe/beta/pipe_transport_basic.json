@@ -18,15 +18,9 @@
     " r "
   ],
   "key": {
-    "g": {
-      "item": "minecraft:glass_pane"
-    },
-    "S": {
-      "item": "logisticspipes:component_pipe_structure"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "g": "minecraft:glass_pane",
+    "S": "logisticspipes:component_pipe_structure",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:pipe_transport_basic",

@@ -18,15 +18,9 @@
     " p "
   ],
   "key": {
-    "r": {
-      "tag": "c:dyes/blue"
-    },
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "p": {
-      "item": "logisticspipes:component_micro_packager"
-    }
+    "r": "#c:dyes/blue",
+    "P": "logisticspipes:pipe_basic",
+    "p": "logisticspipes:component_micro_packager"
   },
   "result": {
     "id": "logisticspipes:pipe_supplier"

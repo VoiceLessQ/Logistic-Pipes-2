@@ -6,21 +6,11 @@
     "gmg"
   ],
   "key": {
-    "a": {
-      "item": "logisticspipes:chip_advanced"
-    },
-    "i": {
-      "tag": "c:ingots/iron"
-    },
-    "f": {
-      "item": "logisticspipes:chip_fpga"
-    },
-    "g": {
-      "tag": "c:ingots/gold"
-    },
-    "m": {
-      "item": "logisticspipes:module_blank"
-    }
+    "a": "logisticspipes:chip_advanced",
+    "i": "#c:ingots/iron",
+    "f": "logisticspipes:chip_fpga",
+    "g": "#c:ingots/gold",
+    "m": "logisticspipes:module_blank"
   },
   "result": {
     "id": "logisticspipes:logistics_programmer"

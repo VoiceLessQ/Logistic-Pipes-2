@@ -18,12 +18,8 @@
     "B"
   ],
   "key": {
-    "B": {
-      "item": "logisticspipes:module_extractor"
-    },
-    "U": {
-      "item": "logisticspipes:component_logic_expander"
-    }
+    "B": "logisticspipes:module_extractor",
+    "U": "logisticspipes:component_logic_expander"
   },
   "result": {
     "id": "logisticspipes:module_extractor_advanced"

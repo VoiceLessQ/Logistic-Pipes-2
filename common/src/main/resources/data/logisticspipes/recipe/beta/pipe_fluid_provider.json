@@ -19,18 +19,10 @@
     " c "
   ],
   "key": {
-    "l": {
-      "tag": "c:dyes/blue"
-    },
-    "P": {
-      "item": "logisticspipes:pipe_fluid_basic"
-    },
-    "c": {
-      "item": "logisticspipes:component_micro_capsulator"
-    },
-    "b": {
-      "item": "minecraft:bucket"
-    }
+    "l": "#c:dyes/blue",
+    "P": "logisticspipes:pipe_fluid_basic",
+    "c": "logisticspipes:component_micro_capsulator",
+    "b": "minecraft:bucket"
   },
   "result": {
     "id": "logisticspipes:pipe_fluid_provider"

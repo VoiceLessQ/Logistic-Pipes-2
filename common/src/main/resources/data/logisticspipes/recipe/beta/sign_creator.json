@@ -19,15 +19,9 @@
     " D "
   ],
   "key": {
-    "G": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "S": {
-      "tag": "minecraft:signs"
-    },
-    "D": {
-      "item": "logisticspipes:component_logic_expander"
-    }
+    "G": "logisticspipes:component_route_processor",
+    "S": "#minecraft:signs",
+    "D": "logisticspipes:component_logic_expander"
   },
   "result": {
     "id": "logisticspipes:sign_creator"

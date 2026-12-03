@@ -19,21 +19,11 @@
     " s "
   ],
   "key": {
-    "C": {
-      "tag": "c:dyes/blue"
-    },
-    "G": {
-      "item": "logisticspipes:component_micro_packager"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "s": {
-      "item": "logisticspipes:component_micro_servo"
-    },
-    "B": {
-      "item": "logisticspipes:module_blank"
-    }
+    "C": "#c:dyes/blue",
+    "G": "logisticspipes:component_micro_packager",
+    "r": "minecraft:redstone",
+    "s": "logisticspipes:component_micro_servo",
+    "B": "logisticspipes:module_blank"
   },
   "result": {
     "id": "logisticspipes:module_extractor"

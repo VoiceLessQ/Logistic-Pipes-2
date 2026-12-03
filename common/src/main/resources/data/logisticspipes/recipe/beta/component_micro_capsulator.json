@@ -19,18 +19,10 @@
     "IrI"
   ],
   "key": {
-    "P": {
-      "item": "minecraft:sticky_piston"
-    },
-    "G": {
-      "item": "minecraft:glass_bottle"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "P": "minecraft:sticky_piston",
+    "G": "minecraft:glass_bottle",
+    "I": "minecraft:iron_ingot",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:component_micro_capsulator",

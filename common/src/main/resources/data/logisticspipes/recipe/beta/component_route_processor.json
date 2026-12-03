@@ -19,15 +19,9 @@
     "nrn"
   ],
   "key": {
-    "n": {
-      "item": "minecraft:gold_nugget"
-    },
-    "D": {
-      "item": "minecraft:diamond"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "n": "minecraft:gold_nugget",
+    "D": "minecraft:diamond",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:component_route_processor"

@@ -5,12 +5,8 @@
     "dc"
   ],
   "key": {
-    "c": {
-      "item": "logisticspipes:chip_basic_raw"
-    },
-    "d": {
-      "tag": "c:gems/diamond"
-    }
+    "c": "logisticspipes:chip_basic_raw",
+    "d": "#c:gems/diamond"
   },
   "result": {
     "id": "logisticspipes:chip_advanced_raw",

@@ -19,15 +19,9 @@
     "iii"
   ],
   "key": {
-    "R": {
-      "item": "minecraft:redstone_block"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    }
+    "R": "minecraft:redstone_block",
+    "r": "minecraft:redstone",
+    "i": "minecraft:iron_ingot"
   },
   "result": {
     "id": "logisticspipes:power_junction"

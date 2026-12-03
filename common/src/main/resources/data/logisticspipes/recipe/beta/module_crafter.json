@@ -19,21 +19,11 @@
     "D r"
   ],
   "key": {
-    "R": {
-      "tag": "c:dyes/red"
-    },
-    "D": {
-      "tag": "c:dyes/blue"
-    },
-    "G": {
-      "item": "logisticspipes:component_micro_packager"
-    },
-    "B": {
-      "item": "logisticspipes:module_blank"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "R": "#c:dyes/red",
+    "D": "#c:dyes/blue",
+    "G": "logisticspipes:component_micro_packager",
+    "B": "logisticspipes:module_blank",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:module_crafter"

@@ -19,9 +19,7 @@
     " g "
   ],
   "key": {
-    "g": {
-      "item": "minecraft:glass"
-    }
+    "g": "minecraft:glass"
   },
   "result": {
     "id": "logisticspipes:component_focus_lense",

@@ -18,18 +18,10 @@
     "rBr"
   ],
   "key": {
-    "C": {
-      "tag": "c:dyes/green"
-    },
-    "G": {
-      "item": "logisticspipes:component_micro_packager"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "B": {
-      "item": "logisticspipes:module_blank"
-    }
+    "C": "#c:dyes/green",
+    "G": "logisticspipes:component_micro_packager",
+    "r": "minecraft:redstone",
+    "B": "logisticspipes:module_blank"
   },
   "result": {
     "id": "logisticspipes:module_item_sink"

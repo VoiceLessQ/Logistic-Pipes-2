@@ -9,11 +9,11 @@
   ],
   "pattern": ["r r", "iai", "qnq"],
   "key": {
-    "r": {"item": "minecraft:redstone"},
-    "i": {"item": "minecraft:iron_ingot"},
-    "a": {"item": "logisticspipes:chip_advanced"},
-    "q": {"item": "minecraft:paper"},
-    "n": {"item": "minecraft:gold_nugget"}
+    "r": "minecraft:redstone",
+    "i": "minecraft:iron_ingot",
+    "a": "logisticspipes:chip_advanced",
+    "q": "minecraft:paper",
+    "n": "minecraft:gold_nugget"
   },
   "result": {"id": "logisticspipes:upgrade_item_extraction", "count": 1}
 }

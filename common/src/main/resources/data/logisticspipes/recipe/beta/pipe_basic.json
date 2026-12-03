@@ -19,12 +19,8 @@
     "ppp"
   ],
   "key": {
-    "l": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "p": {
-      "item": "logisticspipes:pipe_transport_basic"
-    }
+    "l": "logisticspipes:component_route_processor",
+    "p": "logisticspipes:pipe_transport_basic"
   },
   "result": {
     "id": "logisticspipes:pipe_basic",

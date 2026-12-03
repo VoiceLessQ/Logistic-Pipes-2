@@ -19,18 +19,10 @@
     "iii"
   ],
   "key": {
-    "D": {
-      "item": "logisticspipes:component_route_processor"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "B": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "i": {
-      "item": "minecraft:iron_ingot"
-    }
+    "D": "logisticspipes:component_route_processor",
+    "r": "minecraft:redstone",
+    "B": "logisticspipes:pipe_basic",
+    "i": "minecraft:iron_ingot"
   },
   "result": {
     "id": "logisticspipes:security_station"

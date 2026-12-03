@@ -19,18 +19,10 @@
     " p "
   ],
   "key": {
-    "y": {
-      "tag": "c:dyes/yellow"
-    },
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "p": {
-      "item": "logisticspipes:component_micro_packager"
-    }
+    "y": "#c:dyes/yellow",
+    "P": "logisticspipes:pipe_basic",
+    "r": "minecraft:redstone",
+    "p": "logisticspipes:component_micro_packager"
   },
   "result": {
     "id": "logisticspipes:pipe_satellite"

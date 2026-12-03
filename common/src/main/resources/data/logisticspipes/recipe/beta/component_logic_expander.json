@@ -19,15 +19,9 @@
     "nrn"
   ],
   "key": {
-    "n": {
-      "item": "minecraft:gold_nugget"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    }
+    "n": "minecraft:gold_nugget",
+    "I": "minecraft:iron_ingot",
+    "r": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:component_logic_expander",

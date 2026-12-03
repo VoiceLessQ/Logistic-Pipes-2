@@ -18,15 +18,9 @@
     "uPu"
   ],
   "key": {
-    "P": {
-      "item": "logisticspipes:pipe_basic"
-    },
-    "u": {
-      "item": "minecraft:iron_ingot"
-    },
-    "i": {
-      "item": "minecraft:redstone"
-    }
+    "P": "logisticspipes:pipe_basic",
+    "u": "minecraft:iron_ingot",
+    "i": "minecraft:redstone"
   },
   "result": {
     "id": "logisticspipes:pipe_chassis_mk1"

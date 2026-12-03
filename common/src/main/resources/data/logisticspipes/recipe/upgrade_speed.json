@@ -11,12 +11,12 @@
   ],
   "pattern": ["rpr", "ibi", "qnq"],
   "key": {
-    "r": {"item": "minecraft:redstone"},
-    "p": {"item": "logisticspipes:logistics_programmer"},
-    "i": {"item": "minecraft:iron_ingot"},
-    "b": {"item": "logisticspipes:chip_basic"},
-    "q": {"item": "minecraft:paper"},
-    "n": {"item": "minecraft:gold_nugget"}
+    "r": "minecraft:redstone",
+    "p": "logisticspipes:logistics_programmer",
+    "i": "minecraft:iron_ingot",
+    "b": "logisticspipes:chip_basic",
+    "q": "minecraft:paper",
+    "n": "minecraft:gold_nugget"
   },
   "result": {"id": "logisticspipes:upgrade_speed", "count": 1}
 }
