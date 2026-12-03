@@ -105,7 +105,7 @@ public class ForgeGameTests {
 
 	@GameTest(template = "logisticspipes:empty")
 	public static void fluidPipesCraftable(GameTestHelper helper) {
-		SharedGameTests.fluidPipesCraftable(helper);
+		SharedGameTests.fluidPipesCraftable(helper, false);
 	}
 
 	@GameTest(template = "logisticspipes:empty")

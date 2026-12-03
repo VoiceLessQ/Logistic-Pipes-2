@@ -2,13 +2,19 @@ package logisticspipes.platform.forge.recipe;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 import net.minecraftforge.common.crafting.ingredients.AbstractIngredient;
 import net.minecraftforge.common.crafting.ingredients.IIngredientSerializer;
@@ -24,6 +30,8 @@ public class ForgeNBTIngredient extends AbstractIngredient {
 	public static final MapCodec<ForgeNBTIngredient> CODEC = ItemStack.CODEC.listOf().fieldOf("stacks")
 			.xmap(list -> new ForgeNBTIngredient(list.toArray(new ItemStack[0])), ing -> List.of(ing.matchingStacks));
 
+	private static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStack>> STACKS_STREAM_CODEC = ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list());
+
 	public static final IIngredientSerializer<ForgeNBTIngredient> SERIALIZER = new IIngredientSerializer<>() {
 
 		@Override
@@ -33,20 +41,29 @@ public class ForgeNBTIngredient extends AbstractIngredient {
 
 		@Override
 		public void write(RegistryFriendlyByteBuf buffer, ForgeNBTIngredient value) {
-			ItemStack.LIST_STREAM_CODEC.encode(buffer, List.of(value.matchingStacks));
+			STACKS_STREAM_CODEC.encode(buffer, List.of(value.matchingStacks));
 		}
 
 		@Override
 		public ForgeNBTIngredient read(RegistryFriendlyByteBuf buffer) {
-			return new ForgeNBTIngredient(ItemStack.LIST_STREAM_CODEC.decode(buffer).toArray(new ItemStack[0]));
+			return new ForgeNBTIngredient(STACKS_STREAM_CODEC.decode(buffer).toArray(new ItemStack[0]));
 		}
 	};
 
 	private final ItemStack[] matchingStacks;
 
 	private ForgeNBTIngredient(ItemStack... stacks) {
-		super(Arrays.stream(stacks).map(Ingredient.ItemValue::new));
 		this.matchingStacks = stacks;
+	}
+
+	@Override
+	public Stream<Holder<Item>> items() {
+		return Arrays.stream(matchingStacks).map(ItemStack::getItemHolder);
+	}
+
+	@Override
+	public SlotDisplay display() {
+		return new SlotDisplay.Composite(Arrays.stream(matchingStacks).<SlotDisplay>map(SlotDisplay.ItemStackSlotDisplay::new).toList());
 	}
 
 	@Override
@@ -83,6 +100,6 @@ public class ForgeNBTIngredient extends AbstractIngredient {
 				return new ForgeNBTIngredient(stacks);
 			}
 		}
-		return Ingredient.EMPTY;
+		throw new IllegalArgumentException("NBT ingredient without stacks");
 	}
 }

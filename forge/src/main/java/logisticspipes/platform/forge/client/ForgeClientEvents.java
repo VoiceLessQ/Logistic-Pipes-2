@@ -2,14 +2,18 @@ package logisticspipes.platform.forge.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import com.mojang.blaze3d.framegraph.FramePass;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 
+import net.minecraftforge.client.event.AddFramePassEvent;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
@@ -28,6 +32,7 @@ import network.rs485.logisticspipes.gui.WidgetScreenHudSuppressor;
 
 public final class ForgeClientEvents {
 
+	private static final ResourceLocation WORLD_LAST = ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "world_last");
 	private static final ResourceLocation AFTER_CROSSHAIR = ResourceLocation.fromNamespaceAndPath(LPConstants.LP_MOD_ID, "after_crosshair");
 
 	private static RenderTickHandler renderTickHandler;
@@ -39,8 +44,7 @@ public final class ForgeClientEvents {
 		modBus.addListener(ForgeClientEvents::onRegisterRenderers);
 		modBus.addListener(ForgeClientEvents::onTextureStitched);
 		modBus.addListener(ForgeClientEvents::onAddGuiLayers);
-		modBus.addListener(ForgeFluidContainerModel::registerGeometryLoaders);
-		modBus.addListener(ForgeFluidContainerModel::registerItemColors);
+		ClientProxy.registerSpecialModels(SpecialModelRenderers.ID_MAPPER::put);
 	}
 
 	public static void registerGameBus() {
@@ -50,7 +54,7 @@ public final class ForgeClientEvents {
 		bus.addListener(EventPriority.HIGHEST, ForgeClientEvents::onRenderTickPost);
 		bus.addListener(ForgeClientEvents::onScreenRenderPost);
 		bus.addListener(ForgeClientEvents::onScreenMousePressed);
-		bus.addListener(ForgeClientEvents::onRenderLevelStage);
+		bus.addListener(ForgeClientEvents::onAddFramePass);
 	}
 
 	private static void onClientSetup(FMLClientSetupEvent event) {
@@ -101,10 +105,13 @@ public final class ForgeClientEvents {
 		}
 	}
 
-	private static void onRenderLevelStage(RenderLevelStageEvent event) {
-		if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
-		PoseStack poseStack = new PoseStack();
-		poseStack.mulPose(event.getPoseStack());
-		renderTickHandler.renderWorldLast(poseStack, event.getPartialTick());
+	private static void onAddFramePass(AddFramePassEvent event) {
+		FramePass pass = event.createPass(WORLD_LAST);
+		event.getBundle().main = pass.readsAndWrites(event.getBundle().main);
+		pass.executes(() -> {
+			Minecraft mc = Minecraft.getInstance();
+			mc.getMainRenderTarget().bindWrite(false);
+			renderTickHandler.renderWorldLast(new PoseStack(), mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		});
 	}
 }

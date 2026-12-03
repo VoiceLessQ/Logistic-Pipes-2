@@ -1,5 +1,5 @@
 modLoader     = "javafml"
-loaderVersion = "[52,)"
+loaderVersion = "[54,)"
 license       = "MMPL-1.0.1"
 
 [[mods]]

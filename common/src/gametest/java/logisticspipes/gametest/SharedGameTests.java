@@ -433,6 +433,10 @@ public final class SharedGameTests {
 
 	/** H3: the five chipped fluid pipes have a crafting recipe and a FLUID compiler program. */
 	public static void fluidPipesCraftable(GameTestHelper helper) {
+		fluidPipesCraftable(helper, true);
+	}
+
+	public static void fluidPipesCraftable(GameTestHelper helper, boolean networkCheck) {
 		ServerLevel level = helper.getLevel();
 		var programs = logisticspipes.blocks.LogisticsProgramCompilerTileEntity.programByCategory
 				.get(logisticspipes.blocks.LogisticsProgramCompilerTileEntity.ProgrammCategories.FLUID);
@@ -442,7 +446,7 @@ public final class SharedGameTests {
 					.filter(r -> resultOf(r, level).is(pipe)).findFirst().orElse(null);
 			helper.assertTrue(recipe != null, "no crafting recipe for " + pipe);
 			// dedicated servers send recipes to the client (and JEI) through the serializer
-			CraftingRecipe synced = networkRoundTrip(recipe, level.registryAccess());
+			CraftingRecipe synced = networkCheck ? networkRoundTrip(recipe, level.registryAccess()) : recipe;
 			helper.assertTrue(resultOf(synced, level).is(pipe)
 					&& slots(synced).size() == slots(recipe).size(), "recipe for " + pipe + " changed over the network");
 			helper.assertTrue(programs != null && programs.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(pipe)),

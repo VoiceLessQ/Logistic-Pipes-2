@@ -96,6 +96,7 @@ public final class LPClientChecks {
 					mc.options.pauseOnLostFocus = false;
 					mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
 					if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+					protectTestbed(mc);
 				}
 				case SETTLE_TICKS - 20 -> facePipe(mc);
 				case SETTLE_TICKS -> {
@@ -621,6 +622,23 @@ public final class LPClientChecks {
 			BlockPos b = ringBase;
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 12, b.getY() - 1, b.getZ() - 12, b.getX() + 12, b.getY() + 4, b.getZ() + 12));
 			if (last) sp.teleportTo(sp.serverLevel(), ringReturn.x, ringReturn.y, ringReturn.z, java.util.Set.of(), ringYaw, ringPitch, false);
+		});
+	}
+
+	private static void protectTestbed(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		onServer(server, () -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) return;
+			tubeCommand(sp, "gamerule doMobSpawning false");
+			tubeCommand(sp, "gamerule mobGriefing false");
+			for (var level : server.getAllLevels()) {
+				List<net.minecraft.world.entity.Entity> hostile = new ArrayList<>();
+				level.getAllEntities().forEach(e -> {
+					if (e instanceof net.minecraft.world.entity.monster.Enemy) hostile.add(e);
+				});
+				hostile.forEach(net.minecraft.world.entity.Entity::discard);
+			}
 		});
 	}
 

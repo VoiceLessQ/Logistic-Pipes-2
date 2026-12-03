@@ -48,7 +48,7 @@ public class ForgeFakePlayer extends ServerPlayer {
 	public void awardStat(Stat<?> stat, int amount) { }
 
 	@Override
-	public boolean isInvulnerableTo(DamageSource source) {
+	public boolean isInvulnerableTo(net.minecraft.server.level.ServerLevel level, DamageSource source) {
 		return true;
 	}
 

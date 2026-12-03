@@ -53,7 +53,7 @@ public final class ForgeCommonEvents {
 
 	@SubscribeEvent
 	public void onChunkDataLoad(ChunkDataEvent.Load event) {
-		LPDataFixer.INSTANCE.onChunkLoad(event.getData());
+		LPDataFixer.INSTANCE.onChunkLoad(event.getData().blockEntities());
 	}
 
 	@SubscribeEvent

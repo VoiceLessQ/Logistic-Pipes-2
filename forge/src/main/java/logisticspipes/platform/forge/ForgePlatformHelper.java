@@ -78,7 +78,7 @@ public class ForgePlatformHelper implements PlatformHelper {
 
 	@Override
 	public ItemStack cloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-		return state.getCloneItemStack(target, level, pos, player);
+		return state.getCloneItemStack(level, pos, false);
 	}
 
 	@Override
