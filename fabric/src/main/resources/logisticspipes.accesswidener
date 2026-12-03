@@ -22,8 +22,6 @@ accessible method net/minecraft/world/entity/player/Player closeContainer ()V
 
 accessible field net/minecraft/server/packs/repository/PackRepository sources Ljava/util/Set;
 mutable field net/minecraft/server/packs/repository/PackRepository sources Ljava/util/Set;
-accessible method net/minecraft/client/renderer/block/model/ItemModelGenerator processFrames (ILjava/lang/String;Lnet/minecraft/client/renderer/texture/SpriteContents;)Ljava/util/List;
-accessible method net/minecraft/client/renderer/block/model/ItemOverrides <init> ()V
 mutable field net/minecraft/world/inventory/AbstractContainerMenu containerId I
 mutable field net/minecraft/world/inventory/Slot x I
 mutable field net/minecraft/world/inventory/Slot y I
