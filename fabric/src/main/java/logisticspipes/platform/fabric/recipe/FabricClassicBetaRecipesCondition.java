@@ -25,7 +25,7 @@ public class FabricClassicBetaRecipesCondition implements ResourceCondition {
 	}
 
 	@Override
-	public boolean test(@Nullable HolderLookup.Provider registryLookup) {
+	public boolean test(net.minecraft.resources.RegistryOps.RegistryInfoLookup registryLookup) {
 		return Configs.getClassicBetaRecipes();
 	}
 }

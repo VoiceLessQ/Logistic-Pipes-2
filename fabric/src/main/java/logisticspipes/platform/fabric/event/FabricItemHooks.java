@@ -21,7 +21,7 @@ public final class FabricItemHooks {
 	}
 
 	public static ItemStack getRecipeRemainder(ItemLogisticsProgrammer item, ItemStack stack) {
-		return item.hasCraftingRemainingItem(stack) ? item.getCraftingRemainingItem(stack) : ItemStack.EMPTY;
+		return item.getCraftingRemainder(stack);
 	}
 
 	public static boolean sneakBypassesUse(Player player, LevelReader level, BlockPos pos) {

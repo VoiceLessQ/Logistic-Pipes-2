@@ -27,7 +27,7 @@ public class FabricNBTIngredient implements CustomIngredient {
 			.xmap(list -> new FabricNBTIngredient(list.toArray(new ItemStack[0])), ing -> List.of(ing.matchingStacks));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, FabricNBTIngredient> STREAM_CODEC =
-			ItemStack.LIST_STREAM_CODEC.map(
+			ItemStack.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()).map(
 					list -> new FabricNBTIngredient(list.toArray(new ItemStack[0])),
 					ing -> List.of(ing.matchingStacks));
 
@@ -39,7 +39,7 @@ public class FabricNBTIngredient implements CustomIngredient {
 		}
 
 		@Override
-		public MapCodec<FabricNBTIngredient> getCodec(boolean allowEmpty) {
+		public MapCodec<FabricNBTIngredient> getCodec() {
 			return CODEC;
 		}
 
@@ -75,8 +75,8 @@ public class FabricNBTIngredient implements CustomIngredient {
 	}
 
 	@Override
-	public List<ItemStack> getMatchingStacks() {
-		return Arrays.asList(matchingStacks);
+	public java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.item.Item>> getMatchingItems() {
+		return Arrays.stream(matchingStacks).map(ItemStack::getItemHolder);
 	}
 
 	@Override
@@ -99,6 +99,6 @@ public class FabricNBTIngredient implements CustomIngredient {
 				}
 			}
 		}
-		return Ingredient.EMPTY;
+		throw new IllegalArgumentException("NBT ingredient without items");
 	}
 }

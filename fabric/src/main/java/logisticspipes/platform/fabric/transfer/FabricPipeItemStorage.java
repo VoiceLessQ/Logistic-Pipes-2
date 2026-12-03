@@ -86,7 +86,7 @@ public class FabricPipeItemStorage extends SnapshotParticipant<Integer> implemen
 			return;
 		}
 		MinecraftServer server = level.getServer();
-		server.tell(new TickTask(server.getTickCount(), () -> deliver(level, stacks)));
+		server.schedule(new TickTask(server.getTickCount(), () -> deliver(level, stacks)));
 	}
 
 	private void deliver(ServerLevel level, List<ItemStack> stacks) {

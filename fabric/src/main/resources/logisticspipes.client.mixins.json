@@ -7,7 +7,6 @@
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
     "GuiMixin",
-    "HumanoidArmorLayerMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",
     "ParticleEngineMixin",

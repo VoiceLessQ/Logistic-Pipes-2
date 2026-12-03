@@ -120,7 +120,7 @@ public final class FabricFluids {
 		if (id == null || amount <= 0) {
 			return null;
 		}
-		Fluid fluid = BuiltInRegistries.FLUID.get(id);
+		Fluid fluid = BuiltInRegistries.FLUID.getValue(id);
 		if (fluid == Fluids.EMPTY) {
 			return null;
 		}

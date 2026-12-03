@@ -65,7 +65,7 @@ public final class FabricCommonEvents {
 		sources.accept(LogisticsPipes::loadRecipePack);
 	}
 
-	public static void onChunkDataLoad(CompoundTag chunkData) {
-		LPDataFixer.INSTANCE.onChunkLoad(chunkData);
+	public static void onChunkDataLoad(java.util.List<CompoundTag> blockEntities) {
+		LPDataFixer.INSTANCE.onChunkLoad(blockEntities);
 	}
 }

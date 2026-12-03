@@ -25,7 +25,7 @@ public class FabricCraftingMk2Mk3Condition implements ResourceCondition {
 	}
 
 	@Override
-	public boolean test(@Nullable HolderLookup.Provider registryLookup) {
+	public boolean test(net.minecraft.resources.RegistryOps.RegistryInfoLookup registryLookup) {
 		return Configs.getCraftingPipeMk2Mk3();
 	}
 }

@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 import logisticspipes.LogisticsEventListener;
 import logisticspipes.commands.chathelper.LPChatListener;
@@ -65,8 +66,8 @@ public final class FabricGameEvents {
 			glue.eventListener.onPlayerRightClickBlock(player, hitResult.getBlockPos());
 			return InteractionResult.PASS;
 		});
-		ServerPlayerEvents.JOIN.register(glue.eventListener::onPlayerLogin);
-		ServerPlayerEvents.LEAVE.register(glue.eventListener::onPlayerLogout);
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> glue.eventListener.onPlayerLogin(handler.player));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> glue.eventListener.onPlayerLogout(handler.player));
 		ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> !glue.chatListener.serverChat(sender, message.decoratedContent()));
 		if (PlatformHelper.INSTANCE.isClient()) {
 			logisticspipes.platform.fabric.client.FabricClientCommonEvents.register(glue.tickHandler, glue.eventListener, glue.chatListener);

@@ -36,7 +36,6 @@ public class FabricRegistryPlatform implements RegistryPlatform {
 		Set<ResourceLocation> order = new LinkedHashSet<>();
 		order.add(Registries.ATTRIBUTE.location());
 		order.add(Registries.DATA_COMPONENT_TYPE.location());
-		order.add(Registries.ARMOR_MATERIAL.location());
 		for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
 			order.add(registry.key().location());
 		}
@@ -82,7 +81,7 @@ public class FabricRegistryPlatform implements RegistryPlatform {
 
 		@SuppressWarnings("unchecked")
 		private void registerEntries() {
-			Registry<R> registry = (Registry<R>) Objects.requireNonNull(BuiltInRegistries.REGISTRY.get(key.location()));
+			Registry<R> registry = (Registry<R>) Objects.requireNonNull(BuiltInRegistries.REGISTRY.getValue(key.location()));
 			entries.forEach(entry -> entry.bind(registry));
 			registered = true;
 		}

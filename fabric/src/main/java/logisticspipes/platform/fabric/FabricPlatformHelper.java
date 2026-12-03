@@ -21,7 +21,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.HitResult;
 
 import net.fabricmc.api.EnvType;
-import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -121,10 +120,7 @@ public class FabricPlatformHelper implements PlatformHelper {
 
 	@Override
 	public ItemStack cloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-		if (state.getBlock() instanceof BlockPickInteractionAware aware) {
-			return aware.getPickedStack(state, level, pos, player, target);
-		}
-		return state.getBlock().getCloneItemStack(level, pos, state);
+		return state.getCloneItemStack(level, pos, false);
 	}
 
 	@Override
