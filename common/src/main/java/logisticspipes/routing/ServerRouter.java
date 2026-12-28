@@ -608,15 +608,9 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 		if (_subSystemPowerAdjacent != null) {
 			subSystemPower = new ArrayList<>(_subSystemPowerAdjacent);
 		}
-		lockAndUpdateLSA(neighboursWithMetric, power, subSystemPower);
-	}
-
-	private void lockAndUpdateLSA(HashMap<IRouter, Quartet<Double, EnumSet<PipeRoutingConnectionType>, List<IFilter>, Integer>> neighboursWithMetric, ArrayList<Pair<ILogisticsPowerProvider, List<IFilter>>> power, ArrayList<Pair<ISubSystemPowerProvider, List<IFilter>>> subSystemPower) {
-		ServerRouter.SharedLSADatabasewriteLock.lock();
 		_myLsa.neighboursWithMetric = neighboursWithMetric;
 		_myLsa.power = power;
 		_myLsa.subSystemPower = subSystemPower;
-		ServerRouter.SharedLSADatabasewriteLock.unlock();
 	}
 
 	public void CreateRouteTable(int version_to_update_to) {
@@ -777,8 +771,9 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 				continue;
 			}
 			if (lowestCostNode.containsFlag(PipeRoutingConnectionType.canPowerFrom)) {
-				if (lsa.power != null && !lsa.power.isEmpty()) {
-					for (Pair<ILogisticsPowerProvider, List<IFilter>> p : lsa.power) {
+				List<Pair<ILogisticsPowerProvider, List<IFilter>>> lsaPower = lsa.power;
+				if (lsaPower != null && !lsaPower.isEmpty()) {
+					for (Pair<ILogisticsPowerProvider, List<IFilter>> p : lsaPower) {
 						Pair<ILogisticsPowerProvider, List<IFilter>> entry = p.copy();
 						List<IFilter> list = new ArrayList<>();
 						list.addAll(p.getValue2());
@@ -791,8 +786,9 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 				}
 			}
 			if (lowestCostNode.containsFlag(PipeRoutingConnectionType.canPowerSubSystemFrom)) {
-				if (lsa.subSystemPower != null && !lsa.subSystemPower.isEmpty()) {
-					for (Pair<ISubSystemPowerProvider, List<IFilter>> p : lsa.subSystemPower) {
+				List<Pair<ISubSystemPowerProvider, List<IFilter>>> lsaSubSystemPower = lsa.subSystemPower;
+				if (lsaSubSystemPower != null && !lsaSubSystemPower.isEmpty()) {
+					for (Pair<ISubSystemPowerProvider, List<IFilter>> p : lsaSubSystemPower) {
 						Pair<ISubSystemPowerProvider, List<IFilter>> entry = p.copy();
 						List<IFilter> list = new ArrayList<>();
 						list.addAll(p.getValue2());
@@ -1287,9 +1283,9 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 
 	protected static class LSA {
 
-		public HashMap<IRouter, Quartet<Double, EnumSet<PipeRoutingConnectionType>, List<IFilter>, Integer>> neighboursWithMetric;
-		public List<Pair<ILogisticsPowerProvider, List<IFilter>>> power;
-		public ArrayList<Pair<ISubSystemPowerProvider, List<IFilter>>> subSystemPower;
+		public volatile HashMap<IRouter, Quartet<Double, EnumSet<PipeRoutingConnectionType>, List<IFilter>, Integer>> neighboursWithMetric;
+		public volatile List<Pair<ILogisticsPowerProvider, List<IFilter>>> power;
+		public volatile List<Pair<ISubSystemPowerProvider, List<IFilter>>> subSystemPower;
 	}
 
 	private abstract static class RouterRunnable implements Comparable<RouterRunnable>, Runnable {

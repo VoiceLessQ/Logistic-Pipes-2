@@ -577,7 +577,7 @@ public final class SharedGameTests {
 	private static boolean stationRouted(ServerLevel level, BlockPos base) {
 		return level.getBlockEntity(base.offset(2, 0, 1)) instanceof LogisticsTileGenericPipe orderer && orderer.pipe instanceof CoreRoutedPipe from
 				&& level.getBlockEntity(base.offset(0, 0, 1)) instanceof LogisticsTileGenericPipe provider && provider.pipe instanceof CoreRoutedPipe to
-				&& routes(from, to);
+				&& routes(from, to) && from.canUseEnergy(5);
 	}
 
 	public static void ordererRequestUsesPacketDimension(GameTestHelper helper) {
@@ -592,7 +592,7 @@ public final class SharedGameTests {
 			helper.assertTrue(failed == null, level.dimension().location() + ": " + failed);
 		}
 		helper.startSequence()
-				.thenWaitUntil(() -> helper.assertTrue(stationRouted(nether, base) && stationRouted(overworld, base), "orderer has no route to the provider yet"))
+				.thenWaitUntil(() -> helper.assertTrue(stationRouted(nether, base) && stationRouted(overworld, base), "orderer has no route to the provider or no power yet"))
 				.thenIdle(20)
 				.thenExecute(() -> {
 					logisticspipes.network.packets.orderer.RequestSubmitPacket packet = logisticspipes.network.PacketHandler.getPacket(logisticspipes.network.packets.orderer.RequestSubmitPacket.class);
