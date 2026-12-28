@@ -70,6 +70,7 @@ public class LogisticsCraftingTableTileEntity extends LogisticsSolidTileEntity
 	}
 
 	public void cacheRecipe() {
+		if (level != null && MainProxy.isClient(level)) return;
 		ItemIdentifier oldTargetType = targetType;
 		cache = null;
 		resultInv.setItem(0, ItemStack.EMPTY);

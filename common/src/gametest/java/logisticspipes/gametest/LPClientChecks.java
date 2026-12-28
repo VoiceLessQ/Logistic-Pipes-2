@@ -188,7 +188,6 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 165 -> checkOrdererDrawn(mc);
 				case SETTLE_TICKS + 166 -> {
 					checkOrdererPageKeys(mc);
-					checkClientRecipeList(mc);
 					checkHudModuleText(mc);
 				}
 				case SETTLE_TICKS + 167 -> openFluidPicker(mc);
@@ -1001,22 +1000,44 @@ public final class LPClientChecks {
 	}
 
 	private static BlockPos remoteTable;
+	private static BlockPos remoteCrafter;
 
 	/** Joined to a dedicated server: only the checks that need a client without an integrated server. */
 	private static void remoteTick(Minecraft mc) {
 		try {
 			switch (tick) {
 				case SETTLE_TICKS -> {
-					checkClientRecipeList(mc);
+					mc.options.pauseOnLostFocus = false;
 					remoteTable = mc.player.blockPosition().east(2);
-					mc.player.connection.sendCommand(String.format("setblock %d %d %d logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_request_table\"}",
-							remoteTable.getX(), remoteTable.getY(), remoteTable.getZ()));
+					remoteCrafter = mc.player.blockPosition().west(2);
+					remoteCommand(mc, "setblock %d %d %d logisticspipes:pipe{pipeIdName:\"logisticspipes:pipe_request_table\"}", remoteTable);
+					remoteCommand(mc, "setblock %d %d %d logisticspipes:crafting_table", remoteCrafter);
 				}
-				case SETTLE_TICKS + 20 -> {
-					checkRemoteTableRecipe(mc);
-					mc.player.connection.sendCommand(String.format("setblock %d %d %d air", remoteTable.getX(), remoteTable.getY(), remoteTable.getZ()));
+				case SETTLE_TICKS + 20 -> openRemote(mc, remoteTable, Direction.WEST);
+				case SETTLE_TICKS + 40 -> sendRemoteSticks(mc, remoteTable, net.minecraft.world.item.Items.OAK_PLANKS);
+				case SETTLE_TICKS + 60 -> {
+					checkRemotePreview(mc, "recipes.remoteTable", net.minecraft.world.item.Items.OAK_PLANKS);
+					sendRemoteSticks(mc, remoteTable, net.minecraft.world.item.Items.SPRUCE_PLANKS);
 				}
-				case SETTLE_TICKS + 25 -> {
+				case SETTLE_TICKS + 80 -> {
+					checkRemotePreview(mc, "recipes.remoteTableSameResult", net.minecraft.world.item.Items.SPRUCE_PLANKS);
+					checkRemoteTargetKept(mc);
+					mc.player.closeContainer();
+				}
+				case SETTLE_TICKS + 85 -> openRemote(mc, remoteCrafter, Direction.EAST);
+				case SETTLE_TICKS + 105 -> sendRemoteSticks(mc, remoteCrafter, net.minecraft.world.item.Items.OAK_PLANKS);
+				case SETTLE_TICKS + 125 -> {
+					checkRemotePreview(mc, "recipes.remoteCrafter", net.minecraft.world.item.Items.OAK_PLANKS);
+					mc.player.closeContainer();
+					mc.gameMode.handlePickItemFromBlock(remoteTable, false);
+				}
+				case SETTLE_TICKS + 140 -> {
+					var held = mc.player.getMainHandItem();
+					result("remote.pickPipe", held.is(logisticspipes.LPItems.requestTable.get()), "held=" + held);
+					remoteCommand(mc, "setblock %d %d %d air", remoteTable);
+					remoteCommand(mc, "setblock %d %d %d air", remoteCrafter);
+				}
+				case SETTLE_TICKS + 145 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
@@ -1029,26 +1050,48 @@ public final class LPClientChecks {
 		}
 	}
 
-	/** A remote client has no server recipe manager; the table's crafting preview must still find the stick recipe. */
-	private static void checkRemoteTableRecipe(Minecraft mc) {
-		if (!(mc.level.getBlockEntity(remoteTable) instanceof LogisticsTileGenericPipe tile
-				&& tile.pipe instanceof logisticspipes.pipes.PipeBlockRequestTable table)) {
-			result("recipes.remoteTable", false, "no client request table at " + remoteTable + " (is the player op?)");
-			return;
-		}
-		var planks = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS);
-		table.matrix.setItem(1, planks.copy());
-		table.matrix.setItem(4, planks.copy());
-		table.cacheRecipe();
-		var out = table.resultInv.getItem(0);
-		result("recipes.remoteTable", out.is(net.minecraft.world.item.Items.STICK) && out.getCount() == 4, "preview=" + out);
+	private static void remoteCommand(Minecraft mc, String format, BlockPos pos) {
+		mc.player.connection.sendCommand(String.format(format, pos.getX(), pos.getY(), pos.getZ()));
 	}
 
-	/** The request table's client half reads the synced client recipe list; it must hold LP's own recipes. */
-	private static void checkClientRecipeList(Minecraft mc) {
-		var recipes = logisticspipes.utils.CraftingUtil.getRecipeList(mc.level);
-		long pipes = recipes.stream().filter(r -> (r instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped && shaped.assemble(net.minecraft.world.item.crafting.CraftingInput.EMPTY, mc.level.registryAccess()).is(logisticspipes.LPItems.pipeBasic.get()))).count();
-		result("recipes.clientList", pipes > 0, recipes.size() + " crafting recipes, " + pipes + " for pipe_basic");
+	private static void openRemote(Minecraft mc, BlockPos pos, Direction side) {
+		var hit = new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false);
+		mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+	}
+
+	private static void sendRemoteSticks(Minecraft mc, BlockPos pos, net.minecraft.world.item.Item planks) {
+		var packet = logisticspipes.network.PacketHandler.getPacket(logisticspipes.network.packets.NEISetCraftingRecipe.class);
+		for (int slot : new int[] { 1, 4 }) packet.getStackList().set(slot, new net.minecraft.world.item.ItemStack(planks));
+		packet.setPosX(pos.getX()).setPosY(pos.getY()).setPosZ(pos.getZ());
+		logisticspipes.proxy.MainProxy.sendPacketToServer(packet);
+	}
+
+	private static void checkRemotePreview(Minecraft mc, String name, net.minecraft.world.item.Item planks) {
+		logisticspipes.utils.item.ItemIdentifierInventory matrix;
+		logisticspipes.utils.item.ItemIdentifierInventory preview;
+		if (mc.screen instanceof logisticspipes.gui.orderer.GuiRequestTable gui) {
+			matrix = gui._table.matrix;
+			preview = gui._table.resultInv;
+		} else if (mc.screen instanceof logisticspipes.gui.GuiLogisticsCraftingTable
+				&& mc.level.getBlockEntity(remoteCrafter) instanceof logisticspipes.blocks.crafting.LogisticsCraftingTableTileEntity crafter) {
+			matrix = crafter.matrix;
+			preview = crafter.resultInv;
+		} else {
+			result(name, false, "table GUI not open, screen=" + mc.screen + " (is the player op?)");
+			return;
+		}
+		var out = preview.getItem(0);
+		boolean grid = matrix.getItem(1).is(planks) && matrix.getItem(4).is(planks);
+		result(name, grid && out.is(net.minecraft.world.item.Items.STICK) && out.getCount() == 4, "grid=" + matrix.getItem(1) + " preview=" + out);
+	}
+
+	/** The cycle buttons show while targetType is set; a grid update on the client must not drop it. */
+	private static void checkRemoteTargetKept(Minecraft mc) {
+		if (!(mc.screen instanceof logisticspipes.gui.orderer.GuiRequestTable gui)) return;
+		var stick = logisticspipes.utils.item.ItemIdentifier.get(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+		gui._table.targetType = stick;
+		gui._table.cacheRecipe();
+		result("recipes.remoteTarget", gui._table.targetType == stick && !gui._table.resultInv.getItem(0).isEmpty(), "target=" + gui._table.targetType);
 	}
 
 	/** PgDn and PgUp page through the orderer's item list; PgUp on page 1 wraps to the last page. */

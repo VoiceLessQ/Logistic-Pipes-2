@@ -491,7 +491,6 @@ public class GuiRequestTable extends LogisticsBaseGuiScreen implements IItemSear
 			MainProxy.sendPacketToServer(PacketHandler.getPacket(CraftingCycleRecipe.class).setDown(id == 22).setTilePos(_table.container));
 		} else if (id == 30) {
 			MainProxy.sendPacketToServer(PacketHandler.getPacket(ClearCraftingGridPacket.class).setTilePos(_table.container));
-			_table.cacheRecipe();
 		} else if (id == 31) {
 			ArrayList<ItemIdentifierStack> list = new ArrayList<>(9);
 			list.addAll(_table.matrix.getItemsAndCount().entrySet().stream()
