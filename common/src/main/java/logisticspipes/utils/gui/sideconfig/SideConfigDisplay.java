@@ -1,5 +1,6 @@
 package logisticspipes.utils.gui.sideconfig;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -240,7 +241,9 @@ public abstract class SideConfigDisplay {
 			return;
 		}
 		applyCamera(partialTick);
+		Lighting.setupLevel();
 		renderScene(partialTick);
+		Lighting.setupFor3DItems();
 		renderSelection();
 		renderOverlay(par1, par2);
 	}
