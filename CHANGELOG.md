@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/) where practical.
 
+## [Unreleased]
+
+### Fixed
+- Networks no longer stay without power or routes after pipes are placed, broken or loaded.
+- A pipe finds a neighbour in a chunk that loads later right away, instead of after up to 30 seconds.
+- CC: Tweaked: `setTurtleConnect` stays on when a computer calls it, so pipes connect to turtles.
+- Side configuration popups light their blocks like the world instead of dark.
+
 ## [0.1.3] - 2026-12-28
 
 ### Fixed
