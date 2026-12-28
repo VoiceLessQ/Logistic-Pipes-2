@@ -233,13 +233,13 @@ class LoadedPage(override val fileLocation: String, override val language: Strin
             if (LogisticsPipes.isDEBUG()) {
                 try {
                     it.icon.split(":").apply {
-                        val item = BuiltInRegistries.ITEM.get(
+                        val exists = BuiltInRegistries.ITEM.containsKey(
                             ResourceLocation.fromNamespaceAndPath(
                                 this@apply[0],
                                 this@apply[1],
                             )
                         )
-                        if (item == null) LogisticsPipes.log.error("Item does not exist! ${it.icon}")
+                        if (!exists) LogisticsPipes.log.error("Item does not exist! ${it.icon}")
                     }
                 } catch (e: Exception) {
                     LogisticsPipes.log.warn("Problem while checking if \\\"${it.icon}\\\" exists.")

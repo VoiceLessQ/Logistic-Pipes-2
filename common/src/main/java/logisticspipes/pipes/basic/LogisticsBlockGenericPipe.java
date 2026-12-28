@@ -745,26 +745,6 @@ public class LogisticsBlockGenericPipe extends LPMicroblockBlock {
 		return null;
 	}
 
-	@OnlyIn(Dist.CLIENT)
-	@Environment(EnvType.CLIENT)
-	@Nonnull
-	public ItemStack getPickedResult(BlockState state, HitResult target, net.minecraft.world.level.LevelReader levelReader, BlockPos pos, Player player) {
-		ItemStack pick = getCloneItemStack(levelReader, pos, state, false);
-		if (!pick.isEmpty()) {
-			return pick;
-		}
-		Level world = (Level) levelReader; // safe — client-only code, LevelReader is always a Level here
-		InternalRayTraceResult rayTraceResult = doRayTrace(world, pos, player);
-
-		if (rayTraceResult != null && rayTraceResult.boundingBox != null) {
-			if (rayTraceResult.hitPart == Part.PIPE) {
-				final CoreUnroutedPipe pipe = Objects.requireNonNull(LogisticsBlockGenericPipe.getPipe(world, pos));
-				return new ItemStack(pipe.item);
-			}
-		}
-		return ItemStack.EMPTY;
-	}
-
 	// Forge's pick-block hook (middle click). Without this the block falls back to its own
 	// (nonexistent) item and the client logs "Picking on: [BLOCK] logisticspipes:pipe gave
 	// null item"; the pipe's actual item lives on the pipe object, not the block.

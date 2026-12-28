@@ -111,3 +111,50 @@ JDK 21 only (Kotlin 1.9 dies on newer JDKs; 2.x still wants a sane JDK here):
 - Rename ordering trap: `net.minecraftforge.event` is a prefix of
   `net.minecraftforge.eventbus`, so the eventbus->bus.api rule must run before
   the event->neoforge.event rule or eventbus imports get mangled.
+
+## 1.21.4
+
+Branch `1.21.4`, cut from `1.21.1`. NeoForge 21.4.161, Fabric loader 0.19.5 with
+API 0.119.4+1.21.4 and FLK 1.13.12, Forge 54.1.22, Kotlin for Forge 5.12.0. All
+three loaders run, and `mergeJars` builds one universal jar.
+
+What changed since 1.21.1:
+
+- Recipes stay on the server. `CraftingUtil.getRecipeList` is empty on a client.
+  The request table and the crafting table work out their result on the server;
+  the client only shows the synced result slot and the `CraftingSetType` target.
+- `Registry.get(id)` returns an Optional. Use `getValue`, or `containsKey` for a
+  null check. Kotlin `as?` and `== null` hide the mistake: every chassis lost its
+  modules on load until a GameTest caught it.
+- Items and blocks need their id before construction: `LPRegistries.itemProperties()`
+  and `blockProperties()`.
+- Each item has `assets/logisticspipes/items/<id>.json`. Pipes, machine blocks and
+  the fluid window use special model renderers, registered through
+  `ClientProxy.registerSpecialModels`.
+- Recipe JSON ingredients are plain strings (`"minecraft:stick"`, `"#c:sands"`).
+- NeoForge renames hooks without a compile error when LP implements them without
+  `@Override` (`getCraftingRemainingItem` is now `getCraftingRemainder`). Compare the
+  `I*Extension` interfaces after each version bump.
+- GUI drawing is batched. `SimpleGraphics.setShaderColor` flushes first; a direct
+  `RenderSystem.setShaderColor` around a blit does nothing.
+
+Forge only:
+
+- No `RenderLevelStageEvent`: world overlays run in a pass from `AddFramePassEvent`.
+- No `c:sands` item tag, so the Forge jar brings one for the two raw chips.
+- `accesstransformer.cfg` is generated from `lp_at.cfg` by `:forge:generateForgeAt`,
+  which runs before `processResources`. ForgeGradle reads the file while configuring,
+  so after an edit to `lp_at.cfg` the first compile still sees the old entries. Run
+  the task once, then build.
+
+Optional mods, checked 2026-12-28:
+
+| Mod | 1.21.4 build | State |
+|---|---|---|
+| Storage Drawers | 15.0.4, all three loaders | GameTests pass with it loaded |
+| JEI | 20.0.0.4, NeoForge | API bumped |
+| CC: Tweaked | API 1.115.1 | compiles, not run |
+| AE2, The One Probe, EnderStorage | none found | code compiles against the 1.21.1 API and stays inactive |
+
+Still open: a visual pass by the owner (guide book tab colours, fluid container in
+hand and on the ground, pipe items, HUD and world overlays on Forge).

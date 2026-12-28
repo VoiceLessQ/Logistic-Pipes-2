@@ -428,6 +428,11 @@ public final class SharedGameTests {
 	public static void recipeListFromLevel(GameTestHelper helper) {
 		int size = CraftingUtil.getRecipeList(helper.getLevel()).size();
 		helper.assertTrue(size > 0, "getRecipeList(level) is empty");
+		for (var holder : helper.getLevel().recipeAccess().getRecipes()) {
+			if (!holder.id().location().getNamespace().equals("logisticspipes") || !(holder.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped)) continue;
+			boolean craftable = shaped.getIngredients().stream().flatMap(java.util.Optional::stream).allMatch(i -> i.items().findAny().isPresent());
+			helper.assertTrue(craftable, holder.id().location() + " has an ingredient no item matches");
+		}
 		helper.succeed();
 	}
 
@@ -1412,7 +1417,7 @@ public final class SharedGameTests {
 	}
 
 	private static java.util.stream.Stream<CraftingRecipe> craftingRecipes(ServerLevel level) {
-		return level.recipeAccess().getRecipes().stream().map(RecipeHolder::value)
+		return level.recipeAccess().getRecipes().stream().filter(h -> h.id().location().getNamespace().equals("logisticspipes")).map(RecipeHolder::value)
 				.filter(r -> r instanceof CraftingRecipe).map(r -> (CraftingRecipe) r);
 	}
 
