@@ -237,6 +237,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		}
 
 		if (blockNeighborChange) {
+			dropMissingTurtles();
 			computeConnections();
 			pipe.onNeighborBlockChange();
 			blockNeighborChange = false;
@@ -352,6 +353,9 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 			pipe.triggerConnectionCheck();
 		}
 		blockNeighborChange = true;
+	}
+
+	private void dropMissingTurtles() {
 		boolean[] connected = new boolean[6];
 		if (SimpleServiceLocator.ccProxy.isCC() && level != null) {
 			new WorldCoordinatesWrapper(this).allNeighborTileEntities().stream()
