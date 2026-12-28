@@ -428,6 +428,12 @@ public final class SharedGameTests {
 	public static void recipeListFromLevel(GameTestHelper helper) {
 		int size = CraftingUtil.getRecipeList(helper.getLevel()).size();
 		helper.assertTrue(size > 0, "getRecipeList(level) is empty");
+		for (var holder : helper.getLevel().getRecipeManager().getRecipes()) {
+			if (!holder.id().getNamespace().equals("logisticspipes") || !(holder.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped)) continue;
+			boolean craftable = shaped.getIngredients().stream().filter(i -> i != net.minecraft.world.item.crafting.Ingredient.EMPTY)
+					.allMatch(i -> i.getItems().length > 0 && !i.getItems()[0].is(net.minecraft.world.item.Items.BARRIER));
+			helper.assertTrue(craftable, holder.id() + " has an ingredient no item matches");
+		}
 		helper.succeed();
 	}
 
