@@ -84,7 +84,6 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 	private final Lock interestsRWLock = new ReentrantLock();
 
 	static int iterated = 0;// used pseudp-random to spread items over the tick range
-	private static int maxLSAUpdateIndex = 0;
 	private static int firstFreeId = 1;
 	private static final BitSet simpleIdUsedSet = new BitSet();
 
@@ -609,11 +608,7 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 		if (_subSystemPowerAdjacent != null) {
 			subSystemPower = new ArrayList<>(_subSystemPowerAdjacent);
 		}
-		if (Configs.MULTI_THREAD_NUMBER > 0) {
-			RoutingTableUpdateThread.add(new LSARouterRunnable(neighboursWithMetric, power, subSystemPower));
-		} else {
-			lockAndUpdateLSA(neighboursWithMetric, power, subSystemPower);
-		}
+		lockAndUpdateLSA(neighboursWithMetric, power, subSystemPower);
 	}
 
 	private void lockAndUpdateLSA(HashMap<IRouter, Quartet<Double, EnumSet<PipeRoutingConnectionType>, List<IFilter>, Integer>> neighboursWithMetric, ArrayList<Pair<ILogisticsPowerProvider, List<IFilter>>> power, ArrayList<Pair<ISubSystemPowerProvider, List<IFilter>>> subSystemPower) {
@@ -1419,35 +1414,6 @@ public class ServerRouter implements IRouter, Comparable<ServerRouter> {
 			}
 			c = ((UpdateRouterRunnable) o).newVersion - newVersion; // higher version first
 			return c;
-		}
-	}
-
-	private class LSARouterRunnable extends RouterRunnable {
-
-		private final int index = ServerRouter.maxLSAUpdateIndex++;
-		HashMap<IRouter, Quartet<Double, EnumSet<PipeRoutingConnectionType>, List<IFilter>, Integer>> neighboursWithMetric;
-		ArrayList<Pair<ILogisticsPowerProvider, List<IFilter>>> power;
-		ArrayList<Pair<ISubSystemPowerProvider, List<IFilter>>> subSystemPower;
-
-		LSARouterRunnable(HashMap<IRouter, Quartet<Double, EnumSet<PipeRoutingConnectionType>, List<IFilter>, Integer>> neighboursWithMetric, ArrayList<Pair<ILogisticsPowerProvider, List<IFilter>>> power, ArrayList<Pair<ISubSystemPowerProvider, List<IFilter>>> subSystemPower) {
-			this.neighboursWithMetric = neighboursWithMetric;
-			this.power = power;
-			this.subSystemPower = subSystemPower;
-		}
-
-		@Override
-		public void run() {
-			lockAndUpdateLSA(neighboursWithMetric, power, subSystemPower);
-		}
-
-		@Override
-		public int getPrority() {
-			return 1;
-		}
-
-		@Override
-		public int localCompare(RouterRunnable o) {
-			return index - ((LSARouterRunnable) o).index;
 		}
 	}
 }
