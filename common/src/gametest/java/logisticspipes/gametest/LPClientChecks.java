@@ -270,7 +270,14 @@ public final class LPClientChecks {
 				case SETTLE_TICKS + 652 -> startNetherStation(mc);
 				case SETTLE_TICKS + 717 -> submitNetherRequest(mc);
 				case SETTLE_TICKS + 797 -> checkNetherDelivery(mc);
-				case SETTLE_TICKS + 799 + TUBE_RING_TICKS * 5 -> {
+				case ITEM_SHOTS -> startItemShots(mc);
+				case ITEM_SHOTS + 25 -> itemShot(mc, "ground");
+				case ITEM_SHOTS + 26 -> holdItems(mc, "pipe_basic", 0);
+				case ITEM_SHOTS + 46 -> itemShot(mc, "hand_pipe");
+				case ITEM_SHOTS + 47 -> holdItems(mc, "pipe_hs_curve", 1);
+				case ITEM_SHOTS + 67 -> itemShot(mc, "hand_tube");
+				case ITEM_SHOTS + 68 -> finishItemShots(mc);
+				case ITEM_SHOTS + 72 -> {
 					logisticspipes.LogisticsPipes.log.info("LPCHECK DONE failures={}", failures);
 					mc.stop();
 				}
@@ -641,6 +648,96 @@ public final class LPClientChecks {
 			BlockPos b = ringBase;
 			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 12, b.getY() - 1, b.getZ() - 12, b.getX() + 12, b.getY() + 4, b.getZ() + 12));
 			if (last) sp.teleportTo(sp.serverLevel(), ringReturn.x, ringReturn.y, ringReturn.z, java.util.Set.of(), ringYaw, ringPitch, false);
+		});
+	}
+
+	private static final int ITEM_SHOTS = SETTLE_TICKS + 799 + TUBE_RING_TICKS * 5;
+	private static BlockPos itemBase;
+	private static net.minecraft.world.phys.Vec3 itemReturn;
+	private static float itemYaw, itemPitch;
+	private static long itemDayTime;
+	private static net.minecraft.world.item.ItemStack heldMain, heldOff;
+
+	private static net.minecraft.world.item.ItemStack lpItem(String id) {
+		return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.tryParse("logisticspipes:" + id)));
+	}
+
+	private static net.minecraft.world.item.ItemStack waterContainer() {
+		return logisticspipes.proxy.SimpleServiceLocator.logisticsFluidManager.getFluidContainer(new logisticspipes.utils.FluidIdentifierStack(hooks.water(), 1000)).makeNormalStack();
+	}
+
+	/** Pipes and tubes lying on a platform, with a vanilla bucket for scale; fluid containers vanish when dropped, like LP1. */
+	private static void startItemShots(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) return;
+		onServer(server, () -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) return;
+			var level = sp.serverLevel();
+			itemReturn = sp.position();
+			itemYaw = sp.getYRot();
+			itemPitch = sp.getXRot();
+			itemDayTime = level.getDayTime();
+			heldMain = sp.getMainHandItem().copy();
+			heldOff = sp.getOffhandItem().copy();
+			sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			level.setDayTime(6000);
+			BlockPos b = itemBase = sp.blockPosition().above(60);
+			tubeCommand(sp, String.format("fill %d %d %d %d %d %d stone", b.getX() - 5, b.getY() - 1, b.getZ() - 5, b.getX() + 5, b.getY() - 1, b.getZ() + 3));
+			var stacks = List.of(lpItem("pipe_basic"), lpItem("pipe_request_table"), lpItem("pipe_hs_line"), lpItem("pipe_hs_curve"),
+					new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+			for (int i = 0; i < stacks.size(); i++) {
+				var item = new net.minecraft.world.entity.item.ItemEntity(level, b.getX() + 0.5 + (i - 2) * 0.6, b.getY(), b.getZ() - 1.2, stacks.get(i), 0, 0, 0);
+				item.setNeverPickUp();
+				level.addFreshEntity(item);
+			}
+			sp.teleportTo(level, b.getX() + 0.5, b.getY(), b.getZ() + 1.5, java.util.Set.of(), 180f, 30f, false);
+		});
+	}
+
+	private static void holdItems(Minecraft mc, String main, int fluidHand) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || itemBase == null) return;
+		onServer(server, () -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) return;
+			var hands = net.minecraft.world.InteractionHand.values();
+			sp.setItemInHand(hands[fluidHand], waterContainer());
+			sp.setItemInHand(hands[1 - fluidHand], lpItem(main));
+		});
+	}
+
+	/** The picture is for the eye; the check only looks for the purple of a missing texture. */
+	private static void itemShot(Minecraft mc, String name) {
+		Screenshot.grab(mc.gameDirectory, "lpcheck_items_" + name + ".png", mc.getMainRenderTarget(),
+				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO items {} screenshot: {}", name, msg.getString()));
+		int missing = 0;
+		try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+			for (int y = 0; y < image.getHeight(); y++) {
+				for (int x = 0; x < image.getWidth(); x++) {
+					int p = image.getPixel(x, y);
+					if ((p & 0xFF) > 0x50 && (p >> 16 & 0xFF) > 0x50 && (p >> 8 & 0xFF) < 0x08) missing++;
+				}
+			}
+		}
+		result("items." + name, itemBase != null && missing == 0, "purplePixels=" + missing);
+	}
+
+	private static void finishItemShots(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null || itemBase == null) return;
+		onServer(server, () -> {
+			var sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+			if (sp == null) return;
+			var level = sp.serverLevel();
+			BlockPos b = itemBase;
+			level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(b).inflate(8)).forEach(net.minecraft.world.entity.Entity::discard);
+			tubeCommand(sp, String.format("fill %d %d %d %d %d %d air", b.getX() - 5, b.getY() - 1, b.getZ() - 5, b.getX() + 5, b.getY() - 1, b.getZ() + 3));
+			sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, heldMain);
+			sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, heldOff);
+			level.setDayTime(itemDayTime);
+			sp.teleportTo(level, itemReturn.x, itemReturn.y, itemReturn.z, java.util.Set.of(), itemYaw, itemPitch, false);
 		});
 	}
 
