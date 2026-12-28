@@ -14,6 +14,12 @@ everything from 0.1.3 for 1.21.1.
 - Compat: Storage Drawers on all three loaders, JEI on NeoForge only.
 - AE2, The One Probe and EnderStorage have no 1.21.4 version, so they are not supported here.
 
+### Fixed
+- Networks no longer stay without power or routes after pipes are placed, broken or loaded.
+- A pipe finds a neighbour in a chunk that loads later right away, instead of after up to 30 seconds.
+- CC: Tweaked: `setTurtleConnect` stays on when a computer calls it, so pipes connect to turtles.
+- Side configuration popups light their blocks like the world instead of dark.
+
 ## [0.1.3] - 2026-12-28
 
 ### Fixed
