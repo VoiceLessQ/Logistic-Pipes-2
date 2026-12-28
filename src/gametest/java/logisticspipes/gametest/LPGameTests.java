@@ -1599,6 +1599,48 @@ public class LPGameTests {
 				&& routes(from, to) && from.canUseEnergy(5);
 	}
 
+	private static int lateStarts = 0;
+
+	/** A pipe whose chunk starts ticking late must be found by its neighbour without waiting for the 600 tick refresh. */
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void lateStartingPipeIsNoticed(GameTestHelper helper) {
+		ServerLevel nether = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+		helper.assertTrue(nether != null, "no nether level");
+		net.minecraft.world.level.ChunkPos forced = new net.minecraft.world.level.ChunkPos(1000 + 8 * lateStarts++, 1000);
+		BlockPos running = new BlockPos(forced.getMinBlockX() + 31, 100, forced.getMinBlockZ() + 8);
+		BlockPos late = running.east();
+		nether.setChunkForced(forced.x, forced.z, true);
+		CoreRoutedPipe[] pipes = new CoreRoutedPipe[2];
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(nether.shouldTickBlocksAt(running), "first chunk not running yet"))
+				.thenExecute(() -> {
+					for (BlockPos pos : List.of(running, late, late.above())) nether.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+					pipes[0] = placeRouted(helper, nether, running);
+					pipes[1] = placeRouted(helper, nether, late);
+				})
+				.thenIdle(20)
+				.thenExecute(() -> {
+					helper.assertTrue(!pipes[0].stillNeedReplace() && pipes[1].stillNeedReplace(), "second pipe already started, the test proves nothing");
+					nether.setChunkForced(forced.x + 2, forced.z, true);
+				})
+				.thenWaitUntil(() -> helper.assertTrue(!pipes[1].stillNeedReplace(), "second pipe has not started"))
+				.thenIdle(40)
+				.thenExecute(() -> {
+					boolean there = routes(pipes[0], pipes[1]), back = routes(pipes[1], pipes[0]);
+					for (BlockPos pos : List.of(running, late)) nether.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+					nether.setChunkForced(forced.x, forced.z, false);
+					nether.setChunkForced(forced.x + 2, forced.z, false);
+					helper.assertTrue(there && back, "route to the late pipe " + there + ", back " + back);
+				})
+				.thenSucceed();
+	}
+
+	private static CoreRoutedPipe placeRouted(GameTestHelper helper, ServerLevel level, BlockPos pos) {
+		CoreUnroutedPipe pipe = LogisticsBlockGenericPipe.createPipe(LPItems.pipeBasic.get());
+		helper.assertTrue(pipe != null && LogisticsBlockGenericPipe.placePipe(pipe, level, pos, LPBlocks.pipe.get()), "placePipe failed at " + pos);
+		return (CoreRoutedPipe) pipe;
+	}
+
 	@GameTest(template = "station", timeoutTicks = 600)
 	public static void ordererRequestUsesPacketDimension(GameTestHelper helper) {
 		ServerLevel overworld = helper.getLevel();

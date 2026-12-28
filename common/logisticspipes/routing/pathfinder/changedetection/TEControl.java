@@ -53,32 +53,44 @@ public class TEControl {
 			if (((ILPTEInformation) tile).getLPTileEntityObject().initialised < 5) {
 				return;
 			}
-			QueuedTasks.queueTask(() -> {
-				if (!SimpleServiceLocator.pipeInformationManager.isPipe(tile, true, ConnectionType.UNDEFINED)) {
-					return null;
-				}
-				for (Direction dir : Direction.values()) {
-					DoubleCoordinates newPos = CoordinateUtils.sum(pos, dir);
-					if (!newPos.blockExists(world)) {
-						continue;
-					}
-					BlockEntity nextTile = newPos.getTileEntity(world);
-					if (nextTile instanceof ILPTEInformation && ((ILPTEInformation) nextTile).getLPTileEntityObject() != null) {
-						if (SimpleServiceLocator.pipeInformationManager.isItemPipe(nextTile)) {
-							SimpleServiceLocator.pipeInformationManager.getInformationProviderFor(nextTile).refreshTileCacheOnSide(dir.getOpposite());
-						}
-						if (SimpleServiceLocator.pipeInformationManager.isItemPipe(tile)) {
-							SimpleServiceLocator.pipeInformationManager.getInformationProviderFor(tile).refreshTileCacheOnSide(dir);
-							SimpleServiceLocator.pipeInformationManager.getInformationProviderFor(tile).refreshTileCacheOnSide(dir.getOpposite());
-						}
-						for (ITileEntityChangeListener listener : new ArrayList<>(((ILPTEInformation) nextTile).getLPTileEntityObject().changeListeners)) {
-							listener.pipeAdded(pos, dir.getOpposite());
-						}
-					}
-				}
-				return null;
-			});
+			queuePipeAdded(tile, world, pos);
 		}
+	}
+
+	public static void pipeReady(final BlockEntity tile) {
+		final Level world = tile.getLevel();
+		if (!MainProxy.isServer(world) || !(tile instanceof ILPTEInformation) || ((ILPTEInformation) tile).getLPTileEntityObject() == null) {
+			return;
+		}
+		queuePipeAdded(tile, world, new DoubleCoordinates(tile));
+	}
+
+	private static void queuePipeAdded(final BlockEntity tile, final Level world, final DoubleCoordinates pos) {
+		QueuedTasks.queueTask(() -> {
+			if (!SimpleServiceLocator.pipeInformationManager.isPipe(tile, true, ConnectionType.UNDEFINED)) {
+				return null;
+			}
+			for (Direction dir : Direction.values()) {
+				DoubleCoordinates newPos = CoordinateUtils.sum(pos, dir);
+				if (!newPos.blockExists(world)) {
+					continue;
+				}
+				BlockEntity nextTile = newPos.getTileEntity(world);
+				if (nextTile instanceof ILPTEInformation && ((ILPTEInformation) nextTile).getLPTileEntityObject() != null) {
+					if (SimpleServiceLocator.pipeInformationManager.isItemPipe(nextTile)) {
+						SimpleServiceLocator.pipeInformationManager.getInformationProviderFor(nextTile).refreshTileCacheOnSide(dir.getOpposite());
+					}
+					if (SimpleServiceLocator.pipeInformationManager.isItemPipe(tile)) {
+						SimpleServiceLocator.pipeInformationManager.getInformationProviderFor(tile).refreshTileCacheOnSide(dir);
+						SimpleServiceLocator.pipeInformationManager.getInformationProviderFor(tile).refreshTileCacheOnSide(dir.getOpposite());
+					}
+					for (ITileEntityChangeListener listener : new ArrayList<>(((ILPTEInformation) nextTile).getLPTileEntityObject().changeListeners)) {
+						listener.pipeAdded(pos, dir.getOpposite());
+					}
+				}
+			}
+			return null;
+		});
 	}
 
 	/**
