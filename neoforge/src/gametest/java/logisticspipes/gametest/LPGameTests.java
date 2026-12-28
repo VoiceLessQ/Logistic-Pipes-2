@@ -594,6 +594,11 @@ public class LPGameTests {
 		return util;
 	}
 
+	@GameTest(template = "station", timeoutTicks = 600)
+	public static void lateStartingPipeIsNoticed(GameTestHelper helper) {
+		SharedGameTests.lateStartingPipeIsNoticed(helper);
+	}
+
 	@GameTest(template = "station", timeoutTicks = 3000)
 	public static void ordererRequestUsesPacketDimension(GameTestHelper helper) {
 		SharedGameTests.ordererRequestUsesPacketDimension(helper);

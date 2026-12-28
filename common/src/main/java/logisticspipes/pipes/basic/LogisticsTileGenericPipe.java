@@ -133,6 +133,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	private boolean sendInitPacket = true;
 	@Getter
 	private boolean initialized = false;
+	private boolean readyAnnounced = false;
 	private boolean deletePipe = false;
 	private TileBuffer[] tileBuffer;
 	private boolean sendClientUpdate = false;
@@ -178,6 +179,7 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 	public void onLoad() {
 		// client onLoad runs a tick after the state packet already initialized this fresh tile
 		if (level == null || !level.isClientSide) initialized = false;
+		readyAnnounced = false;
 		tileBuffer = null;
 		bindPipe();
 		if (pipe != null) {
@@ -228,6 +230,11 @@ public class LogisticsTileGenericPipe extends LPMicroblockTileEntity
 		}
 
 		pipe.updateEntity();
+
+		if (!level.isClientSide && !readyAnnounced && isRouterInitialized()) {
+			readyAnnounced = true;
+			TEControl.pipeReady(this);
+		}
 
 		if (level.isClientSide) {
 			// LP1 ran this from getActualState on every chunk render (end caps on cold load)
