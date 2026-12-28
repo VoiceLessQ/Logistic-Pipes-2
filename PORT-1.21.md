@@ -153,7 +153,7 @@ Optional mods, checked 2026-12-28:
 |---|---|---|
 | Storage Drawers | 15.0.4, all three loaders | GameTests pass with it loaded |
 | JEI | 20.0.0.4, NeoForge | API bumped |
-| CC: Tweaked | API 1.115.1 | compiles, not run |
+| CC: Tweaked | API 1.115.1 | GameTests and a real turtle on production servers (NeoForge, Fabric); no Forge build |
 | AE2, The One Probe, EnderStorage | none found | code compiles against the 1.21.1 API and stays inactive |
 
 Still open: a visual pass by the owner (guide book tab colours, fluid container in
