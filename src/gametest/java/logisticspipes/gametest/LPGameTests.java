@@ -552,14 +552,21 @@ public class LPGameTests {
 				public dan200.computercraft.api.peripheral.WorkMonitor getMainThreadMonitor() { return null; }
 			};
 			int id = java.util.Arrays.asList(peripheral.getMethodNames()).indexOf(method);
-			peripheral.attach(computer);
+			// computers attach and call from their own thread, where the level returns no block entities
 			try {
-				Object[] result = peripheral.callMethod(computer, task -> 0, id, new dan200.computercraft.api.lua.ObjectArguments(args)).getResult();
-				return result == null || result.length == 0 ? null : result[0];
-			} catch (dan200.computercraft.api.lua.LuaException e) {
-				throw new net.minecraft.gametest.framework.GameTestAssertException(method + ": " + e.getMessage());
-			} finally {
-				peripheral.detach(computer);
+				return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+					peripheral.attach(computer);
+					try {
+						Object[] result = peripheral.callMethod(computer, task -> 0, id, new dan200.computercraft.api.lua.ObjectArguments(args)).getResult();
+						return result == null || result.length == 0 ? null : result[0];
+					} catch (dan200.computercraft.api.lua.LuaException e) {
+						throw new IllegalStateException(e.getMessage());
+					} finally {
+						peripheral.detach(computer);
+					}
+				}).get(1, java.util.concurrent.TimeUnit.SECONDS);
+			} catch (Exception e) {
+				throw new net.minecraft.gametest.framework.GameTestAssertException(method + ": " + e);
 			}
 		}
 	}
