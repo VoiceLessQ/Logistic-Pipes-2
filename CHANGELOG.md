@@ -6,6 +6,11 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ## [Unreleased]
 
+### Fixed
+- Networks no longer stay without power or routes after pipes are placed, broken or loaded.
+- A pipe finds a neighbour in a chunk that loads later right away, instead of after up to 30 seconds.
+- CC: Tweaked: `setTurtleConnect` stays on when a computer calls it, so pipes connect to turtles.
+
 ## [0.0.6] - 2026-12-02
 
 ### Fixed
