@@ -4,9 +4,10 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 follows [Semantic Versioning](https://semver.org/) where practical.
 
-## [Unreleased]
+## [0.1.3] - 2026-12-28
 
 ### Fixed
+- Forge: the raw basic and raw FPGA chips can be crafted.
 - Pipes and machine blocks are shaded again, placed and in inventories, instead of flat; routed pipe items have the red and grey corners back.
 - Request table and high speed tube items show their own shape in inventories.
 - Creative tab no longer lists the MJ and EU power supplier upgrades.
