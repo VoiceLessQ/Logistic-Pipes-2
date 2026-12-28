@@ -397,6 +397,11 @@ public class FabricGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = STATION, timeoutTicks = 600)
+	public void lateStartingPipeIsNoticed(GameTestHelper helper) {
+		SharedGameTests.lateStartingPipeIsNoticed(helper);
+	}
+
 	@GameTest(template = STATION, timeoutTicks = 3000)
 	public void ordererRequestUsesPacketDimension(GameTestHelper helper) {
 		SharedGameTests.ordererRequestUsesPacketDimension(helper);
