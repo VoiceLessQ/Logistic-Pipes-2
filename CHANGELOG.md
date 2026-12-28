@@ -6,7 +6,18 @@ follows [Semantic Versioning](https://semver.org/) where practical.
 
 ## [Unreleased]
 
+For Minecraft 1.21.4. One Universal jar for NeoForge, Forge and Fabric; has
+everything from 0.1.3 for 1.21.1.
+
+### Changed
+- Needs NeoForge 21.4, Forge 54 or Fabric for 1.21.4.
+- Compat: Storage Drawers on all three loaders, JEI on NeoForge only.
+- AE2, The One Probe and EnderStorage have no 1.21.4 version, so they are not supported here.
+
+## [0.1.3] - 2026-12-28
+
 ### Fixed
+- Forge: the raw basic and raw FPGA chips can be crafted.
 - Pipes and machine blocks are shaded again, placed and in inventories, instead of flat; routed pipe items have the red and grey corners back.
 - Request table and high speed tube items show their own shape in inventories.
 - Creative tab no longer lists the MJ and EU power supplier upgrades.
