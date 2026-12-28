@@ -68,7 +68,7 @@ public class DisconnectionConfigurationPopup extends SubGuiScreen {
 
 		guiGraphics.drawString(minecraft.font, TextUtil.translate(PREFIX + "disconnectTitle"), guiLeft + 8, guiTop + 8, logisticspipes.utils.Color.getValue(logisticspipes.utils.Color.DARKER_GREY), false);
 
-		configDisplay.drawScreen(mouseX, mouseY, 0.0f, new Rectangle(vpx, vpy, w, h), bounds);
+		configDisplay.drawScreen(guiGraphics, mouseX, mouseY, 0.0f, new Rectangle(vpx, vpy, w, h), bounds);
 	}
 
 	@Override

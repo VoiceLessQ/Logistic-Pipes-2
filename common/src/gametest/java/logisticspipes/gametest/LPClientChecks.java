@@ -119,8 +119,7 @@ public final class LPClientChecks {
 					drawHud = false;
 					openSideConfig(mc);
 				}
-				case SETTLE_TICKS + 11 -> Screenshot.grab(mc.gameDirectory, "lpcheck_sideconfig.png", mc.getMainRenderTarget(),
-						msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO side config screenshot: {}", msg.getString()));
+				case SETTLE_TICKS + 11 -> checkSideConfigTitle(mc);
 				case SETTLE_TICKS + 12 -> openCraftingExtensions(mc);
 				case SETTLE_TICKS + 14 -> Screenshot.grab(mc.gameDirectory, "lpcheck_crafting.png", mc.getMainRenderTarget(),
 						msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO crafting screenshot: {}", msg.getString()));
@@ -454,6 +453,27 @@ public final class LPClientChecks {
 			}
 		}
 		result("sideConfig", false, "no routed pipe loaded");
+	}
+
+	/** The popup title is drawn before the 3D view and must not end up under the view's camera. */
+	private static void checkSideConfigTitle(Minecraft mc) {
+		Screenshot.grab(mc.gameDirectory, "lpcheck_sideconfig.png", mc.getMainRenderTarget(),
+				msg -> logisticspipes.LogisticsPipes.log.info("LPCHECK INFO side config screenshot: {}", msg.getString()));
+		if (mc.screen == null) {
+			result("sideConfig.title", false, "popup not open");
+			return;
+		}
+		int scale = (int) mc.getWindow().getGuiScale();
+		int left = (mc.screen.width - 250) / 2 + 8, top = (mc.screen.height - 250) / 2 + 8;
+		int dark = 0;
+		try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+			for (int y = Math.max(0, top * scale); y < (top + 9) * scale; y++) {
+				for (int x = left * scale; x < (left + 140) * scale; x++) {
+					if ((image.getPixel(x, y) & 0xFF) < 0x90) dark++;
+				}
+			}
+		}
+		result("sideConfig.title", dark > 200, "textPixels=" + dark);
 	}
 
 	/** Crafting GUI with fluid x3, byproduct and cleanup extensions; the screenshot should show their collapsed icons. */

@@ -1,5 +1,6 @@
 package logisticspipes.utils.gui.sideconfig;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -17,6 +18,7 @@ import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -235,12 +237,15 @@ public abstract class SideConfigDisplay {
 		}
 	}
 
-	public void drawScreen(int par1, int par2, float partialTick, Rectangle vp, Rectangle parentBounds) {
+	public void drawScreen(GuiGraphics guiGraphics, int par1, int par2, float partialTick, Rectangle vp, Rectangle parentBounds) {
 		if (!updateCamera(partialTick, vp.x, vp.y, vp.width, vp.height)) {
 			return;
 		}
+		guiGraphics.flush();
 		applyCamera(partialTick);
+		Lighting.setupLevel();
 		renderScene(partialTick);
+		Lighting.setupFor3DItems();
 		renderSelection();
 		renderOverlay(par1, par2);
 	}

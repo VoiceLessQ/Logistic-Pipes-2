@@ -71,7 +71,7 @@ public class SneakyConfigurationPopup extends SubGuiScreen {
 
 		guiGraphics.drawString(font, TextUtil.translate(PREFIX + "sneakyTitle"), guiLeft + 8, guiTop + 8, Color.getValue(Color.DARKER_GREY), false);
 
-		configDisplay.drawScreen(mouseX, mouseY, 0.0f, new Rectangle(vpx, vpy, w, h), bounds);
+		configDisplay.drawScreen(guiGraphics, mouseX, mouseY, 0.0f, new Rectangle(vpx, vpy, w, h), bounds);
 	}
 
 	@Override
