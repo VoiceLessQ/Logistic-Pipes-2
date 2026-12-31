@@ -305,7 +305,7 @@ public class PipeTransportLogistics {
 			}
 		}
 		if (dirs.isEmpty()) {
-			return new RoutingResult(null, false);
+			return new RoutingResult(null, true);   // dead end: drop the item, never delete it
 		}
 		int num = new Random().nextInt(dirs.size());
 		return new RoutingResult(dirs.get(num), true);

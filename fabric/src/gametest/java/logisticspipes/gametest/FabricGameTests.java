@@ -406,4 +406,44 @@ public class FabricGameTests {
 	public void ordererRequestUsesPacketDimension(GameTestHelper helper) {
 		SharedGameTests.ordererRequestUsesPacketDimension(helper);
 	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork1(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 1);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork2(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 2);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork3(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 3);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork4(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 4);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork5(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 5);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork6(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 6);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork7(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 7);
+	}
+
+	@GameTest(template = "logisticspipes:long", timeoutTicks = 2400)
+	public void randomNetwork8(GameTestHelper helper) {
+		RandomNetworkTests.itemsAreNeverLostOrDuplicated(helper, 8);
+	}
 }
